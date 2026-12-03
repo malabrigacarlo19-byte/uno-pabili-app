@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#c8102e" />
+  <title>UNO Pabili & Delivery Services</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --uno-red: #c8102e;
+      --uno-red-dark: #9e0b22;
+      --uno-red-soft: #fff1f2;
+      --uno-border: #fecdd3;
+      --bg-page: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --line: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .uno-hero-wrap { max-width: 980px; margin: 18px auto 0; padding: 0 14px; }
+    .uno-hero-banner {
+      background: linear-gradient(180deg, #e11d2a 0%, #c8102e 58%, #990719 100%);
+      border: 3px solid #dc1424;
+      border-radius: 18px 18px 26px 26px;
+      padding: 14px 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(153, 7, 25, 0.25);
+      color: #ffffff;
+      position: relative;
+    }
+    .uno-hero-banner::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 4px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .uno-hero-left { display: flex; align-items: center; gap: 10px; }
+    .uno-cart-svg { width: 54px; height: 40px; flex-shrink: 0; }
+    .uno-wordmark {
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .uno-hero-divider { width: 2px; height: 42px; background: rgba(255, 255, 255, 0.65); flex-shrink: 0; }
+    .uno-hero-title {
+      display: flex;
+      flex-direction: column;
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      line-height: 1.05;
+      font-size: clamp(13px, 2.4vw, 22px);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    .uno-scooter-svg { width: 64px; height: 44px; flex-shrink: 0; }
+
+    .container { max-width: 980px; margin: 18px auto; padding: 0 14px 40px; }
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .panel-title { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+    .panel-sub { margin: 0 0 16px; font-size: 13px; color: var(--text-muted); }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .role-card {
+      border: 1px solid var(--uno-border);
+      background: var(--uno-red-soft);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .role-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--uno-red-dark); }
+    .role-card p { margin: 0; font-size: 13px; color: var(--text-main); }
+    .role-link {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--uno-red);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    .role-link:hover { background: var(--uno-red-dark); }
+  </style>
+</head>
+<body>
+  <div class="uno-hero-wrap">
+    <div class="uno-hero-banner">
+      <div class="uno-hero-left">
+        <svg class="uno-cart-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+          <path d="M4 14H14M6 22H14M8 30H14" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M14 8H21L27 31H51L57 14H23" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="30" cy="39" r="4" fill="#ffffff"/>
+          <circle cx="48" cy="39" r="4" fill="#ffffff"/>
+        </svg>
+        <span class="uno-wordmark">UNO</span>
+      </div>
+      <div class="uno-hero-divider"></div>
+      <div class="uno-hero-title">
+        <span>PABILI &amp; DELIVERY</span>
+        <span>SERVICES</span>
+      </div>
+      <svg class="uno-scooter-svg" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+        <path d="M10 16H19M12 23H19M14 30H19" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="24" cy="37" r="5" stroke="#ffffff" stroke-width="3.2"/>
+        <circle cx="55" cy="37" r="5" stroke="#ffffff" stroke-width="3.2"/>
+        <path d="M24 37H37L45 24H55L58 37" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M45 24L42 13H47" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="26" y="11" width="12" height="11" rx="2" fill="#ffffff"/>
+        <circle cx="43" cy="9" r="3.5" fill="#ffffff"/>
+        <path d="M42 13L38 22H45" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="panel">
+      <h1 class="panel-title">Piliin ang Portal</h1>
+      <p class="panel-sub">UNO Pabili &amp; Delivery Services — Pumili ng module na gagamitin.</p>
+      <div class="role-grid">
+        <div class="role-card">
+          <div>
+            <h3>Customer</h3>
+            <p>Mag-book ng pabili o delivery, subaybayan ang order, at mag-message.</p>
+          </div>
+          <a class="role-link" href="./customernew1.html">Buksan Customer Portal</a>
+        </div>
+        <div class="role-card">
+          <div>
+            <h3>Rider</h3>
+            <p>Tanggapin ang order, i-input ang purchase amount, cash, at sukli, at mag-share ng location.</p>
+          </div>
+          <a class="role-link" href="./ridernew1.html">Buksan Rider Portal</a>
+        </div>
+        <div class="role-card">
+          <div>
+            <h3>Admin</h3>
+            <p>Mag-assign ng rider, mag-compute ng DF at total due, at mag-export ng report/backup.</p>
+          </div>
+          <a class="role-link" href="./adminnew1.html">Buksan Admin Portal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

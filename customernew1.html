@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNO Pabili & Delivery Services — Customer</title>
+  <style>
+    :root {
+      --uno-red: #c8102e;
+      --uno-red-dark: #9e0b22;
+      --uno-red-soft: #fff1f2;
+      --uno-border: #fecdd3;
+      --bg-page: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --line: #e5e7eb;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .uno-hero-wrap { max-width: 1120px; margin: 12px auto 0; padding: 0 14px; }
+    .uno-hero-banner {
+      background: linear-gradient(180deg, #e11d2a 0%, #c8102e 58%, #990719 100%);
+      border: 3px solid #dc1424;
+      border-radius: 18px 18px 26px 26px;
+      padding: 12px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 20px rgba(153, 7, 25, 0.25);
+      color: #ffffff;
+      position: relative;
+    }
+    .uno-hero-banner::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 4px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .uno-hero-left { display: flex; align-items: center; gap: 10px; }
+    .uno-cart-svg { width: 54px; height: 40px; flex-shrink: 0; }
+    .uno-wordmark {
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .uno-hero-divider { width: 2px; height: 42px; background: rgba(255, 255, 255, 0.65); flex-shrink: 0; }
+    .uno-hero-title {
+      display: flex;
+      flex-direction: column;
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      line-height: 1.05;
+      font-size: clamp(13px, 2.4vw, 22px);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    .uno-scooter-svg { width: 64px; height: 44px; flex-shrink: 0; }
+    .uno-role-pill-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .uno-role-pill {
+      background: linear-gradient(180deg, #d81224, #9e0818);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 14px 40px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .panel-title { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--uno-red); color: #ffffff; border: none; }
+    .btn-primary:hover:not(:disabled) { background: var(--uno-red-dark); }
+    .btn-secondary { background: #ffffff; color: var(--text-main); border: 1px solid #d1d5db; }
+    .btn-camera { background: #1f2937; color: #ffffff; border: none; }
+    .btn-location { background: #0369a1; color: #ffffff; border: none; }
+    .btn-reply { background: var(--uno-red-soft); color: var(--uno-red-dark); border: 1px solid var(--uno-border); padding: 4px 10px; font-size: 11px; }
+
+    .gps-note-box {
+      margin-top: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #0c4a6e;
+    }
+    .gps-inline-tip {
+      font-size: 12px;
+      color: #0369a1;
+      font-weight: 600;
+    }
+    details.gps-guide {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    details.gps-guide summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #0369a1;
+      font-size: 12px;
+    }
+    details.gps-guide ul {
+      margin: 8px 0 2px;
+      padding-left: 18px;
+      line-height: 1.45;
+      color: #1f2937;
+    }
+
+    .order-card {
+      border: 1px solid var(--uno-border);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--uno-red-soft);
+      color: var(--uno-red);
+      border: 1px solid var(--uno-border);
+    }
+    .badge-done { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f3d0; }
+
+    .bill-box {
+      margin-top: 10px;
+      background: var(--uno-red-soft);
+      border: 1px solid var(--uno-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .reply-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .reply-banner.active { display: flex; }
+
+    .chat-box {
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f9fafb;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .chat-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .chat-meta { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .chat-img { max-width: 180px; max-height: 160px; border-radius: 8px; margin-top: 6px; display: block; border: 1px solid var(--line); }
+    .loc-chip {
+      display: inline-block;
+      margin-top: 6px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .loc-chip a { color: #0369a1; text-decoration: underline; }
+
+    .attach-preview {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--uno-red-soft);
+      border: 1px solid var(--uno-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .attach-preview.active { display: flex; }
+    .attach-preview img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--uno-border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head { background: var(--uno-red); color: #ffffff; padding: 13px 16px; font-weight: 800; font-size: 14px; }
+    .modal-body { padding: 16px; font-size: 13px; }
+    .modal-foot { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .info-only-banner {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="uno-hero-wrap">
+    <div class="uno-hero-banner">
+      <div class="uno-hero-left">
+        <svg class="uno-cart-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+          <path d="M4 14H14M6 22H14M8 30H14" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M14 8H21L27 31H51L57 14H23" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="30" cy="39" r="4" fill="#ffffff"/>
+          <circle cx="48" cy="39" r="4" fill="#ffffff"/>
+        </svg>
+        <span class="uno-wordmark">UNO</span>
+      </div>
+      <div class="uno-hero-divider"></div>
+      <div class="uno-hero-title">
+        <span>PABILI &amp; DELIVERY</span>
+        <span>SERVICES</span>
+      </div>
+      <svg class="uno-scooter-svg" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+        <path d="M10 16H19M12 23H19M14 30H19" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="24" cy="37" r="5" stroke="#ffffff" stroke-width="3.2"/>
+        <circle cx="55" cy="37" r="5" stroke="#ffffff" stroke-width="3.2"/>
+        <path d="M24 37H37L45 24H55L58 37" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M45 24L42 13H47" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="26" y="11" width="12" height="11" rx="2" fill="#ffffff"/>
+        <circle cx="43" cy="9" r="3.5" fill="#ffffff"/>
+        <path d="M42 13L38 22H45" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="uno-role-pill-row">
+      <div class="uno-role-pill"><span>●</span><span>Customer</span></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="grid-2">
+      <section class="panel">
+        <h2 class="panel-title">Gumawa ng Order</h2>
+        <div class="form-group">
+          <label for="custName">Customer Name</label>
+          <input id="custName" type="text" placeholder="Ilagay ang buong pangalan" />
+        </div>
+        <div class="form-group">
+          <label for="custItem">Item / Bibilhin</label>
+          <textarea id="custItem" rows="2" placeholder="Ilagay ang mga bibilhin at dami"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="custPickup">Pickup / Saan Bibilhin</label>
+          <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" />
+        </div>
+        <div class="form-group">
+          <label for="custDelivery">Delivery Address / Saan Idedeliver</label>
+          <input id="custDelivery" type="text" placeholder="Ilagay ang kumpletong address" />
+        </div>
+        <button type="button" class="btn-primary" id="btnOpenSendOrder" onclick="openSendOrderPopup()">Send Order to Admin</button>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Message Box (Send Location para madaling ma-trace ni Rider)</h2>
+
+        <div class="reply-banner" id="custReplyBanner">
+          <span id="custReplyText">Replying to: —</span>
+          <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="clearCustReplyTarget()">Cancel Reply</button>
+        </div>
+
+        <div class="form-group" id="custDefaultTargetGroup">
+          <label for="msgRecipient">Bagong Mensahe — Ipadala kay:</label>
+          <select id="msgRecipient">
+            <option value="Rider">Rider</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="chat-box" id="customerChatBox"></div>
+
+        <div class="attach-preview" id="custAttachPreview">
+          <img id="custAttachThumb" src="" alt="Preview" />
+          <div style="flex:1;"><div id="custAttachName" style="font-weight:700;"></div></div>
+          <button type="button" class="btn-secondary" style="padding:5px 9px;" onclick="clearCustAttachment()">Remove</button>
+        </div>
+
+        <div class="form-group">
+          <label for="custMsgInput">Mensahe / Reply / Landmark</label>
+          <input id="custMsgInput" type="text" placeholder="Mag-type ng mensahe o landmark..." />
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="btn-location" id="btnSendLocation" onclick="sendCustomerLocation()">Send Location</button>
+          <span class="gps-inline-tip">Naka-Allow dapat ang Location para may Google Maps pin.</span>
+        </div>
+
+        <div class="gps-note-box">
+          <strong>Paalala sa GPS Locator:</strong> Kapag pinindot ang <strong>Send Location</strong>, kukunin nito ang GPS pin mo para may <em>Open Google Maps</em> link. Kung naka-Block o naka-off ang GPS, address lang ang maipapadala.
+          <details class="gps-guide">
+            <summary>Paano i-set ang GPS Locator sa CP at Laptop / Desktop?</summary>
+            <ul>
+              <li><strong>Sa Cellphone (Android / iPhone):</strong> I-on ang <strong>Location / GPS</strong> sa phone settings, i-tap ang <strong>Allow</strong> kapag nagtanong ang browser, o i-set sa <strong>Allow</strong> ang Location sa <em>Browser Site Settings</em>.</li>
+              <li><strong>Sa Laptop / Desktop (Chrome / Chromebook):</strong> I-click ang <strong>Location pin / Tune / Lock icon</strong> sa address bar, piliin ang <strong>Allow</strong>, at i-refresh ang page (<code>Ctrl + R</code>). Naka-on din dapat ang Location sa device settings.</li>
+              <li><strong>Walang signal o ayaw gumana ng GPS:</strong> I-type lang ang malinaw na landmark sa <em>Mensahe / Reply / Landmark</em> box.</li>
+            </ul>
+          </details>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;">
+          <label class="btn-secondary" style="margin:0; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            Upload File / Photo
+            <input id="custFileUpload" type="file" accept="image/*,.pdf" style="display:none;" onchange="handleCustFileSelect(event)" />
+          </label>
+          <button type="button" class="btn-camera" onclick="openDirectCamera()">Take Photo (Camera)</button>
+          <button type="button" class="btn-primary" id="btnSendCustMsg" onclick="sendCustomerMessage()">Send Message</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2 class="panel-title">My Orders &amp; Total Amount Due</h2>
+      <div id="customerOrdersList"></div>
+    </section>
+  </main>
+
+  <!-- SEND ORDER POPUP -->
+  <div class="modal-backdrop" id="sendOrderModal">
+    <div class="modal-card">
+      <div class="modal-head">SEND ORDER TO ADMIN</div>
+      <div class="modal-body" id="sendOrderBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btnCancelSendOrder" onclick="closeSendOrderPopup()">Cancel</button>
+        <button type="button" class="btn-primary" id="btnConfirmSendOrder" onclick="submitOrderToAdmin()">Send Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO INFO POPUP -->
+  <div class="modal-backdrop" id="infoAutoModal">
+    <div class="modal-card">
+      <div class="modal-head">ORDER RECEIVED BY ADMIN</div>
+      <div class="modal-body" id="infoAutoBody"></div>
+    </div>
+  </div>
+
+  <!-- TOTAL DUE POPUP -->
+  <div class="modal-backdrop" id="totalDueCustomerModal">
+    <div class="modal-card">
+      <div class="modal-head">TOTAL AMOUNT DUE (KASAMA ANG DF)</div>
+      <div class="modal-body" id="totalDueCustomerBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" id="btnAckTotalDueCustomer" onclick="acknowledgeTotalDueCustomer()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCOMING MESSAGE POPUP WITH DIRECT REPLY -->
+  <div class="modal-backdrop" id="incomingMsgModal">
+    <div class="modal-card">
+      <div class="modal-head">BAGONG MENSAHE</div>
+      <div class="modal-body">
+        <div id="incomingMsgDetails"></div>
+        <div style="margin-top:12px;">
+          <label for="popupReplyInput" style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">Reply direkta sa nagpadala:</label>
+          <input id="popupReplyInput" type="text" placeholder="Isulat ang sagot..." style="width:100%; padding:9px 11px; border:1px solid #d1d5db; border-radius:8px;" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeIncomingMsgPopup()">Close</button>
+        <button type="button" class="btn-primary" onclick="sendPopupReplyCustomer()">Reply &amp; Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIRECT CAMERA MODAL -->
+  <div class="modal-backdrop" id="cameraModal">
+    <div class="modal-card">
+      <div class="modal-head">DIRECT CAMERA CAPTURE</div>
+      <div class="modal-body">
+        <video id="cameraVideo" autoplay playsinline style="width:100%; border-radius:8px; background:#000; max-height:260px;"></video>
+        <canvas id="cameraCanvas" style="display:none;"></canvas>
+        <input type="file" accept="image/*" capture="environment" style="margin-top:10px; width:100%;" onchange="handleCustFileSelect(event)" />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeDirectCamera()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="captureCameraPhoto()">Capture &amp; Attach</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ORDERS_KEY = 'uno_orders';
+    const MESSAGES_KEY = 'uno_messages';
+    const SEEN_POPUPS_KEY = 'uno_seen_popups_customer';
+
+    let draftOrder = null;
+    let isSubmittingOrder = false;
+    let autoHideTimer = null;
+    let activeTotalDueOrderId = null;
+    let pendingAttachment = null;
+    let cameraStream = null;
+    let activeReplyTarget = null;
+    let popupMessageObj = null;
+
+    const shownReceivedByAdminIds = new Set();
+    const shownTotalDueIds = new Set();
+    const seenPopupMsgIds = new Set(loadSeenPopupIds());
+
+    function loadSeenPopupIds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SEEN_POPUPS_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markPopupMsgSeen(id) {
+      if (!id) return;
+      seenPopupMsgIds.add(id);
+      try {
+        const arr = Array.from(seenPopupMsgIds).slice(-300);
+        localStorage.setItem(SEEN_POPUPS_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function getOrders() {
+      try { const d = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+    }
+    function saveOrders(o) { localStorage.setItem(ORDERS_KEY, JSON.stringify(o)); }
+    function getMessages() {
+      try { const d = JSON.parse(localStorage.getItem(MESSAGES_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+    }
+    function saveMessages(m) { localStorage.setItem(MESSAGES_KEY, JSON.stringify(m)); }
+
+    function setCustReplyTarget(role, name, key) {
+      activeReplyTarget = { role, name, key: key || `${role}:${name}` };
+      document.getElementById('custReplyText').textContent = `Automatic Reply sa: ${name} (${role})`;
+      document.getElementById('custReplyBanner').classList.add('active');
+      document.getElementById('custDefaultTargetGroup').style.display = 'none';
+      document.getElementById('custMsgInput').focus();
+    }
+
+    function clearCustReplyTarget() {
+      activeReplyTarget = null;
+      document.getElementById('custReplyBanner').classList.remove('active');
+      document.getElementById('custDefaultTargetGroup').style.display = 'block';
+    }
+
+    function handleCustFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAttachment = { name: file.name, type: file.type, dataUrl: reader.result };
+        showCustAttachmentPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showCustAttachmentPreview() {
+      const box = document.getElementById('custAttachPreview');
+      const thumb = document.getElementById('custAttachThumb');
+      const label = document.getElementById('custAttachName');
+      if (!pendingAttachment) { box.classList.remove('active'); return; }
+      label.textContent = pendingAttachment.name;
+      if (String(pendingAttachment.type || '').startsWith('image/')) {
+        thumb.src = pendingAttachment.dataUrl; thumb.style.display = 'block';
+      } else { thumb.style.display = 'none'; }
+      box.classList.add('active');
+    }
+
+    function clearCustAttachment() {
+      pendingAttachment = null;
+      document.getElementById('custFileUpload').value = '';
+      showCustAttachmentPreview();
+    }
+
+    async function openDirectCamera() {
+      document.getElementById('cameraModal').classList.add('active');
+      const video = document.getElementById('cameraVideo');
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          video.srcObject = cameraStream;
+        }
+      } catch (err) {}
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      if (video.srcObject && video.videoWidth > 0) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        pendingAttachment = { name: `camera_${Date.now()}.jpg`, type: 'image/jpeg', dataUrl: canvas.toDataURL('image/jpeg', 0.85) };
+        showCustAttachmentPreview();
+      }
+      closeDirectCamera();
+    }
+
+    function closeDirectCamera() {
+      if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+      document.getElementById('cameraModal').classList.remove('active');
+    }
+
+    function pushMessageRecord(toRole, toName, toKey, text, attachment, locationData) {
+      const senderName = document.getElementById('custName').value.trim() || 'Customer';
+      const msgs = getMessages();
+      const newId = `MSG-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      markPopupMsgSeen(newId);
+      msgs.push({
+        id: newId,
+        fromRole: 'Customer',
+        fromName: senderName,
+        fromKey: `Customer:${senderName}`,
+        toRole,
+        toName: toName || toRole,
+        toKey: toKey || `${toRole}:${toName || ''}`,
+        text,
+        attachment: attachment || null,
+        location: locationData || null,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveMessages(msgs);
+    }
+
+    function sendCustomerMessage() {
+      const inputEl = document.getElementById('custMsgInput');
+      const text = inputEl.value.trim();
+      if (!text && !pendingAttachment) { alert('Mag-type ng mensahe o mag-attach ng file/photo.'); return; }
+
+      const toRole = activeReplyTarget ? activeReplyTarget.role : document.getElementById('msgRecipient').value;
+      const toName = activeReplyTarget ? activeReplyTarget.name : toRole;
+      const toKey = activeReplyTarget ? activeReplyTarget.key : `${toRole}:`;
+
+      pushMessageRecord(toRole, toName, toKey, text, pendingAttachment, null);
+      inputEl.value = '';
+      clearCustAttachment();
+      clearCustReplyTarget();
+      renderCustomerChat();
+    }
+
+    function sendCustomerLocation() {
+      const btn = document.getElementById('btnSendLocation');
+      const noteText = document.getElementById('custMsgInput').value.trim();
+      const fallbackAddress = document.getElementById('custDelivery').value.trim() || 'Customer Location';
+      const toRole = activeReplyTarget ? activeReplyTarget.role : document.getElementById('msgRecipient').value;
+      const toName = activeReplyTarget ? activeReplyTarget.name : toRole;
+      const toKey = activeReplyTarget ? activeReplyTarget.key : `${toRole}:`;
+
+      const finalizeLocationSend = (lat, lng, labelText) => {
+        const mapsUrl = (typeof lat === 'number' && typeof lng === 'number')
+          ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`
+          : '';
+        pushMessageRecord(
+          toRole,
+          toName,
+          toKey,
+          noteText || `Customer Location: ${labelText}`,
+          null,
+          { lat, lng, mapsUrl, label: labelText }
+        );
+        document.getElementById('custMsgInput').value = '';
+        clearCustReplyTarget();
+        renderCustomerChat();
+      };
+
+      if (!navigator.geolocation) {
+        finalizeLocationSend(null, null, fallbackAddress);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Getting GPS...';
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          btn.disabled = false;
+          btn.textContent = 'Send Location';
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          finalizeLocationSend(lat, lng, `${fallbackAddress} (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+        },
+        () => {
+          btn.disabled = false;
+          btn.textContent = 'Send Location';
+          finalizeLocationSend(null, null, fallbackAddress);
+        },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
+      );
+    }
+
+    function renderLocationBlock(loc) {
+      if (!loc) return '';
+      const mapsLinkHtml = loc.mapsUrl
+        ? ` — <a href="${escapeHtml(loc.mapsUrl)}" target="_blank" rel="noopener noreferrer">Open Google Maps</a>`
+        : '';
+      return `<div class="loc-chip">📍 Location: ${escapeHtml(loc.label || 'Pinned Location')}${mapsLinkHtml}</div>`;
+    }
+
+    function checkIncomingMessagePopupCustomer() {
+      if (popupMessageObj || document.getElementById('incomingMsgModal').classList.contains('active')) return;
+      const msgs = getMessages();
+      const incoming = msgs.find(m =>
+        m.fromRole !== 'Customer' &&
+        (m.toRole === 'Customer' || m.toRole === 'All') &&
+        !seenPopupMsgIds.has(m.id)
+      );
+      if (!incoming) return;
+      markPopupMsgSeen(incoming.id);
+      popupMessageObj = incoming;
+
+      document.getElementById('incomingMsgDetails').innerHTML = `
+        <p style="margin:0 0 6px;"><strong>Mula kay:</strong> ${escapeHtml(incoming.fromName)} (${escapeHtml(incoming.fromRole)}) • ${escapeHtml(incoming.time)}</p>
+        ${incoming.text ? `<p style="margin:6px 0; padding:8px; background:#f9fafb; border-radius:8px;">${escapeHtml(incoming.text)}</p>` : ''}
+        ${renderLocationBlock(incoming.location)}
+        ${incoming.attachment && String(incoming.attachment.type || '').startsWith('image/')
+          ? `<img class="chat-img" src="${incoming.attachment.dataUrl}" alt="${escapeHtml(incoming.attachment.name)}" />`
+          : (incoming.attachment ? `<div style="font-size:12px;">File: <strong>${escapeHtml(incoming.attachment.name)}</strong></div>` : '')}
+      `;
+      document.getElementById('popupReplyInput').value = '';
+      document.getElementById('incomingMsgModal').classList.add('active');
+    }
+
+    function closeIncomingMsgPopup() {
+      if (popupMessageObj && popupMessageObj.id) {
+        markPopupMsgSeen(popupMessageObj.id);
+      }
+      popupMessageObj = null;
+      document.getElementById('incomingMsgModal').classList.remove('active');
+    }
+
+    function sendPopupReplyCustomer() {
+      if (!popupMessageObj) return;
+      const replyText = document.getElementById('popupReplyInput').value.trim();
+      if (!replyText) { alert('Isulat muna ang reply.'); return; }
+
+      markPopupMsgSeen(popupMessageObj.id);
+      pushMessageRecord(
+        popupMessageObj.fromRole,
+        popupMessageObj.fromName,
+        popupMessageObj.fromKey || `${popupMessageObj.fromRole}:${popupMessageObj.fromName}`,
+        replyText,
+        null,
+        null
+      );
+      closeIncomingMsgPopup();
+      renderCustomerChat();
+    }
+
+    function renderCustomerChat() {
+      if (document.activeElement === document.getElementById('custMsgInput')) return;
+      const box = document.getElementById('customerChatBox');
+      const msgs = getMessages().filter(m =>
+        m.fromRole === 'Customer' || m.toRole === 'Customer' || m.toRole === 'All'
+      );
+      if (msgs.length === 0) {
+        box.innerHTML = `<div style="color:#6b7280; font-size:12px;">Wala pang mensahe.</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        const isIncoming = m.fromRole !== 'Customer';
+        return `
+          <div class="chat-msg">
+            <div class="chat-meta-row">
+              <span class="chat-meta">${escapeHtml(m.fromName)} (${escapeHtml(m.fromRole)}) &rarr; ${escapeHtml(m.toName || m.toRole)} • ${escapeHtml(m.time)}</span>
+              ${isIncoming ? `<button type="button" class="btn-reply" onclick="setCustReplyTarget('${escapeHtml(m.fromRole)}','${escapeHtml(m.fromName)}','${escapeHtml(m.fromKey || '')}')">Reply</button>` : ''}
+            </div>
+            ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
+            ${renderLocationBlock(m.location)}
+            ${m.attachment && String(m.attachment.type || '').startsWith('image/')
+              ? `<img class="chat-img" src="${m.attachment.dataUrl}" alt="${escapeHtml(m.attachment.name)}" />`
+              : (m.attachment ? `<div style="font-size:12px; margin-top:4px;">File: <strong>${escapeHtml(m.attachment.name)}</strong></div>` : '')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSendOrderPopup() {
+      if (isSubmittingOrder) return;
+      const customer = document.getElementById('custName').value.trim() || 'Customer';
+      const item = document.getElementById('custItem').value.trim();
+      const pickup = document.getElementById('custPickup').value.trim();
+      const delivery = document.getElementById('custDelivery').value.trim();
+      if (!item || !pickup || !delivery) { alert('Kumpletuhin muna ang Item, Pickup, at Delivery Address.'); return; }
+
+      const id = `UNO-${Math.floor(1000 + Math.random() * 9000)}`;
+      draftOrder = {
+        id, customer, item, pickup, delivery,
+        status: 'Sent to Admin',
+        adminReceived: false,
+        riderId: null,
+        assignedRider: null,
+        purchaseAmount: 0,
+        purchaseSentToAdmin: false,
+        dfAmount: 0,
+        totalAmountDue: 0,
+        totalDueSent: false,
+        customerTotalDueNotified: false,
+        cashGiven: 0,
+        sukliAmount: 0,
+        transactionDonePaid: false,
+        adminPaidNotified: false,
+        createdAt: Date.now()
+      };
+
+      document.getElementById('sendOrderBody').innerHTML = `
+        <p style="margin:0 0 8px;">Ipadala ang order na ito kay <strong>Admin</strong>?</p>
+        <p style="margin:4px 0;"><strong>Order ID:</strong> #${escapeHtml(id)}</p>
+        <p style="margin:4px 0;"><strong>Item:</strong> ${escapeHtml(item)}</p>
+        <p style="margin:4px 0;"><strong>Pickup:</strong> ${escapeHtml(pickup)}</p>
+        <p style="margin:4px 0;"><strong>Deliver To:</strong> ${escapeHtml(delivery)}</p>
+      `;
+      const confirmBtn = document.getElementById('btnConfirmSendOrder');
+      confirmBtn.disabled = false; confirmBtn.textContent = 'Send Order';
+      document.getElementById('sendOrderModal').classList.add('active');
+    }
+
+    function closeSendOrderPopup() {
+      if (isSubmittingOrder) return;
+      draftOrder = null;
+      document.getElementById('sendOrderModal').classList.remove('active');
+    }
+
+    function submitOrderToAdmin() {
+      if (!draftOrder || isSubmittingOrder) return;
+      isSubmittingOrder = true;
+      const confirmBtn = document.getElementById('btnConfirmSendOrder');
+      const cancelBtn = document.getElementById('btnCancelSendOrder');
+      confirmBtn.disabled = true; cancelBtn.disabled = true; confirmBtn.textContent = 'Sending...';
+
+      const orders = getOrders();
+      orders.unshift(draftOrder);
+      saveOrders(orders);
+
+      draftOrder = null;
+      document.getElementById('sendOrderModal').classList.remove('active');
+      cancelBtn.disabled = false;
+      isSubmittingOrder = false;
+      renderCustomerOrders();
+    }
+
+    function acknowledgeTotalDueCustomer() {
+      if (activeTotalDueOrderId) {
+        shownTotalDueIds.add(activeTotalDueOrderId);
+        saveOrders(getOrders().map(o => o.id === activeTotalDueOrderId ? { ...o, customerTotalDueNotified: true } : o));
+      }
+      activeTotalDueOrderId = null;
+      document.getElementById('totalDueCustomerModal').classList.remove('active');
+      renderCustomerOrders();
+    }
+
+    function checkCustomerRealtimeUpdates() {
+      const orders = getOrders();
+      const newlyConfirmedByAdmin = orders.find(o => o.adminReceived && !shownReceivedByAdminIds.has(o.id));
+      if (newlyConfirmedByAdmin) {
+        shownReceivedByAdminIds.add(newlyConfirmedByAdmin.id);
+        document.getElementById('infoAutoBody').innerHTML = `
+          <div class="info-only-banner">
+            Thank you! Natanggap na ng Admin ang order ninyo (#${escapeHtml(newlyConfirmedByAdmin.id)}).
+          </div>
+          <p style="margin:10px 0 0; font-size:12px; color:#6b7280;">Information notice lamang ito — mag-aassign na si Admin ng available rider.</p>
+        `;
+        document.getElementById('infoAutoModal').classList.add('active');
+        if (autoHideTimer) clearTimeout(autoHideTimer);
+        autoHideTimer = setTimeout(() => document.getElementById('infoAutoModal').classList.remove('active'), 4000);
+      }
+
+      const dueOrder = orders.find(o => o.totalDueSent && !o.customerTotalDueNotified && !shownTotalDueIds.has(o.id));
+      if (dueOrder && !document.getElementById('totalDueCustomerModal').classList.contains('active')) {
+        shownTotalDueIds.add(dueOrder.id);
+        activeTotalDueOrderId = dueOrder.id;
+        const purchase = Number(dueOrder.purchaseAmount || 0);
+        const df = Number(dueOrder.dfAmount || 0);
+        const totalDue = Number(dueOrder.totalAmountDue || (purchase + df));
+
+        document.getElementById('totalDueCustomerBody').innerHTML = `
+          <p style="margin:0 0 8px;">Order <strong>#${escapeHtml(dueOrder.id)}</strong> — Naipadala na ni Admin ang Total Amount Due (kasama ang DF):</p>
+          <div class="bill-box">
+            <div style="margin:4px 0;"><strong>Total Purchase Amount:</strong> ₱${purchase.toFixed(2)}</div>
+            <div style="margin:4px 0;"><strong>Delivery Fee (DF):</strong> ₱${df.toFixed(2)}</div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid #fecdd3; font-size:16px; font-weight:800; color:#9e0b22;">
+              Total Amount Due: ₱${totalDue.toFixed(2)}
+            </div>
+          </div>
+        `;
+        document.getElementById('totalDueCustomerModal').classList.add('active');
+      }
+    }
+
+    function renderCustomerOrders() {
+      const orders = getOrders();
+      const wrap = document.getElementById('customerOrdersList');
+      if (orders.length === 0) {
+        wrap.innerHTML = `<p style="color:#6b7280; font-size:13px;">Wala pang orders.</p>`;
+        return;
+      }
+      wrap.innerHTML = orders.map(o => {
+        const purchase = Number(o.purchaseAmount || 0);
+        const df = Number(o.dfAmount || 0);
+        const due = Number(o.totalAmountDue || 0);
+        return `
+          <div class="order-card">
+            <div class="order-top">
+              <strong>#${escapeHtml(o.id)}</strong>
+              <span class="badge ${o.transactionDonePaid ? 'badge-done' : ''}">${escapeHtml(o.status)}</span>
+            </div>
+            <div style="font-size:13px;"><strong>Item:</strong> ${escapeHtml(o.item)}</div>
+            <div style="font-size:13px;"><strong>Assigned Rider:</strong> ${escapeHtml(o.assignedRider || 'Naghihintay ng assignment')}</div>
+            ${o.totalDueSent ? `
+              <div class="bill-box">
+                <div><strong>Purchase Amount:</strong> ₱${purchase.toFixed(2)} | <strong>DF:</strong> ₱${df.toFixed(2)}</div>
+                <div style="margin-top:4px; font-size:15px; font-weight:800; color:#9e0b22;">Total Amount Due: ₱${due.toFixed(2)}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('storage', e => {
+      if (e.key === ORDERS_KEY) { renderCustomerOrders(); checkCustomerRealtimeUpdates(); }
+      if (e.key === MESSAGES_KEY) { renderCustomerChat(); checkIncomingMessagePopupCustomer(); }
+    });
+
+    setInterval(() => {
+      renderCustomerOrders();
+      checkCustomerRealtimeUpdates();
+      renderCustomerChat();
+      checkIncomingMessagePopupCustomer();
+    }, 1000);
+
+    renderCustomerOrders();
+    checkCustomerRealtimeUpdates();
+    renderCustomerChat();
+    checkIncomingMessagePopupCustomer();
+  </script>
+</body>
+</html>
