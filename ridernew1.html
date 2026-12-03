@@ -699,6 +699,7 @@
       const riders = getRiders();
       const active = getCurrentRider();
       const sel = document.getElementById('riderSelect');
+      if (!sel) return;
       if (!active || riders.length === 0) {
         sel.innerHTML = '<option value="">-- Walang Rider --</option>';
         return;
@@ -910,6 +911,7 @@
       populateRiderControls();
       const active = getCurrentRider();
       const container = document.getElementById('riderOrdersContainer');
+      if (!container) return;
       if (!active) {
         container.innerHTML = `<p style="color:#6b7280; font-size:13px;">Wala pang rider na naka-register sa Admin. Mag-add ng rider sa Admin portal.</p>`;
         return;
