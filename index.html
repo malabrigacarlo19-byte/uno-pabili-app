@@ -162,14 +162,14 @@
             <h3>Rider</h3>
             <p>Tanggapin ang order, i-input ang purchase amount, cash, at sukli, at mag-share ng location.</p>
           </div>
-          <a class="role-link" href="./ridernew1.html">Buksan Rider Portal</a>
+         <a class="role-link" href="javascript:void(0)" onclick="openProtectedPortal('rider')">Buksan Rider Portal</a>
         </div>
         <div class="role-card">
           <div>
             <h3>Admin</h3>
             <p>Mag-assign ng rider, mag-compute ng DF at total due, at mag-export ng report/backup.</p>
           </div>
-          <a class="role-link" href="./adminnew1.html">Buksan Admin Portal</a>
+        <a class="role-link" href="javascript:void(0)" onclick="openProtectedPortal('admin')">Buksan Admin Portal</a>
         </div>
       </div>
     </section>
@@ -182,5 +182,6 @@
       });
     }
   </script>
+  <script src="portal-lock.js"></script>
 </body>
 </html>
