@@ -1,6 +1,6 @@
 function openProtectedPortal(portalType) {
   const pins = {
-    rider: "1234", // Palitan mo ng sarili mong Rider PIN
+    rider: "9876", // Palitan mo ng sarili mong Rider PIN
     admin: "9876"  // Palitan mo ng sarili mong Admin PIN
   };
 
@@ -18,4 +18,12 @@ function openProtectedPortal(portalType) {
   } else {
     alert("Maling PIN.");
   }
+}
+
+function showRiderPortal() {
+  window.location.href = "ridernew1.html";
+}
+
+function showAdminPortal() {
+  window.location.href = "adminnew1.html";
 }
