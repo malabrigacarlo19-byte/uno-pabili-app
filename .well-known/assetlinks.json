@@ -1,8 +1,8 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.malabriga.unopabili",
-        "sha256_cert_fingerprints": ["63:5D:D2:65:BD:ED:99:DB:14:06:79:16:91:73:65:4F:ED:79:60:B4:BB:54:96:63:EC:9D:EF:AC:A6:74:44:7B"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.malabriga.unopabili",
+    "sha256_cert_fingerprints": ["73:AD:F6:C3:F4:44:2F:84:43:6A:72:78:75:AB:E5:15:14:59:36:9E:E7:26:D3:D3:45:DD:9F:32:E2:AD:1E:CF"]
+  }
+}]
