@@ -1,8 +1,10 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "app.vercel.uno_pabili_app.twa",
-        "sha256_cert_fingerprints": ["F9:DA:AE:85:2A:B7:C4:FD:C7:FE:29:CC:F1:30:60:E2:A8:E1:48:23:61:3C:FE:D9:92:2A:62:4F:A9:A4:74:07"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.malabriga.unopabili",
+    "sha256_cert_fingerprints": [
+      "75:B9:AC:F8:02:B2:E8:F9:09:56:1E:8E:39:B5:BE:52:25:25:57:35:1C:17:78:E0:65:33:07:08:58:79:7B:A5"
+    ]
+  }
+}]
