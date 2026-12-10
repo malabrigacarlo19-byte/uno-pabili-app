@@ -1,25 +1,36 @@
 {
   "name": "UNO Pabili & Delivery Services",
   "short_name": "UNO Pabili",
-  "description": "Pabili at delivery services sa Calapan City",
-  "start_url": "/customernew1.html",
+  "id": "/",
+  "start_url": "/index.html?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
   "theme_color": "#c8102e",
+  "description": "Local pabili at delivery services app para sa Customer, Rider, at Admin.",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
