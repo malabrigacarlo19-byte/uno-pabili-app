@@ -304,7 +304,7 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
       font-weight: 700;
       font-size: 13px;
-      max-width: 320px;
+      max-width: 340px;
     }
 
     @media print {
@@ -529,6 +529,7 @@
                 <th>Details</th>
                 <th>Status</th>
                 <th>Purchase</th>
+                <th>DF</th>
                 <th>Total Due</th>
                 <th>Action</th>
               </tr>
@@ -610,26 +611,37 @@
 
   <div class="modal-bg" id="purchaseModal">
     <div class="modal-card">
-      <div class="modal-head">INPUT PURCHASE AMOUNT</div>
+      <div class="modal-head">PURCHASE AMOUNT &amp; DF (RIDER &amp; CUSTOMER)</div>
       <div class="modal-body">
         <div id="purchaseOrderInfo"></div>
         <div class="step-box">
           <label for="purchaseInput">Purchase Amount (₱)</label>
-          <input id="purchaseInput" type="number" min="0.01" step="0.01" placeholder="0.00" />
+          <input id="purchaseInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewPurchaseAndDf()" />
+        </div>
+        <div class="step-box">
+          <label for="purchaseDfInput">Delivery Fee / DF (₱)</label>
+          <input id="purchaseDfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewPurchaseAndDf()" />
+          <div style="margin-top:10px; font-weight:800; color:#9e0b22;">
+            Total Due: <span id="previewPurchaseTotalDue">₱0.00</span>
+          </div>
         </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-secondary" onclick="closeModal('purchaseModal')">Cancel</button>
-        <button type="button" class="btn-primary" onclick="savePurchaseAmount()">Send to Admin</button>
+        <button type="button" class="btn-primary" onclick="savePurchaseAmount()">Send Purchase &amp; DF</button>
       </div>
     </div>
   </div>
 
   <div class="modal-bg" id="dfModal">
     <div class="modal-card">
-      <div class="modal-head">INPUT DF &amp; COMPUTE TOTAL DUE</div>
+      <div class="modal-head">PURCHASE AMOUNT &amp; DF (RIDER &amp; CUSTOMER)</div>
       <div class="modal-body">
         <div id="dfOrderInfo"></div>
+        <div class="step-box">
+          <label for="dfPurchaseInput">Purchase Amount (₱)</label>
+          <input id="dfPurchaseInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
+        </div>
         <div class="step-box">
           <label for="dfInput">Delivery Fee / DF (₱)</label>
           <input id="dfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
@@ -640,7 +652,7 @@
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-secondary" onclick="closeModal('dfModal')">Cancel</button>
-        <button type="button" class="btn-primary" onclick="saveDfAndTotal()">Send Total Due</button>
+        <button type="button" class="btn-primary" onclick="saveDfAndTotal()">Send to Rider &amp; Customer</button>
       </div>
     </div>
   </div>
@@ -703,7 +715,7 @@
       clearTimeout(window._unoPopupTimer);
       window._unoPopupTimer = setTimeout(() => {
         box.style.display = 'none';
-      }, 3000);
+      }, 3500);
     }
 
     function esc(v) {
@@ -892,6 +904,23 @@
       showUnoPopup('Na-save na ang bagong Admin password.');
     }
 
+    function changeRiderPassword(riderId) {
+      const riders = loadList(K_RIDERS);
+      const r = riders.find(x => x.id === riderId);
+      if (!r) return;
+      const nextPass = prompt(`Bagong password para kay ${r.name}:`, r.password || 'rider123');
+      if (nextPass === null) return;
+      const clean = nextPass.trim();
+      if (!clean) {
+        showUnoPopup('Hindi puwedeng blangko ang password.');
+        return;
+      }
+      saveList(K_RIDERS, riders.map(x => x.id === riderId ? { ...x, password: clean } : x));
+      if (unlockedRiderId === riderId) unlockedRiderId = '';
+      renderAll();
+      showUnoPopup(`Na-update ang password ni ${r.name}.`);
+    }
+
     function addRider() {
       const name = document.getElementById('newRiderName').value.trim();
       const loc = document.getElementById('newRiderLoc').value.trim() || 'Wawa';
@@ -1003,8 +1032,9 @@
       document.getElementById('custPickup').value = '';
       document.getElementById('custDelivery').value = '';
       closeModal('confirmOrderModal');
+      appendMessage('System', 'Admin', `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`, '', '');
       renderAll();
-      showUnoPopup(`Naipadala ang order ${order.id} sa Admin.`);
+      showUnoPopup(`Bagong Order ${order.id} naipadala kay Admin.`);
     }
 
     function openAssignModal(orderId) {
@@ -1036,8 +1066,30 @@
       saveList(K_ORDERS, orders);
       saveList(K_RIDERS, riders);
       closeModal('assignModal');
+      appendMessage('System', 'Rider', `Order ${selectedOrderId} naipadala kay Rider ${rider.name}.`, '', '');
       renderAll();
-      showUnoPopup(`Na-assign ang ${selectedOrderId} kay ${rider.name}.`);
+      showUnoPopup(`Order ${selectedOrderId} na-assign kay Rider ${rider.name}.`);
+    }
+
+    function applyPurchaseAndDfToOrder(orderId, purchaseVal, dfVal) {
+      const purchase = Math.max(0, parseFloat(purchaseVal) || 0);
+      const df = Math.max(0, parseFloat(dfVal) || 0);
+      const totalDue = purchase + df;
+      const orders = loadList(K_ORDERS).map(o => {
+        if (o.id !== orderId) return o;
+        return {
+          ...o,
+          purchase,
+          df,
+          totalDue,
+          status: 'For Payment'
+        };
+      });
+      saveList(K_ORDERS, orders);
+      const summary = `${orderId}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)}`;
+      appendMessage('System', 'Rider & Customer', summary, '', '');
+      renderAll();
+      showUnoPopup(`Naipadala sa Rider at Customer: ${summary}`);
     }
 
     function openPurchaseModal(orderId) {
@@ -1045,24 +1097,30 @@
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('purchaseOrderInfo').innerHTML = `<div><strong>Order:</strong> ${esc(order.id)} — ${esc(order.item)}</div>`;
       document.getElementById('purchaseInput').value = order.purchase || '';
+      document.getElementById('purchaseDfInput').value = order.df || '';
+      previewPurchaseAndDf();
       document.getElementById('purchaseModal').classList.add('active');
     }
 
+    function previewPurchaseAndDf() {
+      const p = Math.max(0, parseFloat(document.getElementById('purchaseInput').value) || 0);
+      const df = Math.max(0, parseFloat(document.getElementById('purchaseDfInput').value) || 0);
+      document.getElementById('previewPurchaseTotalDue').textContent = peso(p + df);
+    }
+
     function savePurchaseAmount() {
-      const amt = parseFloat(document.getElementById('purchaseInput').value);
-      if (isNaN(amt) || amt <= 0) {
+      const p = parseFloat(document.getElementById('purchaseInput').value);
+      const df = parseFloat(document.getElementById('purchaseDfInput').value);
+      if (isNaN(p) || p <= 0) {
         showUnoPopup('Ilagay ang tamang Purchase Amount.');
         return;
       }
-      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
-        ...o,
-        purchase: amt,
-        status: 'For DF Computation'
-      } : o);
-      saveList(K_ORDERS, orders);
+      if (isNaN(df) || df < 0) {
+        showUnoPopup('Ilagay ang tamang DF.');
+        return;
+      }
       closeModal('purchaseModal');
-      renderAll();
-      showUnoPopup(`Naipadala ang Purchase (${peso(amt)}) sa Admin.`);
+      applyPurchaseAndDfToOrder(selectedOrderId, p, df);
     }
 
     function openDfModal(orderId) {
@@ -1070,34 +1128,25 @@
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('dfOrderInfo').innerHTML = `
         <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
-        <div><strong>Purchase:</strong> ${peso(order.purchase)}</div>
+        <div><strong>Item:</strong> ${esc(order.item)}</div>
       `;
+      document.getElementById('dfPurchaseInput').value = order.purchase || '';
       document.getElementById('dfInput').value = order.df || '';
       previewTotalDue();
       document.getElementById('dfModal').classList.add('active');
     }
 
     function previewTotalDue() {
-      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      const p = Math.max(0, parseFloat(document.getElementById('dfPurchaseInput').value) || 0);
       const df = Math.max(0, parseFloat(document.getElementById('dfInput').value) || 0);
-      const total = Number(order?.purchase || 0) + df;
-      document.getElementById('previewDue').textContent = peso(total);
+      document.getElementById('previewDue').textContent = peso(p + df);
     }
 
     function saveDfAndTotal() {
-      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      const p = Math.max(0, parseFloat(document.getElementById('dfPurchaseInput').value) || 0);
       const df = Math.max(0, parseFloat(document.getElementById('dfInput').value) || 0);
-      const totalDue = Number(order?.purchase || 0) + df;
-      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
-        ...o,
-        df,
-        totalDue,
-        status: 'For Payment'
-      } : o);
-      saveList(K_ORDERS, orders);
       closeModal('dfModal');
-      renderAll();
-      showUnoPopup(`Naipadala ang Total Due (${peso(totalDue)}).`);
+      applyPurchaseAndDfToOrder(selectedOrderId, p, df);
     }
 
     function openCashModal(orderId) {
@@ -1105,6 +1154,7 @@
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('cashOrderInfo').innerHTML = `
         <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
+        <div><strong>Purchase:</strong> ${peso(order.purchase)} | <strong>DF:</strong> ${peso(order.df)}</div>
         <div><strong>Total Due:</strong> ${peso(order.totalDue)}</div>
       `;
       document.getElementById('cashInput').value = '';
@@ -1291,7 +1341,7 @@ Sukli:     ${peso(o.sukli)}`;
           </div>
           <div><strong>Item:</strong> ${esc(o.item)}</div>
           <div><strong>Rider:</strong> ${esc(o.riderName || 'Waiting for Admin')}</div>
-          ${o.totalDue > 0 ? `<div class="bill-box">Purchase: ${peso(o.purchase)} | DF: ${peso(o.df)} | <strong>Total Due: ${peso(o.totalDue)}</strong></div>` : ''}
+          ${(o.purchase > 0 || o.df > 0 || o.totalDue > 0) ? `<div class="bill-box">Purchase: <strong>${peso(o.purchase)}</strong> | DF: <strong>${peso(o.df)}</strong> | <strong>Total Due: ${peso(o.totalDue)}</strong></div>` : ''}
         </div>
       `).join('') : '<div style="color:#6b7280; font-size:13px;">Wala pang order.</div>';
 
@@ -1326,12 +1376,12 @@ Sukli:     ${peso(o.sukli)}`;
         let actionHtml = '';
         if (o.status === 'Pending Rider') {
           actionHtml = `<button type="button" class="btn-success" onclick="openAssignModal('${esc(o.id)}')">Assign Rider</button>`;
-        } else if (o.status === 'For DF Computation') {
-          actionHtml = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Compute DF</button>`;
+        } else if (o.status === 'Assigned' || o.status === 'For DF Computation') {
+          actionHtml = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Send Purchase &amp; DF</button>`;
         } else if (o.status === 'Done Paid') {
           actionHtml = `<button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>`;
         } else {
-          actionHtml = `<span style="color:#6b7280; font-size:12px;">${esc(o.status)}</span>`;
+          actionHtml = `<button type="button" class="btn-secondary" onclick="openDfModal('${esc(o.id)}')">Edit Purchase/DF</button>`;
         }
         return `
           <tr>
@@ -1358,7 +1408,7 @@ Sukli:     ${peso(o.sukli)}`;
       document.getElementById('riderOrdersTable').innerHTML = riderOrders.length ? riderOrders.map(o => {
         let btns = '';
         if (o.status === 'Assigned') {
-          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Input Purchase</button> `;
+          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Purchase &amp; DF</button> `;
           btns += `<button type="button" class="btn-secondary" onclick="passOrder('${esc(o.id)}')">Pass</button>`;
         } else if (o.status === 'For Payment') {
           btns += `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Collect Payment</button>`;
@@ -1375,11 +1425,12 @@ Sukli:     ${peso(o.sukli)}`;
             <td><div><strong>${esc(o.item)}</strong></div><div style="font-size:12px; color:#6b7280;">${esc(o.pickup)} → ${esc(o.delivery)}</div></td>
             <td><span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : 'badge-warn'}">${esc(o.status)}</span></td>
             <td>${peso(o.purchase)}</td>
+            <td>${peso(o.df)}</td>
             <td><strong>${peso(o.totalDue)}</strong></td>
             <td>${btns}</td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="7" style="color:#6b7280;">Walang naka-assign na order sa active rider.</td></tr>';
+      }).join('') : '<tr><td colspan="8" style="color:#6b7280;">Walang naka-assign na order sa active rider.</td></tr>';
 
       renderChatBox('custChat');
       renderChatBox('adminChat');
