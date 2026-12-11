@@ -294,18 +294,39 @@
     #unoPopup {
       display: none;
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 9999;
-      background: #c8102e;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      background: #990719;
       color: #ffffff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      border: 2px solid #fecdd3;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
       font-weight: 700;
       font-size: 13px;
-      max-width: 360px;
-      line-height: 1.45;
+      width: min(92vw, 440px);
+      line-height: 1.5;
+    }
+    #unoPopup .uno-popup-title {
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #fecdd3;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #unoPopup .uno-popup-close {
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
     }
 
     @media print {
@@ -558,7 +579,7 @@
     </section>
   </main>
 
-  <!-- PASSWORD MODAL (ADMIN & RIDER) -->
+  <!-- PASSWORD MODAL (ADMIN & RIDER ONLY) -->
   <div class="modal-bg" id="authModal">
     <div class="modal-card">
       <div class="modal-head" id="authModalTitle">PASSWORD REQUIRED</div>
@@ -610,39 +631,30 @@
     </div>
   </div>
 
+  <!-- RIDER ONLY: INPUT PURCHASE AMOUNT -->
   <div class="modal-bg" id="purchaseModal">
     <div class="modal-card">
-      <div class="modal-head">PURCHASE AMOUNT &amp; DF (RIDER &amp; CUSTOMER)</div>
+      <div class="modal-head">RIDER: INPUT PURCHASE AMOUNT</div>
       <div class="modal-body">
         <div id="purchaseOrderInfo"></div>
         <div class="step-box">
           <label for="purchaseInput">Purchase Amount (₱)</label>
-          <input id="purchaseInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewPurchaseAndDf()" />
-        </div>
-        <div class="step-box">
-          <label for="purchaseDfInput">Delivery Fee / DF (₱)</label>
-          <input id="purchaseDfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewPurchaseAndDf()" />
-          <div style="margin-top:10px; font-weight:800; color:#9e0b22;">
-            Total Due: <span id="previewPurchaseTotalDue">₱0.00</span>
-          </div>
+          <input id="purchaseInput" type="number" min="0.01" step="0.01" placeholder="0.00" />
         </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-secondary" onclick="closeModal('purchaseModal')">Cancel</button>
-        <button type="button" class="btn-primary" onclick="savePurchaseAmount()">Send Purchase &amp; DF</button>
+        <button type="button" class="btn-primary" onclick="savePurchaseAmount()">Send Purchase to Admin</button>
       </div>
     </div>
   </div>
 
+  <!-- ADMIN ONLY: INPUT DF & COMPUTE TOTAL DUE (SYNC TO RIDER & CUSTOMER) -->
   <div class="modal-bg" id="dfModal">
     <div class="modal-card">
-      <div class="modal-head">PURCHASE AMOUNT &amp; DF (RIDER &amp; CUSTOMER)</div>
+      <div class="modal-head">ADMIN: SET DF &amp; SEND TO RIDER &amp; CUSTOMER</div>
       <div class="modal-body">
         <div id="dfOrderInfo"></div>
-        <div class="step-box">
-          <label for="dfPurchaseInput">Purchase Amount (₱)</label>
-          <input id="dfPurchaseInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
-        </div>
         <div class="step-box">
           <label for="dfInput">Delivery Fee / DF (₱)</label>
           <input id="dfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
@@ -691,7 +703,14 @@
     </div>
   </div>
 
-  <div id="unoPopup"></div>
+  <!-- ORDER / BILLING POPUP MESSAGE -->
+  <div id="unoPopup" role="alert" aria-live="polite">
+    <div class="uno-popup-title">
+      <span>UNO ORDER ALERT</span>
+      <button type="button" class="uno-popup-close" onclick="hideUnoPopup()">X</button>
+    </div>
+    <div id="unoPopupBody"></div>
+  </div>
 
   <script>
     const K_ORDERS = 'uno_auth_orders_v1';
@@ -709,15 +728,21 @@
     let selectedOrderId = null;
     let attachedPhoto = null;
 
+    function hideUnoPopup() {
+      const box = document.getElementById('unoPopup');
+      if (box) box.style.display = 'none';
+    }
+
     function showUnoPopup(msg, durationMs) {
       const box = document.getElementById('unoPopup');
-      if (!box || !msg) return;
-      box.textContent = msg;
+      const body = document.getElementById('unoPopupBody');
+      if (!box || !body || !msg) return;
+      body.textContent = msg;
       box.style.display = 'block';
       clearTimeout(window._unoPopupTimer);
       window._unoPopupTimer = setTimeout(() => {
         box.style.display = 'none';
-      }, durationMs || 3800);
+      }, durationMs || 4500);
     }
 
     function esc(v) {
@@ -739,7 +764,7 @@
       document.getElementById(id).classList.remove('active');
     }
 
-    // Queue alerts so when Admin or Rider unlocks with password, pending alerts pop up automatically
+    // Queue alerts for Admin or Rider so they pop up automatically right after password unlock
     function queueRoleAlert(role, riderId, msg) {
       const alerts = loadList(K_ALERTS);
       alerts.push({
@@ -759,7 +784,7 @@
       const combined = matched.map(a => `• ${a.msg}`).join('\n');
       const remaining = alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a);
       saveList(K_ALERTS, remaining);
-      showUnoPopup(combined, Math.min(8000, 3200 + matched.length * 1400));
+      showUnoPopup(combined, Math.min(9000, 3800 + matched.length * 1500));
       return true;
     }
 
@@ -852,7 +877,7 @@
       }
       authTarget = 'rider';
       document.getElementById('authModalTitle').textContent = 'RIDER PASSWORD LOCK';
-      document.getElementById('authModalDesc').textContent = 'Ilagay ang Rider password para mabuksan ang Rider portal at makita ang mga order, Purchase, at DF.';
+      document.getElementById('authModalDesc').textContent = 'Ilagay ang Rider password para mabuksan ang Rider portal at makita ang mga order at billing.';
       const pickBox = document.getElementById('authRiderPickBox');
       const sel = document.getElementById('authRiderSelect');
       pickBox.style.display = showPicker ? 'block' : 'none';
@@ -889,7 +914,7 @@
       renderAll();
     }
 
-    // After password is entered, automatically pop up pending orders, purchase, and DF
+    // After password is entered, automatically pop up pending orders, purchase, and DF alerts
     function verifyAuthPassword() {
       const pass = document.getElementById('authPassInput').value;
       if (authTarget === 'admin') {
@@ -905,11 +930,11 @@
         renderAll();
         const hadAlerts = flushRoleAlerts('admin', '');
         if (!hadAlerts) {
-          const pendingOrders = loadList(K_ORDERS).filter(o => o.status === 'Pending Rider');
+          const pendingOrders = loadList(K_ORDERS).filter(o => o.status === 'Pending Rider' || o.status === 'For DF Computation');
           if (pendingOrders.length) {
-            showUnoPopup(`Admin Unlocked: May ${pendingOrders.length} order na naghihintay ng Rider (${pendingOrders.map(o => o.id).join(', ')}).`);
+            showUnoPopup(`Admin Unlocked: ${pendingOrders.map(o => `${o.id} (${o.status})`).join(', ')}`);
           } else {
-            showUnoPopup('Admin Unlocked. Wala nang bagong alert.');
+            showUnoPopup('Admin Unlocked.');
           }
         }
         return;
@@ -936,8 +961,8 @@
         if (!hadAlerts) {
           const assigned = loadList(K_ORDERS).filter(o => o.riderId === rider.id && o.status !== 'Done Paid');
           if (assigned.length) {
-            const summary = assigned.map(o => `${o.id} (Purchase ${peso(o.purchase)}, DF ${peso(o.df)}, Due ${peso(o.totalDue)})`).join(' | ');
-            showUnoPopup(`Rider ${rider.name} Unlocked: ${summary}`, 5500);
+            const summary = assigned.map(o => `${o.id}: Purchase ${peso(o.purchase)}, DF ${peso(o.df)}, Due ${peso(o.totalDue)}`).join(' | ');
+            showUnoPopup(`Rider ${rider.name} Unlocked: ${summary}`, 6000);
           } else {
             showUnoPopup(`Naka-login si ${rider.name}.`);
           }
@@ -1086,13 +1111,14 @@
       document.getElementById('custPickup').value = '';
       document.getElementById('custDelivery').value = '';
       closeModal('confirmOrderModal');
-      appendMessage('System', 'Admin', `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`, '', '');
-      queueRoleAlert('admin', '', `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`);
+      const alertText = `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`;
+      appendMessage('System', 'Admin', alertText, '', '');
+      queueRoleAlert('admin', '', alertText);
       renderAll();
       if (activeTab === 'admin') {
         flushRoleAlerts('admin', '');
       } else {
-        showUnoPopup(`Order ${order.id} naipadala kay Admin. Magpa-popup ito pagka-login ng Admin.`);
+        showUnoPopup(`${alertText} Magpa-popup ito pagka-login ng Admin.`);
       }
     }
 
@@ -1125,100 +1151,94 @@
       saveList(K_ORDERS, orders);
       saveList(K_RIDERS, riders);
       closeModal('assignModal');
-      const alertMsg = `Bagong Assigned Order ${selectedOrderId} para kay Rider ${rider.name}.`;
+      const alertMsg = `Bagong Order ${selectedOrderId} na-assign kay Rider ${rider.name}.`;
       appendMessage('System', 'Rider', alertMsg, '', '');
       queueRoleAlert('rider', rider.id, alertMsg);
       renderAll();
       if (activeTab === 'rider' && unlockedRiderId === rider.id) {
         flushRoleAlerts('rider', rider.id);
       } else {
-        showUnoPopup(`Na-assign ang ${selectedOrderId} kay ${rider.name}. Magpa-popup ito pagka-login ng Rider.`);
+        showUnoPopup(`${alertMsg} Magpa-popup ito pagka-login ng Rider.`);
       }
     }
 
-    function applyPurchaseAndDfToOrder(orderId, purchaseVal, dfVal) {
-      const purchase = Math.max(0, parseFloat(purchaseVal) || 0);
-      const df = Math.max(0, parseFloat(dfVal) || 0);
-      const totalDue = purchase + df;
-      let targetRiderId = '';
-      const orders = loadList(K_ORDERS).map(o => {
-        if (o.id !== orderId) return o;
-        targetRiderId = o.riderId || '';
-        return {
-          ...o,
-          purchase,
-          df,
-          totalDue,
-          status: 'For Payment'
-        };
-      });
-      saveList(K_ORDERS, orders);
-      const summary = `${orderId}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)}`;
-      appendMessage('System', 'Rider & Customer', summary, '', '');
-      queueRoleAlert('rider', targetRiderId, `Na-update ang ${summary}`);
-      renderAll();
-      if (activeTab === 'rider' && (!targetRiderId || unlockedRiderId === targetRiderId)) {
-        flushRoleAlerts('rider', targetRiderId);
-      } else {
-        showUnoPopup(`Na-sync sa Rider at Customer: ${summary}`);
-      }
-    }
-
+    // Rider inputs Purchase Amount and sends it to Admin for DF assignment
     function openPurchaseModal(orderId) {
       selectedOrderId = orderId;
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('purchaseOrderInfo').innerHTML = `<div><strong>Order:</strong> ${esc(order.id)} — ${esc(order.item)}</div>`;
       document.getElementById('purchaseInput').value = order.purchase || '';
-      document.getElementById('purchaseDfInput').value = order.df || '';
-      previewPurchaseAndDf();
       document.getElementById('purchaseModal').classList.add('active');
     }
 
-    function previewPurchaseAndDf() {
-      const p = Math.max(0, parseFloat(document.getElementById('purchaseInput').value) || 0);
-      const df = Math.max(0, parseFloat(document.getElementById('purchaseDfInput').value) || 0);
-      document.getElementById('previewPurchaseTotalDue').textContent = peso(p + df);
-    }
-
     function savePurchaseAmount() {
-      const p = parseFloat(document.getElementById('purchaseInput').value);
-      const df = parseFloat(document.getElementById('purchaseDfInput').value);
-      if (isNaN(p) || p <= 0) {
+      const amt = parseFloat(document.getElementById('purchaseInput').value);
+      if (isNaN(amt) || amt <= 0) {
         showUnoPopup('Ilagay ang tamang Purchase Amount.');
         return;
       }
-      if (isNaN(df) || df < 0) {
-        showUnoPopup('Ilagay ang tamang DF.');
-        return;
-      }
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        purchase: amt,
+        totalDue: amt + Number(o.df || 0),
+        status: 'For DF Computation'
+      } : o);
+      saveList(K_ORDERS, orders);
       closeModal('purchaseModal');
-      applyPurchaseAndDfToOrder(selectedOrderId, p, df);
+      const msg = `Purchase Amount ${peso(amt)} ng Order ${selectedOrderId} naipadala kay Admin para sa DF.`;
+      appendMessage('System', 'Admin', msg, '', '');
+      queueRoleAlert('admin', '', msg);
+      renderAll();
+      if (activeTab === 'admin') {
+        flushRoleAlerts('admin', '');
+      } else {
+        showUnoPopup(msg);
+      }
     }
 
+    // Admin assigns DF, computes Total Due, and syncs Purchase + DF + Total Due to Rider and Customer
     function openDfModal(orderId) {
       selectedOrderId = orderId;
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('dfOrderInfo').innerHTML = `
         <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
-        <div><strong>Item:</strong> ${esc(order.item)}</div>
+        <div><strong>Purchase Amount (from Rider):</strong> ${peso(order.purchase)}</div>
       `;
-      document.getElementById('dfPurchaseInput').value = order.purchase || '';
       document.getElementById('dfInput').value = order.df || '';
       previewTotalDue();
       document.getElementById('dfModal').classList.add('active');
     }
 
     function previewTotalDue() {
-      const p = Math.max(0, parseFloat(document.getElementById('dfPurchaseInput').value) || 0);
+      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
       const df = Math.max(0, parseFloat(document.getElementById('dfInput').value) || 0);
-      document.getElementById('previewDue').textContent = peso(p + df);
+      const total = Number(order?.purchase || 0) + df;
+      document.getElementById('previewDue').textContent = peso(total);
     }
 
     function saveDfAndTotal() {
-      const p = Math.max(0, parseFloat(document.getElementById('dfPurchaseInput').value) || 0);
+      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      if (!order) return;
       const df = Math.max(0, parseFloat(document.getElementById('dfInput').value) || 0);
+      const purchase = Number(order.purchase || 0);
+      const totalDue = purchase + df;
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        df,
+        totalDue,
+        status: 'For Payment'
+      } : o);
+      saveList(K_ORDERS, orders);
       closeModal('dfModal');
-      applyPurchaseAndDfToOrder(selectedOrderId, p, df);
+      const syncMsg = `${order.id}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)} (Sent to Rider & Customer).`;
+      appendMessage('System', 'Rider & Customer', syncMsg, '', '');
+      queueRoleAlert('rider', order.riderId || '', syncMsg);
+      renderAll();
+      if (activeTab === 'rider' && (!order.riderId || unlockedRiderId === order.riderId)) {
+        flushRoleAlerts('rider', order.riderId || '');
+      } else {
+        showUnoPopup(syncMsg, 5500);
+      }
     }
 
     function openCashModal(orderId) {
@@ -1448,12 +1468,12 @@ Sukli:     ${peso(o.sukli)}`;
         let actionHtml = '';
         if (o.status === 'Pending Rider') {
           actionHtml = `<button type="button" class="btn-success" onclick="openAssignModal('${esc(o.id)}')">Assign Rider</button>`;
-        } else if (o.status === 'Assigned' || o.status === 'For DF Computation') {
-          actionHtml = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Send Purchase &amp; DF</button>`;
+        } else if (o.status === 'For DF Computation' || o.status === 'For Payment' || o.status === 'Assigned') {
+          actionHtml = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Set DF &amp; Send</button>`;
         } else if (o.status === 'Done Paid') {
           actionHtml = `<button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>`;
         } else {
-          actionHtml = `<button type="button" class="btn-secondary" onclick="openDfModal('${esc(o.id)}')">Edit Purchase/DF</button>`;
+          actionHtml = `<span style="color:#6b7280; font-size:12px;">${esc(o.status)}</span>`;
         }
         return `
           <tr>
@@ -1480,7 +1500,7 @@ Sukli:     ${peso(o.sukli)}`;
       document.getElementById('riderOrdersTable').innerHTML = riderOrders.length ? riderOrders.map(o => {
         let btns = '';
         if (o.status === 'Assigned') {
-          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Purchase &amp; DF</button> `;
+          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Input Purchase</button> `;
           btns += `<button type="button" class="btn-secondary" onclick="passOrder('${esc(o.id)}')">Pass</button>`;
         } else if (o.status === 'For Payment') {
           btns += `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Collect Payment</button>`;
