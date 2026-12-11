@@ -116,9 +116,36 @@
       background: #ffffff;
     }
 
+    .field-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .field-row input, .field-row textarea {
+      flex: 1;
+      min-width: 0;
+    }
+    .voice-btn {
+      background: #fff1f2;
+      color: #9e0b22;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .voice-btn:hover { background: #ffe4e6; }
+    .voice-btn.listening {
+      background: #c8102e;
+      color: #ffffff;
+      border-color: #c8102e;
+    }
+
     .inline-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
       background: var(--red-soft);
       border: 1px solid var(--border);
@@ -238,6 +265,17 @@
     }
     .msg-meta { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     .msg-img { max-width: 170px; max-height: 150px; border-radius: 8px; margin-top: 6px; display: block; }
+    .file-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
     .loc-link {
       display: inline-block;
       margin-top: 6px;
@@ -397,19 +435,31 @@
           </div>
           <div class="form-group">
             <label for="custName">Customer Name</label>
-            <input id="custName" type="text" placeholder="Buong pangalan" />
+            <div class="field-row">
+              <input id="custName" type="text" placeholder="Buong pangalan" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('custName', this)">🎤 Voice</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="custItem">Item / Bibilhin</label>
-            <textarea id="custItem" rows="2" placeholder="Mga bibilhin at dami"></textarea>
+            <div class="field-row">
+              <textarea id="custItem" rows="2" placeholder="Mga bibilhin at dami"></textarea>
+              <button type="button" class="voice-btn" onclick="startVoiceInput('custItem', this)">🎤 Voice</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="custPickup">Pickup / Saan Bibilhin</label>
-            <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" />
+            <div class="field-row">
+              <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('custPickup', this)">🎤 Voice</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="custDelivery">Delivery Address / Landmark</label>
-            <input id="custDelivery" type="text" placeholder="Kumpletong address o landmark" />
+            <div class="field-row">
+              <input id="custDelivery" type="text" placeholder="Kumpletong address o landmark" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('custDelivery', this)">🎤 Voice</button>
+            </div>
           </div>
           <button type="button" class="btn-primary" onclick="openOrderConfirm()">Send Order to Admin</button>
         </div>
@@ -426,7 +476,10 @@
           <div class="chat-box" id="custChat"></div>
           <div class="form-group">
             <label for="custText">Mensahe / Landmark</label>
-            <input id="custText" type="text" placeholder="Mag-type ng mensahe..." />
+            <div class="field-row">
+              <input id="custText" type="text" placeholder="Mag-type o mag-voice ng mensahe..." />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('custText', this)">🎤 Voice</button>
+            </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn-info" onclick="sendCustLocation()">Send Location</button>
@@ -459,7 +512,10 @@
         <div class="inline-bar" style="margin-bottom:0;">
           <div>
             <label for="newAdminPass">Bagong Admin Password</label>
-            <input id="newAdminPass" type="password" placeholder="Ilagay ang bagong password" />
+            <div class="field-row">
+              <input id="newAdminPass" type="password" placeholder="Ilagay ang bagong password" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('newAdminPass', this)">🎤 Voice</button>
+            </div>
           </div>
           <div>
             <button type="button" class="btn-primary" onclick="changeAdminPassword()">Save Admin Password</button>
@@ -477,15 +533,24 @@
         <div class="inline-bar">
           <div>
             <label for="newRiderName">Rider Name</label>
-            <input id="newRiderName" type="text" placeholder="Pangalan ng Rider" />
+            <div class="field-row">
+              <input id="newRiderName" type="text" placeholder="Pangalan ng Rider" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('newRiderName', this)">🎤 Voice</button>
+            </div>
           </div>
           <div>
             <label for="newRiderLoc">Location</label>
-            <input id="newRiderLoc" type="text" placeholder="Lokasyon" />
+            <div class="field-row">
+              <input id="newRiderLoc" type="text" placeholder="Lokasyon" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('newRiderLoc', this)">🎤 Voice</button>
+            </div>
           </div>
           <div>
             <label for="newRiderPass">Rider Password</label>
-            <input id="newRiderPass" type="text" placeholder="Default: rider123" />
+            <div class="field-row">
+              <input id="newRiderPass" type="text" placeholder="Default: rider123" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('newRiderPass', this)">🎤 Voice</button>
+            </div>
           </div>
           <div>
             <button type="button" class="btn-success" onclick="addRider()">+ Add Rider</button>
@@ -531,7 +596,7 @@
       </div>
 
       <div class="panel">
-        <div class="panel-head"><h2 class="panel-title">Admin Messages</h2></div>
+        <div class="panel-head"><h2 class="panel-title">Admin Messages, Upload Files &amp; Capture</h2></div>
         <div class="form-group" style="max-width:240px;">
           <label for="adminTo">Ipadala kay:</label>
           <select id="adminTo">
@@ -540,10 +605,24 @@
           </select>
         </div>
         <div class="chat-box" id="adminChat"></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="adminText" type="text" placeholder="Mag-type ng mensahe..." style="flex:1; min-width:200px; padding:9px 11px; border:1px solid #d1d5db; border-radius:8px;" />
+        <div class="form-group">
+          <div class="field-row">
+            <input id="adminText" type="text" placeholder="Mag-type o mag-voice ng mensahe..." />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('adminText', this)">🎤 Voice</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label class="btn-secondary" style="margin:0; cursor:pointer;">
+            Upload File
+            <input id="adminFileInput" type="file" style="display:none;" onchange="onRoleFilePick(event, 'admin')" />
+          </label>
+          <label class="btn-info" style="margin:0; cursor:pointer;">
+            Capture
+            <input id="adminCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onRoleFilePick(event, 'admin')" />
+          </label>
           <button type="button" class="btn-primary" onclick="sendAdminMsg()">Send Message</button>
         </div>
+        <div id="adminAttachNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
       </div>
     </section>
 
@@ -561,7 +640,10 @@
           </div>
           <div>
             <label for="riderLocInput">Current Location</label>
-            <input id="riderLocInput" type="text" placeholder="Lokasyon ng Rider" />
+            <div class="field-row">
+              <input id="riderLocInput" type="text" placeholder="Lokasyon ng Rider" />
+              <button type="button" class="voice-btn" onclick="startVoiceInput('riderLocInput', this)">🎤 Voice</button>
+            </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-primary" onclick="saveRiderLoc()">Save Location</button>
@@ -592,7 +674,7 @@
       </div>
 
       <div class="panel">
-        <div class="panel-head"><h2 class="panel-title">Rider Messages</h2></div>
+        <div class="panel-head"><h2 class="panel-title">Rider Messages, Upload Files &amp; Capture</h2></div>
         <div class="form-group" style="max-width:240px;">
           <label for="riderTo">Ipadala kay:</label>
           <select id="riderTo">
@@ -601,10 +683,24 @@
           </select>
         </div>
         <div class="chat-box" id="riderChat"></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="riderText" type="text" placeholder="Mag-type ng mensahe..." style="flex:1; min-width:200px; padding:9px 11px; border:1px solid #d1d5db; border-radius:8px;" />
+        <div class="form-group">
+          <div class="field-row">
+            <input id="riderText" type="text" placeholder="Mag-type o mag-voice ng mensahe..." />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('riderText', this)">🎤 Voice</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label class="btn-secondary" style="margin:0; cursor:pointer;">
+            Upload File
+            <input id="riderFileInput" type="file" style="display:none;" onchange="onRoleFilePick(event, 'rider')" />
+          </label>
+          <label class="btn-info" style="margin:0; cursor:pointer;">
+            Capture
+            <input id="riderCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onRoleFilePick(event, 'rider')" />
+          </label>
           <button type="button" class="btn-primary" onclick="sendRiderMsg()">Send Message</button>
         </div>
+        <div id="riderAttachNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
       </div>
     </section>
   </main>
@@ -621,7 +717,10 @@
         </div>
         <div class="step-box">
           <label for="authPassInput">Password</label>
-          <input id="authPassInput" type="password" placeholder="Ilagay ang password..." onkeydown="if(event.key==='Enter') verifyAuthPassword()" />
+          <div class="field-row">
+            <input id="authPassInput" type="password" placeholder="Ilagay o i-voice ang password..." onkeydown="if(event.key==='Enter') verifyAuthPassword()" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('authPassInput', this)">🎤 Voice</button>
+          </div>
           <div id="authError" style="color:#b91c1c; font-weight:700; font-size:12px; margin-top:6px;"></div>
         </div>
       </div>
@@ -640,15 +739,24 @@
         <div id="editOrderIdLabel" style="font-weight:800; margin-bottom:8px;"></div>
         <div class="step-box">
           <label for="editOrderItem">Item / Bibilhin</label>
-          <textarea id="editOrderItem" rows="2"></textarea>
+          <div class="field-row">
+            <textarea id="editOrderItem" rows="2"></textarea>
+            <button type="button" class="voice-btn" onclick="startVoiceInput('editOrderItem', this)">🎤 Voice</button>
+          </div>
         </div>
         <div class="step-box">
           <label for="editOrderPickup">Pickup / Saan Bibilhin</label>
-          <input id="editOrderPickup" type="text" />
+          <div class="field-row">
+            <input id="editOrderPickup" type="text" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('editOrderPickup', this)">🎤 Voice</button>
+          </div>
         </div>
         <div class="step-box">
           <label for="editOrderDelivery">Delivery Address / Landmark</label>
-          <input id="editOrderDelivery" type="text" />
+          <div class="field-row">
+            <input id="editOrderDelivery" type="text" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('editOrderDelivery', this)">🎤 Voice</button>
+          </div>
         </div>
       </div>
       <div class="modal-foot">
@@ -666,11 +774,17 @@
         <div id="updateOrderInfo" style="margin-bottom:8px;"></div>
         <div class="step-box">
           <label for="updateOrderNote">Karagdagang Tagubilin / Update sa Order</label>
-          <textarea id="updateOrderNote" rows="2" placeholder="Hal. Pakidagdag 1 suka, nasa gate na ako, o palitan ng brand..."></textarea>
+          <div class="field-row">
+            <textarea id="updateOrderNote" rows="2" placeholder="Hal. Pakidagdag 1 suka, nasa gate na ako..."></textarea>
+            <button type="button" class="voice-btn" onclick="startVoiceInput('updateOrderNote', this)">🎤 Voice</button>
+          </div>
         </div>
         <div class="step-box">
           <label for="updateOrderAddItem">Dagdag Item (Opsyonal)</label>
-          <input id="updateOrderAddItem" type="text" placeholder="Hal. + 2 pcs pandesal" />
+          <div class="field-row">
+            <input id="updateOrderAddItem" type="text" placeholder="Hal. + 2 pcs pandesal" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('updateOrderAddItem', this)">🎤 Voice</button>
+          </div>
         </div>
       </div>
       <div class="modal-foot">
@@ -709,7 +823,7 @@
     </div>
   </div>
 
-  <!-- RIDER ONLY: INPUT PURCHASE AMOUNT -->
+  <!-- RIDER ONLY: INPUT PURCHASE AMOUNT + UPLOAD FILE / CAPTURE -->
   <div class="modal-bg" id="purchaseModal">
     <div class="modal-card">
       <div class="modal-head">RIDER: INPUT PURCHASE AMOUNT</div>
@@ -717,7 +831,24 @@
         <div id="purchaseOrderInfo"></div>
         <div class="step-box">
           <label for="purchaseInput">Purchase Amount (₱)</label>
-          <input id="purchaseInput" type="number" min="0.01" step="0.01" placeholder="0.00" />
+          <div class="field-row">
+            <input id="purchaseInput" type="number" min="0.01" step="0.01" placeholder="0.00" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('purchaseInput', this, true)">🎤 Voice</button>
+          </div>
+        </div>
+        <div class="step-box">
+          <label>Resibo / Proof of Purchase (Upload File o Capture)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label class="btn-secondary" style="margin:0; cursor:pointer;">
+              Upload File
+              <input id="purchaseFileInput" type="file" style="display:none;" onchange="onModalProofPick(event, 'purchase')" />
+            </label>
+            <label class="btn-info" style="margin:0; cursor:pointer;">
+              Capture
+              <input id="purchaseCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onModalProofPick(event, 'purchase')" />
+            </label>
+          </div>
+          <div id="purchaseProofNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -727,7 +858,7 @@
     </div>
   </div>
 
-  <!-- ADMIN ONLY: INPUT DF & COMPUTE TOTAL DUE (SYNC TO RIDER & CUSTOMER) -->
+  <!-- ADMIN ONLY: INPUT DF + UPLOAD FILE / CAPTURE -->
   <div class="modal-bg" id="dfModal">
     <div class="modal-card">
       <div class="modal-head">ADMIN: SET DF &amp; SEND TO RIDER &amp; CUSTOMER</div>
@@ -735,10 +866,27 @@
         <div id="dfOrderInfo"></div>
         <div class="step-box">
           <label for="dfInput">Delivery Fee / DF (₱)</label>
-          <input id="dfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
+          <div class="field-row">
+            <input id="dfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('dfInput', this, true, previewTotalDue)">🎤 Voice</button>
+          </div>
           <div style="margin-top:10px; font-weight:800; color:#9e0b22;">
             Total Due: <span id="previewDue">₱0.00</span>
           </div>
+        </div>
+        <div class="step-box">
+          <label>DF / Billing Attachment (Upload File o Capture)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label class="btn-secondary" style="margin:0; cursor:pointer;">
+              Upload File
+              <input id="dfFileInput" type="file" style="display:none;" onchange="onModalProofPick(event, 'df')" />
+            </label>
+            <label class="btn-info" style="margin:0; cursor:pointer;">
+              Capture
+              <input id="dfCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onModalProofPick(event, 'df')" />
+            </label>
+          </div>
+          <div id="dfProofNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -755,7 +903,10 @@
         <div id="cashOrderInfo"></div>
         <div class="step-box">
           <label for="cashInput">Cash Given (₱)</label>
-          <input id="cashInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewSukli()" />
+          <div class="field-row">
+            <input id="cashInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewSukli()" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('cashInput', this, true, previewSukli)">🎤 Voice</button>
+          </div>
           <div style="margin-top:10px; font-weight:800; color:#065f46;">
             Sukli: <span id="previewSukli">₱0.00</span>
           </div>
@@ -806,7 +957,64 @@
     let pendingDraft = null;
     let selectedOrderId = null;
     let attachedPhoto = null;
+    let adminAttachment = null;
+    let riderAttachment = null;
+    let modalProofAttachment = null;
     let popupAction = null;
+
+    // Voice Command helper for any text or number input
+    function startVoiceInput(inputId, btnEl, numericOnly, onDone) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showUnoPopup('Hindi suportado ng browser na ito ang Voice Command. I-type na lang.', 4000, null, 'VOICE COMMAND');
+        return;
+      }
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const rec = new SpeechRec();
+      rec.lang = 'fil-PH';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      if (btnEl) {
+        btnEl.classList.add('listening');
+        btnEl.textContent = '🔴 Nakikinig...';
+      }
+      showUnoPopup('Magsalita na para mapunan ang field...', 3500, null, 'VOICE COMMAND');
+
+      rec.onresult = (event) => {
+        const raw = (event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
+        let val = raw.trim();
+        if (numericOnly) {
+          const cleaned = val.replace(/[^0-9.]/g, '');
+          val = cleaned || '';
+        }
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        if (typeof onDone === 'function') onDone();
+        showUnoPopup(`Voice captured: "${raw}"`, 3000, null, 'VOICE COMMAND');
+      };
+
+      rec.onerror = () => {
+        showUnoPopup('Hindi malinaw ang voice command. Subukan ulit o i-type.', 3500, null, 'VOICE COMMAND');
+      };
+
+      rec.onend = () => {
+        if (btnEl) {
+          btnEl.classList.remove('listening');
+          btnEl.textContent = '🎤 Voice';
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        if (btnEl) {
+          btnEl.classList.remove('listening');
+          btnEl.textContent = '🎤 Voice';
+        }
+      }
+    }
 
     function hideUnoPopup() {
       const box = document.getElementById('unoPopup');
@@ -1260,7 +1468,6 @@
       showUnoPopup(`${current.name} is now Available.`);
     }
 
-    // Customer Add Order helpers
     function focusNewOrderForm() {
       document.getElementById('custItem').value = '';
       document.getElementById('custPickup').value = '';
@@ -1290,7 +1497,6 @@
       document.getElementById('confirmOrderModal').classList.add('active');
     }
 
-    // Customer sends order -> popup message to Admin; clicking popup opens Assign Rider modal
     function createOrder() {
       if (!pendingDraft) return;
       const orders = loadList(K_ORDERS);
@@ -1320,7 +1526,7 @@
       document.getElementById('custDelivery').value = '';
       closeModal('confirmOrderModal');
       const alertText = `Bagong Order ${order.id} mula kay ${order.customer}: ${order.item}`;
-      appendMessage('System', 'Admin', alertText, '', '');
+      appendMessage('System', 'Admin', alertText, '', '', null);
       queueRoleAlert('admin', '', alertText, order.id, `I-click para mag-Assign Rider (${order.id})`);
       renderAll();
       if (activeTab === 'admin') {
@@ -1335,7 +1541,6 @@
       }
     }
 
-    // Customer Edit Order (while Pending Rider)
     function openEditOrderModal(orderId) {
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       if (!order) return;
@@ -1364,13 +1569,12 @@
       saveList(K_ORDERS, orders);
       closeModal('editOrderModal');
       const msg = `Na-edit ni Customer ang Order ${selectedOrderId}: ${item}`;
-      appendMessage('Customer', 'Admin', msg, '', '');
+      appendMessage('Customer', 'Admin', msg, '', '', null);
       queueRoleAlert('admin', '', msg, selectedOrderId, `I-click para mag-Assign Rider (${selectedOrderId})`);
       renderAll();
       showUnoPopup(`Na-save ang pagbabago sa Order ${selectedOrderId}.`);
     }
 
-    // Customer Update Order (add notes or extra items at any active stage)
     function openUpdateOrderModal(orderId) {
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       if (!order) return;
@@ -1404,7 +1608,7 @@
       saveList(K_ORDERS, orders);
       closeModal('updateOrderModal');
       const updMsg = `Order Update ${selectedOrderId} mula kay Customer: ${summaryPiece}`;
-      appendMessage('Customer', targetRiderId ? 'Rider & Admin' : 'Admin', updMsg, '', '');
+      appendMessage('Customer', targetRiderId ? 'Rider & Admin' : 'Admin', updMsg, '', '', null);
       queueRoleAlert('admin', '', updMsg, selectedOrderId, `I-click para buksan ang Order (${selectedOrderId})`);
       if (targetRiderId) {
         queueRoleAlert('rider', targetRiderId, updMsg, selectedOrderId, `Accept Order / I-update (${selectedOrderId})`);
@@ -1428,7 +1632,6 @@
       document.getElementById('assignModal').classList.add('active');
     }
 
-    // Admin picks available rider -> automatic popup to Customer ("Pinoproseso na ang iyong order") + popup to Rider ("Accept Order")
     function saveAssignedRider() {
       const riderId = document.getElementById('assignRiderSelect').value;
       const rider = loadList(K_RIDERS).find(r => r.id === riderId);
@@ -1449,7 +1652,7 @@
 
       const custMsg = `Pinoproseso na ang iyong order ${selectedOrderId} — Rider: ${rider.name}.`;
       const riderMsg = `Accept Order ${selectedOrderId} (${rider.name}) — i-input ang Purchase Amount.`;
-      appendMessage('System', 'Customer & Rider', `${custMsg} | ${riderMsg}`, '', '');
+      appendMessage('System', 'Customer & Rider', `${custMsg} | ${riderMsg}`, '', '', null);
       queueRoleAlert('rider', rider.id, riderMsg, selectedOrderId, `Accept Order & Input Purchase (${selectedOrderId})`);
       renderAll();
 
@@ -1470,8 +1673,33 @@
       }
     }
 
+    // Upload File or Capture handler for Rider & Admin modals
+    function onModalProofPick(e, kind) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isImg = file.type && file.type.startsWith('image/');
+      const reader = new FileReader();
+      reader.onload = () => {
+        modalProofAttachment = {
+          name: file.name,
+          isImage: isImg,
+          dataUrl: isImg ? reader.result : ''
+        };
+        const noteId = kind === 'purchase' ? 'purchaseProofNote' : 'dfProofNote';
+        const noteEl = document.getElementById(noteId);
+        if (noteEl) noteEl.textContent = `Attached: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function openPurchaseModal(orderId) {
       selectedOrderId = orderId;
+      modalProofAttachment = null;
+      const pFile = document.getElementById('purchaseFileInput');
+      const pCam = document.getElementById('purchaseCameraInput');
+      if (pFile) pFile.value = '';
+      if (pCam) pCam.value = '';
+      document.getElementById('purchaseProofNote').textContent = '';
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('purchaseOrderInfo').innerHTML = `<div><strong>Order:</strong> ${esc(order.id)} — ${esc(order.item)}</div>`;
       document.getElementById('purchaseInput').value = order.purchase || '';
@@ -1491,9 +1719,11 @@
         status: 'For DF Computation'
       } : o);
       saveList(K_ORDERS, orders);
+      const proof = modalProofAttachment;
+      modalProofAttachment = null;
       closeModal('purchaseModal');
       const msg = `Purchase Amount ${peso(amt)} ng Order ${selectedOrderId} naipadala kay Admin para sa DF.`;
-      appendMessage('System', 'Admin', msg, '', '');
+      appendMessage('Rider', 'Admin', msg, '', '', proof);
       queueRoleAlert('admin', '', msg, selectedOrderId, `I-click para mag-Set ng DF (${selectedOrderId})`);
       renderAll();
       if (activeTab === 'admin') {
@@ -1509,6 +1739,12 @@
 
     function openDfModal(orderId) {
       selectedOrderId = orderId;
+      modalProofAttachment = null;
+      const dFile = document.getElementById('dfFileInput');
+      const dCam = document.getElementById('dfCameraInput');
+      if (dFile) dFile.value = '';
+      if (dCam) dCam.value = '';
+      document.getElementById('dfProofNote').textContent = '';
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       document.getElementById('dfOrderInfo').innerHTML = `
         <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
@@ -1539,9 +1775,11 @@
         status: 'For Payment'
       } : o);
       saveList(K_ORDERS, orders);
+      const proof = modalProofAttachment;
+      modalProofAttachment = null;
       closeModal('dfModal');
       const syncMsg = `${order.id}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)} (Synced sa Rider & Customer).`;
-      appendMessage('System', 'Rider & Customer', syncMsg, '', '');
+      appendMessage('Admin', 'Rider & Customer', syncMsg, '', '', proof);
       queueRoleAlert('rider', order.riderId || '', syncMsg, order.id, `I-click para maningil / Sukli (${order.id})`);
       renderAll();
       if (activeTab === 'rider' && (!order.riderId || unlockedRiderId === order.riderId)) {
@@ -1642,7 +1880,29 @@ Sukli:     ${peso(o.sukli)}`;
       reader.readAsDataURL(file);
     }
 
-    function appendMessage(from, to, text, photo, locText) {
+    function onRoleFilePick(e, role) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isImg = file.type && file.type.startsWith('image/');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const obj = {
+          name: file.name,
+          isImage: isImg,
+          dataUrl: isImg ? reader.result : ''
+        };
+        if (role === 'admin') {
+          adminAttachment = obj;
+          document.getElementById('adminAttachNote').textContent = `Attached: ${file.name}`;
+        } else {
+          riderAttachment = obj;
+          document.getElementById('riderAttachNote').textContent = `Attached: ${file.name}`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function appendMessage(from, to, text, photo, locText, fileObj) {
       const msgs = loadList(K_MSGS);
       msgs.push({
         from,
@@ -1650,6 +1910,7 @@ Sukli:     ${peso(o.sukli)}`;
         text,
         photo: photo || '',
         locText: locText || '',
+        fileObj: fileObj || null,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       saveList(K_MSGS, msgs);
@@ -1662,7 +1923,7 @@ Sukli:     ${peso(o.sukli)}`;
         showUnoPopup('Mag-type ng mensahe o mag-attach ng photo.');
         return;
       }
-      appendMessage('Customer', to, text, attachedPhoto, '');
+      appendMessage('Customer', to, text, attachedPhoto, '', null);
       document.getElementById('custText').value = '';
       document.getElementById('custPhoto').value = '';
       document.getElementById('custPhotoNote').textContent = '';
@@ -1678,14 +1939,14 @@ Sukli:     ${peso(o.sukli)}`;
         navigator.geolocation.getCurrentPosition(
           pos => {
             const url = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
-            appendMessage('Customer', to, landmark, '', url);
+            appendMessage('Customer', to, landmark, '', url, null);
             document.getElementById('custText').value = '';
             renderAll();
             showUnoPopup('Naipadala ang GPS location.');
           },
           () => {
             const url = `https://maps.google.com/?q=${encodeURIComponent(landmark)}`;
-            appendMessage('Customer', to, landmark, '', url);
+            appendMessage('Customer', to, landmark, '', url, null);
             document.getElementById('custText').value = '';
             renderAll();
             showUnoPopup('Naipadala ang location pin.');
@@ -1693,7 +1954,7 @@ Sukli:     ${peso(o.sukli)}`;
         );
       } else {
         const url = `https://maps.google.com/?q=${encodeURIComponent(landmark)}`;
-        appendMessage('Customer', to, landmark, '', url);
+        appendMessage('Customer', to, landmark, '', url, null);
         document.getElementById('custText').value = '';
         renderAll();
         showUnoPopup('Naipadala ang location pin.');
@@ -1703,9 +1964,13 @@ Sukli:     ${peso(o.sukli)}`;
     function sendAdminMsg() {
       const to = document.getElementById('adminTo').value;
       const text = document.getElementById('adminText').value.trim();
-      if (!text) return;
-      appendMessage('Admin', to, text, '', '');
+      if (!text && !adminAttachment) return;
+      appendMessage('Admin', to, text, '', '', adminAttachment);
       document.getElementById('adminText').value = '';
+      document.getElementById('adminFileInput').value = '';
+      document.getElementById('adminCameraInput').value = '';
+      document.getElementById('adminAttachNote').textContent = '';
+      adminAttachment = null;
       renderAll();
       showUnoPopup(`Naipadala sa ${to}.`);
     }
@@ -1713,9 +1978,13 @@ Sukli:     ${peso(o.sukli)}`;
     function sendRiderMsg() {
       const to = document.getElementById('riderTo').value;
       const text = document.getElementById('riderText').value.trim();
-      if (!text) return;
-      appendMessage('Rider', to, text, '', '');
+      if (!text && !riderAttachment) return;
+      appendMessage('Rider', to, text, '', '', riderAttachment);
       document.getElementById('riderText').value = '';
+      document.getElementById('riderFileInput').value = '';
+      document.getElementById('riderCameraInput').value = '';
+      document.getElementById('riderAttachNote').textContent = '';
+      riderAttachment = null;
       renderAll();
       showUnoPopup(`Naipadala sa ${to}.`);
     }
@@ -1727,14 +1996,23 @@ Sukli:     ${peso(o.sukli)}`;
         el.innerHTML = '<div style="color:#6b7280; font-size:12px;">Wala pang mensahe.</div>';
         return;
       }
-      el.innerHTML = msgs.map(m => `
-        <div class="msg-item">
-          <div class="msg-meta">${esc(m.from)} → ${esc(m.to)} • ${esc(m.time)}</div>
-          ${m.text ? `<div>${esc(m.text)}</div>` : ''}
-          ${m.locText ? `<a class="loc-link" href="${esc(m.locText)}" target="_blank" rel="noopener">Open Google Maps</a>` : ''}
-          ${m.photo ? `<img class="msg-img" src="${m.photo}" alt="Attached photo" />` : ''}
-        </div>
-      `).join('');
+      el.innerHTML = msgs.map(m => {
+        let attachHtml = '';
+        if (m.fileObj && m.fileObj.isImage && m.fileObj.dataUrl) {
+          attachHtml = `<img class="msg-img" src="${m.fileObj.dataUrl}" alt="${esc(m.fileObj.name)}" /><span class="file-pill">📎 ${esc(m.fileObj.name)}</span>`;
+        } else if (m.fileObj && m.fileObj.name) {
+          attachHtml = `<span class="file-pill">📎 File: ${esc(m.fileObj.name)}</span>`;
+        }
+        return `
+          <div class="msg-item">
+            <div class="msg-meta">${esc(m.from)} → ${esc(m.to)} • ${esc(m.time)}</div>
+            ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+            ${m.locText ? `<a class="loc-link" href="${esc(m.locText)}" target="_blank" rel="noopener">Open Google Maps</a>` : ''}
+            ${m.photo ? `<img class="msg-img" src="${m.photo}" alt="Attached photo" />` : ''}
+            ${attachHtml}
+          </div>
+        `;
+      }).join('');
       el.scrollTop = el.scrollHeight;
     }
 
