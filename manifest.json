@@ -1,36 +1,25 @@
 {
   "name": "UNO Pabili & Delivery Services",
   "short_name": "UNO Pabili",
-  "id": "/",
-  "start_url": "/index.html?source=pwa",
-  "scope": "/",
+  "description": "Local pabili and delivery app with Customer, Admin, and Rider portals.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
   "orientation": "portrait-primary",
-  "background_color": "#f8fafc",
+  "background_color": "#ffffff",
   "theme_color": "#c8102e",
-  "description": "Local pabili at delivery services app para sa Customer, Rider, at Admin.",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
