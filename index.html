@@ -237,6 +237,7 @@
       padding: 5px 9px;
       font-size: 12px;
       font-weight: 700;
+      text-decoration: none;
     }
 
     .modal-bg {
@@ -287,6 +288,23 @@
       background: #fffdf9;
       font-family: monospace, sans-serif;
       font-size: 13px;
+      white-space: pre-line;
+    }
+
+    #unoPopup {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: #c8102e;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      font-weight: 700;
+      font-size: 13px;
+      max-width: 320px;
     }
 
     @media print {
@@ -660,6 +678,8 @@
     </div>
   </div>
 
+  <div id="unoPopup"></div>
+
   <script>
     const K_ORDERS = 'uno_auth_orders_v1';
     const K_RIDERS = 'uno_auth_riders_v1';
@@ -675,21 +695,55 @@
     let selectedOrderId = null;
     let attachedPhoto = null;
 
+    function showUnoPopup(msg) {
+      const box = document.getElementById('unoPopup');
+      if (!box) return;
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(window._unoPopupTimer);
+      window._unoPopupTimer = setTimeout(() => {
+        box.style.display = 'none';
+      }, 3000);
+    }
+
     function esc(v) {
       return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function peso(n) {
+      return '₱' + Number(n || 0).toFixed(2);
     }
     function loadList(key) {
       try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
     }
-    function saveList(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function saveList(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
     function getAdminPass() {
       return localStorage.getItem(K_ADMIN_PASS) || 'admin123';
     }
-    function hasOpenModal() {
-      return Array.from(document.querySelectorAll('.modal-bg')).some(m => m.classList.contains('active'));
-    }
     function closeModal(id) {
       document.getElementById(id).classList.remove('active');
+    }
+
+    function seedDefaults() {
+      if (!localStorage.getItem(K_RIDERS)) {
+        saveList(K_RIDERS, [
+          { id: 'R-1', name: 'Donato Gimena', status: 'Available', location: 'Wawa', password: 'rider123' }
+        ]);
+      }
+      if (!localStorage.getItem(K_ORDERS)) saveList(K_ORDERS, []);
+      if (!localStorage.getItem(K_MSGS)) saveList(K_MSGS, []);
+      if (!localStorage.getItem(K_ACTIVE_RIDER)) {
+        const riders = loadList(K_RIDERS);
+        if (riders.length) localStorage.setItem(K_ACTIVE_RIDER, riders[0].id);
+      }
+    }
+
+    function getActiveRider() {
+      const riders = loadList(K_RIDERS);
+      if (!riders.length) return null;
+      const savedId = localStorage.getItem(K_ACTIVE_RIDER);
+      return riders.find(r => r.id === savedId) || riders[0];
     }
 
     function applyTabVisuals() {
@@ -709,7 +763,7 @@
       if (tab === 'rider') {
         const riders = loadList(K_RIDERS);
         if (!riders.length) {
-          alert('Walang Rider pa. Mag-add muna ng Rider sa Admin tab.');
+          showUnoPopup('Walang Rider pa. Mag-add muna sa Admin tab.');
           return;
         }
         const current = getActiveRider();
@@ -729,6 +783,7 @@
       activeTab = 'customer';
       applyTabVisuals();
       renderAll();
+      showUnoPopup('Naka-lock na ang session.');
     }
 
     function openAdminAuth(nextTab) {
@@ -747,7 +802,7 @@
     function openRiderAuth(nextTab, preselectId, showPicker) {
       const riders = loadList(K_RIDERS);
       if (!riders.length) {
-        alert('Walang nakarehistrong Rider.');
+        showUnoPopup('Walang nakarehistrong Rider.');
         return;
       }
       authTarget = 'rider';
@@ -764,6 +819,22 @@
       document.getElementById('authModal').classList.add('active');
       setTimeout(() => inp.focus(), 40);
       window._pendingTabAfterAuth = nextTab || 'rider';
+    }
+
+    function openRiderPassModal() {
+      const current = getActiveRider();
+      openRiderAuth('rider', current ? current.id : '', true);
+    }
+
+    function promptRiderSwitch() {
+      const selId = document.getElementById('riderSelect').value;
+      if (!selId) return;
+      if (unlockedRiderId === selId) {
+        localStorage.setItem(K_ACTIVE_RIDER, selId);
+        renderAll();
+        return;
+      }
+      openRiderAuth('rider', selId, false);
     }
 
     function cancelAuthModal() {
@@ -785,6 +856,7 @@
         authTarget = null;
         applyTabVisuals();
         renderAll();
+        showUnoPopup('Naka-unlock na ang Admin panel.');
         return;
       }
       if (authTarget === 'rider') {
@@ -805,34 +877,84 @@
         authTarget = null;
         applyTabVisuals();
         renderAll();
+        showUnoPopup(`Naka-login si ${rider.name}.`);
       }
     }
 
     function changeAdminPassword() {
       const nextPass = document.getElementById('newAdminPass').value.trim();
       if (nextPass.length < 4) {
-        alert('Ang Admin password ay dapat hindi bababa sa 4 characters.');
+        showUnoPopup('Dapat hindi bababa sa 4 characters ang Admin password.');
         return;
       }
       localStorage.setItem(K_ADMIN_PASS, nextPass);
       document.getElementById('newAdminPass').value = '';
-      alert('Na-save na ang bagong Admin password.');
+      showUnoPopup('Na-save na ang bagong Admin password.');
     }
 
-    function changeRiderPassword(riderId) {
-      const riders = loadList(K_RIDERS);
-      const r = riders.find(x => x.id === riderId);
-      if (!r) return;
-      const nextPass = prompt(`Bagong password para kay ${r.name}:`, r.password || 'rider123');
-      if (nextPass === null) return;
-      const clean = nextPass.trim();
-      if (!clean) {
-        alert('Hindi puwedeng blangko ang password.');
+    function addRider() {
+      const name = document.getElementById('newRiderName').value.trim();
+      const loc = document.getElementById('newRiderLoc').value.trim() || 'Wawa';
+      const pass = document.getElementById('newRiderPass').value.trim() || 'rider123';
+      if (!name) {
+        showUnoPopup('Ilagay ang pangalan ng Rider.');
         return;
       }
-      saveList(K_RIDERS, riders.map(x => x.id === riderId ? { ...x, password: clean } : x));
-      if (unlockedRiderId === riderId) unlockedRiderId = '';
+      const riders = loadList(K_RIDERS);
+      const id = 'R-' + (riders.length + 1);
+      riders.push({ id, name, status: 'Available', location: loc, password: pass });
+      saveList(K_RIDERS, riders);
+      document.getElementById('newRiderName').value = '';
+      document.getElementById('newRiderLoc').value = '';
+      document.getElementById('newRiderPass').value = '';
       renderAll();
+      showUnoPopup(`Nadagdag ang Rider: ${name}`);
+    }
+
+    function setRiderDuty(riderId, status) {
+      const riders = loadList(K_RIDERS).map(r => r.id === riderId ? { ...r, status } : r);
+      saveList(K_RIDERS, riders);
+      renderAll();
+      showUnoPopup(`Status ng ${riderId}: ${status}`);
+    }
+
+    function passOrder(orderId) {
+      const orders = loadList(K_ORDERS).map(o => {
+        if (o.id !== orderId) return o;
+        const prevRider = o.riderId;
+        if (prevRider) {
+          const riders = loadList(K_RIDERS).map(r => r.id === prevRider ? { ...r, status: 'Available' } : r);
+          saveList(K_RIDERS, riders);
+        }
+        return { ...o, riderId: '', riderName: '', status: 'Pending Rider' };
+      });
+      saveList(K_ORDERS, orders);
+      renderAll();
+      showUnoPopup(`Na-pass ang order ${orderId} pabalik sa Queue.`);
+    }
+
+    function saveRiderLoc() {
+      const current = getActiveRider();
+      if (!current) return;
+      const loc = document.getElementById('riderLocInput').value.trim();
+      if (!loc) {
+        showUnoPopup('Ilagay ang lokasyon.');
+        return;
+      }
+      const riders = loadList(K_RIDERS).map(r => r.id === current.id ? { ...r, location: loc } : r);
+      saveList(K_RIDERS, riders);
+      renderAll();
+      showUnoPopup(`Na-save ang lokasyon: ${loc}`);
+    }
+
+    function markRiderAvailable() {
+      const current = getActiveRider();
+      if (!current) return;
+      const loc = document.getElementById('riderLocInput').value.trim() || current.location || 'Wawa';
+      const riders = loadList(K_RIDERS).map(r => r.id === current.id ? { ...r, status: 'Available', location: loc } : r);
+      saveList(K_RIDERS, riders);
+      renderAll();
+      showUnoPopup(`${current.name} is now Available.`);
     }
 
     function openOrderConfirm() {
@@ -841,31 +963,15 @@
       const pickup = document.getElementById('custPickup').value.trim();
       const delivery = document.getElementById('custDelivery').value.trim();
       if (!item || !pickup || !delivery) {
-        alert('Ilagay ang Item, Pickup, at Delivery Address.');
+        showUnoPopup('Kumpletuhin ang Item, Pickup, at Delivery Address.');
         return;
       }
-      pendingDraft = {
-        id: `UNO-${Math.floor(1000 + Math.random() * 9000)}`,
-        customer, item, pickup, delivery,
-        status: 'Waiting for Admin',
-        riderId: '',
-        riderName: '',
-        riderAccepted: false,
-        purchase: 0,
-        purchaseSent: false,
-        df: 0,
-        totalDue: 0,
-        dueSent: false,
-        cash: 0,
-        sukli: 0,
-        paid: false,
-        createdAt: Date.now()
-      };
+      pendingDraft = { customer, item, pickup, delivery };
       document.getElementById('confirmOrderBody').innerHTML = `
-        <p style="margin:0 0 6px;"><strong>Order ID:</strong> #${esc(pendingDraft.id)}</p>
-        <p style="margin:4px 0;"><strong>Customer:</strong> ${esc(customer)}</p>
-        <p style="margin:4px 0;"><strong>Item:</strong> ${esc(item)}</p>
-        <p style="margin:4px 0;"><strong>Pickup → Deliver:</strong> ${esc(pickup)} → ${esc(delivery)}</p>
+        <div><strong>Customer:</strong> ${esc(customer)}</div>
+        <div><strong>Item:</strong> ${esc(item)}</div>
+        <div><strong>Pickup:</strong> ${esc(pickup)}</div>
+        <div><strong>Delivery:</strong> ${esc(delivery)}</div>
       `;
       document.getElementById('confirmOrderModal').classList.add('active');
     }
@@ -873,12 +979,196 @@
     function createOrder() {
       if (!pendingDraft) return;
       const orders = loadList(K_ORDERS);
-      orders.unshift(pendingDraft);
+      const codeNum = Math.floor(1000 + Math.random() * 9000);
+      const order = {
+        id: `#UNO-${codeNum}`,
+        customer: pendingDraft.customer,
+        item: pendingDraft.item,
+        pickup: pendingDraft.pickup,
+        delivery: pendingDraft.delivery,
+        status: 'Pending Rider',
+        riderId: '',
+        riderName: '',
+        purchase: 0,
+        df: 0,
+        totalDue: 0,
+        cashGiven: 0,
+        sukli: 0,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      orders.unshift(order);
       saveList(K_ORDERS, orders);
       pendingDraft = null;
       document.getElementById('custItem').value = '';
+      document.getElementById('custPickup').value = '';
+      document.getElementById('custDelivery').value = '';
       closeModal('confirmOrderModal');
       renderAll();
+      showUnoPopup(`Naipadala ang order ${order.id} sa Admin.`);
+    }
+
+    function openAssignModal(orderId) {
+      selectedOrderId = orderId;
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      const available = loadList(K_RIDERS).filter(r => r.status === 'Available');
+      document.getElementById('assignOrderInfo').innerHTML = `<div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>`;
+      const sel = document.getElementById('assignRiderSelect');
+      sel.innerHTML = available.length
+        ? available.map(r => `<option value="${esc(r.id)}">${esc(r.name)} — ${esc(r.location)}</option>`).join('')
+        : '<option value="">Walang Available Rider</option>';
+      document.getElementById('assignModal').classList.add('active');
+    }
+
+    function saveAssignedRider() {
+      const riderId = document.getElementById('assignRiderSelect').value;
+      const rider = loadList(K_RIDERS).find(r => r.id === riderId);
+      if (!rider) {
+        showUnoPopup('Walang napiling Available Rider.');
+        return;
+      }
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        riderId: rider.id,
+        riderName: rider.name,
+        status: 'Assigned'
+      } : o);
+      const riders = loadList(K_RIDERS).map(r => r.id === rider.id ? { ...r, status: 'On Delivery' } : r);
+      saveList(K_ORDERS, orders);
+      saveList(K_RIDERS, riders);
+      closeModal('assignModal');
+      renderAll();
+      showUnoPopup(`Na-assign ang ${selectedOrderId} kay ${rider.name}.`);
+    }
+
+    function openPurchaseModal(orderId) {
+      selectedOrderId = orderId;
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      document.getElementById('purchaseOrderInfo').innerHTML = `<div><strong>Order:</strong> ${esc(order.id)} — ${esc(order.item)}</div>`;
+      document.getElementById('purchaseInput').value = order.purchase || '';
+      document.getElementById('purchaseModal').classList.add('active');
+    }
+
+    function savePurchaseAmount() {
+      const amt = parseFloat(document.getElementById('purchaseInput').value);
+      if (isNaN(amt) || amt <= 0) {
+        showUnoPopup('Ilagay ang tamang Purchase Amount.');
+        return;
+      }
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        purchase: amt,
+        status: 'For DF Computation'
+      } : o);
+      saveList(K_ORDERS, orders);
+      closeModal('purchaseModal');
+      renderAll();
+      showUnoPopup(`Naipadala ang Purchase (${peso(amt)}) sa Admin.`);
+    }
+
+    function openDfModal(orderId) {
+      selectedOrderId = orderId;
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      document.getElementById('dfOrderInfo').innerHTML = `
+        <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
+        <div><strong>Purchase:</strong> ${peso(order.purchase)}</div>
+      `;
+      document.getElementById('dfInput').value = order.df || '';
+      previewTotalDue();
+      document.getElementById('dfModal').classList.add('active');
+    }
+
+    function previewTotalDue() {
+      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      const df = Math.max(0, parseFloat(document.getElementById('dfInput').value) || 0);
+      const total = Number(order?.purchase || 0) + df;
+      document.getElementById('previewDue').textContent = peso(total);
+    }
+
+    function saveDfAndTotal() {
+      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      const df = Math.max(0, parseFloat(document.getElementById('dfInput').value) || 0);
+      const totalDue = Number(order?.purchase || 0) + df;
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        df,
+        totalDue,
+        status: 'For Payment'
+      } : o);
+      saveList(K_ORDERS, orders);
+      closeModal('dfModal');
+      renderAll();
+      showUnoPopup(`Naipadala ang Total Due (${peso(totalDue)}).`);
+    }
+
+    function openCashModal(orderId) {
+      selectedOrderId = orderId;
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      document.getElementById('cashOrderInfo').innerHTML = `
+        <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
+        <div><strong>Total Due:</strong> ${peso(order.totalDue)}</div>
+      `;
+      document.getElementById('cashInput').value = '';
+      document.getElementById('previewSukli').textContent = '₱0.00';
+      document.getElementById('cashModal').classList.add('active');
+    }
+
+    function previewSukli() {
+      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+      const due = Number(order?.totalDue || 0);
+      const sukli = Math.max(0, cash - due);
+      document.getElementById('previewSukli').textContent = peso(sukli);
+    }
+
+    function completePayment() {
+      const order = loadList(K_ORDERS).find(o => o.id === selectedOrderId);
+      const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+      const due = Number(order?.totalDue || 0);
+      if (cash < due) {
+        showUnoPopup('Kulang ang cash kumpara sa Total Due.');
+        return;
+      }
+      const sukli = cash - due;
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        cashGiven: cash,
+        sukli,
+        status: 'Done Paid'
+      } : o);
+      const riders = loadList(K_RIDERS).map(r => r.id === order.riderId ? { ...r, status: 'Available' } : r);
+      saveList(K_ORDERS, orders);
+      saveList(K_RIDERS, riders);
+      closeModal('cashModal');
+      renderAll();
+      showUnoPopup(`Done Paid ang ${order.id}! Sukli: ${peso(sukli)}`);
+    }
+
+    function openReceipt(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById('receiptBody').textContent =
+`UNO PABILI & DELIVERY SERVICES
+Order: ${o.id}
+Customer: ${o.customer}
+Item: ${o.item}
+Pickup: ${o.pickup}
+Delivery: ${o.delivery}
+Rider: ${o.riderName || '-'}
+Status: ${o.status}
+-------------------------
+Purchase:  ${peso(o.purchase)}
+DF:        ${peso(o.df)}
+Total Due: ${peso(o.totalDue)}
+Cash:      ${peso(o.cashGiven)}
+Sukli:     ${peso(o.sukli)}`;
+      document.getElementById('receiptModal').classList.add('active');
+    }
+
+    function printReceipt() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('printing');
+      window.print();
+      setTimeout(() => modal.classList.remove('printing'), 300);
     }
 
     function onCustPhoto(e) {
@@ -886,497 +1176,251 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        attachedPhoto = { name: file.name, dataUrl: reader.result };
+        attachedPhoto = reader.result;
         document.getElementById('custPhotoNote').textContent = `Attached: ${file.name}`;
       };
       reader.readAsDataURL(file);
     }
 
-    function pushMsg(fromRole, toRole, text, locUrl = '') {
+    function appendMessage(from, to, text, photo, locText) {
       const msgs = loadList(K_MSGS);
       msgs.push({
-        id: `M-${Date.now()}-${Math.floor(Math.random() * 999)}`,
-        fromRole, toRole, text, locUrl,
-        photo: fromRole === 'Customer' ? attachedPhoto : null,
+        from,
+        to,
+        text,
+        photo: photo || '',
+        locText: locText || '',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       saveList(K_MSGS, msgs);
-      if (fromRole === 'Customer') {
-        attachedPhoto = null;
-        document.getElementById('custPhoto').value = '';
-        document.getElementById('custPhotoNote').textContent = '';
-      }
     }
 
     function sendCustMsg() {
+      const to = document.getElementById('custTo').value;
       const text = document.getElementById('custText').value.trim();
-      if (!text && !attachedPhoto) return;
-      pushMsg('Customer', document.getElementById('custTo').value, text);
+      if (!text && !attachedPhoto) {
+        showUnoPopup('Mag-type ng mensahe o mag-attach ng photo.');
+        return;
+      }
+      appendMessage('Customer', to, text, attachedPhoto, '');
       document.getElementById('custText').value = '';
-      renderChats();
+      document.getElementById('custPhoto').value = '';
+      document.getElementById('custPhotoNote').textContent = '';
+      attachedPhoto = null;
+      renderAll();
+      showUnoPopup(`Naipadala ang mensahe kay ${to}.`);
     }
 
     function sendCustLocation() {
-      const note = document.getElementById('custText').value.trim() || document.getElementById('custDelivery').value.trim() || 'Shared Location';
       const to = document.getElementById('custTo').value;
-      if (!navigator.geolocation) {
-        pushMsg('Customer', to, note, '');
+      const landmark = document.getElementById('custText').value.trim() || document.getElementById('custDelivery').value.trim() || 'Shared Location';
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const url = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+            appendMessage('Customer', to, landmark, '', url);
+            document.getElementById('custText').value = '';
+            renderAll();
+            showUnoPopup('Naipadala ang GPS location.');
+          },
+          () => {
+            const url = `https://maps.google.com/?q=${encodeURIComponent(landmark)}`;
+            appendMessage('Customer', to, landmark, '', url);
+            document.getElementById('custText').value = '';
+            renderAll();
+            showUnoPopup('Naipadala ang location pin.');
+          }
+        );
+      } else {
+        const url = `https://maps.google.com/?q=${encodeURIComponent(landmark)}`;
+        appendMessage('Customer', to, landmark, '', url);
         document.getElementById('custText').value = '';
-        renderChats();
-        return;
+        renderAll();
+        showUnoPopup('Naipadala ang location pin.');
       }
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          pushMsg('Customer', to, note, `https://www.google.com/maps?q=${lat},${lng}`);
-          document.getElementById('custText').value = '';
-          renderChats();
-        },
-        () => {
-          pushMsg('Customer', to, note, '');
-          document.getElementById('custText').value = '';
-          renderChats();
-        }
-      );
     }
 
     function sendAdminMsg() {
+      const to = document.getElementById('adminTo').value;
       const text = document.getElementById('adminText').value.trim();
       if (!text) return;
-      pushMsg('Admin', document.getElementById('adminTo').value, text);
+      appendMessage('Admin', to, text, '', '');
       document.getElementById('adminText').value = '';
-      renderChats();
+      renderAll();
+      showUnoPopup(`Naipadala sa ${to}.`);
     }
 
     function sendRiderMsg() {
+      const to = document.getElementById('riderTo').value;
       const text = document.getElementById('riderText').value.trim();
       if (!text) return;
-      pushMsg('Rider', document.getElementById('riderTo').value, text);
+      appendMessage('Rider', to, text, '', '');
       document.getElementById('riderText').value = '';
-      renderChats();
+      renderAll();
+      showUnoPopup(`Naipadala sa ${to}.`);
     }
 
-    function addRider() {
-      const name = document.getElementById('newRiderName').value.trim();
-      const loc = document.getElementById('newRiderLoc').value.trim() || 'No location yet';
-      const password = document.getElementById('newRiderPass').value.trim() || 'rider123';
-      if (!name) { alert('Ilagay ang pangalan ng Rider.'); return; }
+    function renderChatBox(elId) {
+      const msgs = loadList(K_MSGS);
+      const el = document.getElementById(elId);
+      if (!msgs.length) {
+        el.innerHTML = '<div style="color:#6b7280; font-size:12px;">Wala pang mensahe.</div>';
+        return;
+      }
+      el.innerHTML = msgs.map(m => `
+        <div class="msg-item">
+          <div class="msg-meta">${esc(m.from)} → ${esc(m.to)} • ${esc(m.time)}</div>
+          ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+          ${m.locText ? `<a class="loc-link" href="${esc(m.locText)}" target="_blank" rel="noopener">Open Google Maps</a>` : ''}
+          ${m.photo ? `<img class="msg-img" src="${m.photo}" alt="Attached photo" />` : ''}
+        </div>
+      `).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function renderAll() {
+      const orders = loadList(K_ORDERS);
       const riders = loadList(K_RIDERS);
-      const id = `R-${riders.length + 1}`;
-      riders.push({ id, name, status: 'Available', location: loc, password });
-      saveList(K_RIDERS, riders);
-      if (!localStorage.getItem(K_ACTIVE_RIDER)) localStorage.setItem(K_ACTIVE_RIDER, id);
-      document.getElementById('newRiderName').value = '';
-      document.getElementById('newRiderLoc').value = '';
-      document.getElementById('newRiderPass').value = '';
-      renderAll();
-    }
+      const activeRider = getActiveRider();
 
-    function setRiderStatus(id, status) {
-      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === id ? { ...r, status } : r));
-      renderAll();
-    }
+      document.getElementById('custOrders').innerHTML = orders.length ? orders.map(o => `
+        <div class="order-card">
+          <div class="order-top">
+            <strong>${esc(o.id)}</strong>
+            <span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : 'badge-warn'}">${esc(o.status)}</span>
+          </div>
+          <div><strong>Item:</strong> ${esc(o.item)}</div>
+          <div><strong>Rider:</strong> ${esc(o.riderName || 'Waiting for Admin')}</div>
+          ${o.totalDue > 0 ? `<div class="bill-box">Purchase: ${peso(o.purchase)} | DF: ${peso(o.df)} | <strong>Total Due: ${peso(o.totalDue)}</strong></div>` : ''}
+        </div>
+      `).join('') : '<div style="color:#6b7280; font-size:13px;">Wala pang order.</div>';
 
-    function openAssignModal(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      const avail = loadList(K_RIDERS).filter(r => r.status === 'Available');
-      if (!o) return;
-      selectedOrderId = orderId;
-      document.getElementById('assignOrderInfo').innerHTML = `
-        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — ${esc(o.customer)}</p>
-        <p style="margin:4px 0;">Item: ${esc(o.item)}</p>
+      const totalPurchase = orders.reduce((s, o) => s + Number(o.purchase || 0), 0);
+      const totalDf = orders.reduce((s, o) => s + Number(o.df || 0), 0);
+      const totalDue = orders.reduce((s, o) => s + Number(o.totalDue || 0), 0);
+      document.getElementById('adminStats').innerHTML = `
+        <div class="stat-card"><div class="stat-k">Orders</div><div class="stat-v">${orders.length}</div></div>
+        <div class="stat-card"><div class="stat-k">Purchase</div><div class="stat-v">${peso(totalPurchase)}</div></div>
+        <div class="stat-card"><div class="stat-k">DF</div><div class="stat-v">${peso(totalDf)}</div></div>
+        <div class="stat-card"><div class="stat-k">Total Due</div><div class="stat-v">${peso(totalDue)}</div></div>
       `;
-      const sel = document.getElementById('assignRiderSelect');
-      sel.innerHTML = avail.length
-        ? avail.map(r => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.location)})</option>`).join('')
-        : `<option value="">Walang Available rider</option>`;
-      document.getElementById('assignModal').classList.add('active');
-    }
 
-    function saveAssignedRider() {
-      const riderId = document.getElementById('assignRiderSelect').value;
-      const rider = loadList(K_RIDERS).find(r => r.id === riderId);
-      if (!selectedOrderId || !rider) { alert('Pumili muna ng Available rider.'); return; }
-      saveList(K_ORDERS, loadList(K_ORDERS).map(o =>
-        o.id === selectedOrderId
-          ? { ...o, riderId: rider.id, riderName: rider.name, status: 'Assigned to Rider' }
-          : o
-      ));
-      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === rider.id ? { ...r, status: 'Busy' } : r));
-      localStorage.setItem(K_ACTIVE_RIDER, rider.id);
-      selectedOrderId = null;
-      closeModal('assignModal');
-      renderAll();
-    }
+      document.getElementById('adminRidersTable').innerHTML = riders.map(r => `
+        <tr>
+          <td>${esc(r.id)}</td>
+          <td>${esc(r.name)}</td>
+          <td><span class="badge ${r.status === 'Available' ? 'badge-ok' : 'badge-warn'}">${esc(r.status)}</span></td>
+          <td>${esc(r.location)}</td>
+          <td>
+            <span>${esc(r.password || 'rider123')}</span>
+            <button type="button" class="btn-secondary" style="padding:4px 8px; margin-left:6px;" onclick="changeRiderPassword('${esc(r.id)}')">Edit</button>
+          </td>
+          <td>
+            <button type="button" class="btn-success" onclick="setRiderDuty('${esc(r.id)}', 'Available')">Available</button>
+            <button type="button" class="btn-off" onclick="setRiderDuty('${esc(r.id)}', 'Off')">Off</button>
+          </td>
+        </tr>
+      `).join('');
 
-    function openDfModal(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      selectedOrderId = orderId;
-      document.getElementById('dfOrderInfo').innerHTML = `
-        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — Rider: <strong>${esc(o.riderName)}</strong></p>
-        <p style="margin:4px 0;">Purchase Amount: <strong>₱${Number(o.purchase || 0).toFixed(2)}</strong></p>
-      `;
-      document.getElementById('dfInput').value = Number(o.df || 0) > 0 ? Number(o.df) : '';
-      previewTotalDue();
-      document.getElementById('dfModal').classList.add('active');
-      setTimeout(() => document.getElementById('dfInput').focus(), 40);
-    }
+      document.getElementById('adminOrdersTable').innerHTML = orders.map(o => {
+        let actionHtml = '';
+        if (o.status === 'Pending Rider') {
+          actionHtml = `<button type="button" class="btn-success" onclick="openAssignModal('${esc(o.id)}')">Assign Rider</button>`;
+        } else if (o.status === 'For DF Computation') {
+          actionHtml = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Compute DF</button>`;
+        } else if (o.status === 'Done Paid') {
+          actionHtml = `<button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>`;
+        } else {
+          actionHtml = `<span style="color:#6b7280; font-size:12px;">${esc(o.status)}</span>`;
+        }
+        return `
+          <tr>
+            <td><strong>${esc(o.id)}</strong></td>
+            <td>${esc(o.customer)}</td>
+            <td>${esc(o.item)}</td>
+            <td><span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : 'badge-warn'}">${esc(o.status)}</span></td>
+            <td>${esc(o.riderName || '-')}</td>
+            <td>${peso(o.purchase)}</td>
+            <td>${peso(o.df)}</td>
+            <td><strong>${peso(o.totalDue)}</strong></td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
 
-    function previewTotalDue() {
-      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
-      const p = Number(o ? o.purchase || 0 : 0);
-      const df = Math.max(0, Number(document.getElementById('dfInput').value || 0));
-      document.getElementById('previewDue').textContent = `₱${(p + df).toFixed(2)}`;
-    }
-
-    function saveDfAndTotal() {
-      if (!selectedOrderId) return;
-      const df = Math.max(0, Number(document.getElementById('dfInput').value || 0));
-      saveList(K_ORDERS, loadList(K_ORDERS).map(o => {
-        if (o.id !== selectedOrderId) return o;
-        const totalDue = Number(o.purchase || 0) + df;
-        return { ...o, df, totalDue, dueSent: true, status: 'Total Due Sent' };
-      }));
-      selectedOrderId = null;
-      closeModal('dfModal');
-      renderAll();
-    }
-
-    function getActiveRider() {
-      const riders = loadList(K_RIDERS);
-      if (!riders.length) return null;
-      const saved = unlockedRiderId || localStorage.getItem(K_ACTIVE_RIDER);
-      return riders.find(r => r.id === saved) || riders[0];
-    }
-
-    function openRiderPassModal() {
-      const active = getActiveRider();
-      openRiderAuth('rider', active ? active.id : '', true);
-    }
-
-    function promptRiderSwitch() {
-      const chosenId = document.getElementById('riderSelect').value;
-      if (!chosenId) return;
-      if (unlockedRiderId === chosenId) {
-        renderAll();
-        return;
+      const riderSel = document.getElementById('riderSelect');
+      riderSel.innerHTML = riders.map(r => `<option value="${esc(r.id)}" ${activeRider && r.id === activeRider.id ? 'selected' : ''}>${esc(r.name)} (${esc(r.status)})</option>`).join('');
+      if (activeRider && document.activeElement !== document.getElementById('riderLocInput')) {
+        document.getElementById('riderLocInput').value = activeRider.location || '';
       }
-      openRiderAuth('rider', chosenId, false);
-    }
 
-    function saveRiderLoc() {
-      const active = getActiveRider();
-      if (!active) return;
-      const loc = document.getElementById('riderLocInput').value.trim() || 'No location';
-      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === active.id ? { ...r, location: loc } : r));
-      renderAll();
-    }
+      const riderOrders = activeRider ? orders.filter(o => o.riderId === activeRider.id) : [];
+      document.getElementById('riderOrdersTable').innerHTML = riderOrders.length ? riderOrders.map(o => {
+        let btns = '';
+        if (o.status === 'Assigned') {
+          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Input Purchase</button> `;
+          btns += `<button type="button" class="btn-secondary" onclick="passOrder('${esc(o.id)}')">Pass</button>`;
+        } else if (o.status === 'For Payment') {
+          btns += `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Collect Payment</button>`;
+        } else if (o.status === 'Done Paid') {
+          btns += `<span class="badge badge-ok">Done Paid (Sukli ${peso(o.sukli)})</span> `;
+          btns += `<button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>`;
+        } else {
+          btns += `<span style="color:#6b7280; font-size:12px;">${esc(o.status)}</span>`;
+        }
+        return `
+          <tr>
+            <td><strong>${esc(o.id)}</strong></td>
+            <td>${esc(o.customer)}</td>
+            <td><div><strong>${esc(o.item)}</strong></div><div style="font-size:12px; color:#6b7280;">${esc(o.pickup)} → ${esc(o.delivery)}</div></td>
+            <td><span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : 'badge-warn'}">${esc(o.status)}</span></td>
+            <td>${peso(o.purchase)}</td>
+            <td><strong>${peso(o.totalDue)}</strong></td>
+            <td>${btns}</td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="7" style="color:#6b7280;">Walang naka-assign na order sa active rider.</td></tr>';
 
-    function markRiderAvailable() {
-      const active = getActiveRider();
-      if (!active) return;
-      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === active.id ? { ...r, status: 'Available' } : r));
-      renderAll();
-    }
-
-    function acceptRiderOrder(orderId) {
-      saveList(K_ORDERS, loadList(K_ORDERS).map(o =>
-        o.id === orderId ? { ...o, riderAccepted: true, status: 'Accepted — Buying Items' } : o
-      ));
-      renderAll();
-    }
-
-    function openPurchaseModal(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      selectedOrderId = orderId;
-      document.getElementById('purchaseOrderInfo').innerHTML = `
-        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — ${esc(o.customer)}</p>
-        <p style="margin:4px 0;">Item: ${esc(o.item)}</p>
-      `;
-      const inp = document.getElementById('purchaseInput');
-      inp.value = Number(o.purchase || 0) > 0 ? Number(o.purchase) : '';
-      document.getElementById('purchaseModal').classList.add('active');
-      setTimeout(() => { inp.focus(); inp.select(); }, 40);
-    }
-
-    function savePurchaseAmount() {
-      if (!selectedOrderId) return;
-      const amt = Number(document.getElementById('purchaseInput').value);
-      if (!Number.isFinite(amt) || amt <= 0) {
-        alert('Ilagay ang Purchase Amount na mas mataas sa 0.');
-        return;
-      }
-      saveList(K_ORDERS, loadList(K_ORDERS).map(o =>
-        o.id === selectedOrderId
-          ? { ...o, purchase: amt, purchaseSent: true, dueSent: false, status: 'Purchase Sent — Waiting DF' }
-          : o
-      ));
-      selectedOrderId = null;
-      closeModal('purchaseModal');
-      renderAll();
-    }
-
-    function openCashModal(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      selectedOrderId = orderId;
-      const due = Number(o.totalDue || (Number(o.purchase || 0) + Number(o.df || 0)));
-      document.getElementById('cashOrderInfo').innerHTML = `
-        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — ${esc(o.customer)}</p>
-        <p style="margin:4px 0;">Total Due: <strong>₱${due.toFixed(2)}</strong></p>
-      `;
-      document.getElementById('cashInput').value = due.toFixed(2);
-      previewSukli();
-      document.getElementById('cashModal').classList.add('active');
-      setTimeout(() => document.getElementById('cashInput').focus(), 40);
-    }
-
-    function previewSukli() {
-      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
-      const due = Number(o ? (o.totalDue || (Number(o.purchase || 0) + Number(o.df || 0))) : 0);
-      const cash = Math.max(0, Number(document.getElementById('cashInput').value || 0));
-      document.getElementById('previewSukli').textContent = `₱${Math.max(0, cash - due).toFixed(2)}`;
-    }
-
-    function completePayment() {
-      if (!selectedOrderId) return;
-      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
-      if (!o) return;
-      const due = Number(o.totalDue || (Number(o.purchase || 0) + Number(o.df || 0)));
-      const cash = Math.max(0, Number(document.getElementById('cashInput').value || 0));
-      if (cash < due) {
-        alert(`Kulang ang cash. Kailangan: ₱${due.toFixed(2)}`);
-        return;
-      }
-      const sukli = cash - due;
-      saveList(K_ORDERS, loadList(K_ORDERS).map(item =>
-        item.id === selectedOrderId
-          ? { ...item, totalDue: due, cash, sukli, paid: true, status: 'Done Paid' }
-          : item
-      ));
-      if (o.riderId) {
-        saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === o.riderId ? { ...r, status: 'Available' } : r));
-      }
-      selectedOrderId = null;
-      closeModal('cashModal');
-      renderAll();
-    }
-
-    function openReceipt(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      document.getElementById('receiptBody').innerHTML = `
-        <div style="font-weight:800; margin-bottom:6px;">UNO PABILI &amp; DELIVERY</div>
-        <div>Order: <strong>#${esc(o.id)}</strong></div>
-        <div>Customer: ${esc(o.customer)}</div>
-        <div>Rider: ${esc(o.riderName || '—')}</div>
-        <div>Item: ${esc(o.item)}</div>
-        <hr style="border:none; border-top:1px dashed #9ca3af; margin:8px 0;" />
-        <div>Purchase: ₱${Number(o.purchase || 0).toFixed(2)}</div>
-        <div>DF: ₱${Number(o.df || 0).toFixed(2)}</div>
-        <div style="font-weight:800;">Total Due: ₱${Number(o.totalDue || 0).toFixed(2)}</div>
-        <div>Cash: ₱${Number(o.cash || 0).toFixed(2)} | Sukli: ₱${Number(o.sukli || 0).toFixed(2)}</div>
-        <div>Status: ${esc(o.status)}</div>
-      `;
-      document.getElementById('receiptModal').classList.add('active');
-    }
-
-    function printReceipt() {
-      const el = document.getElementById('receiptModal');
-      el.classList.add('printing');
-      window.print();
-      setTimeout(() => el.classList.remove('printing'), 200);
+      renderChatBox('custChat');
+      renderChatBox('adminChat');
+      renderChatBox('riderChat');
     }
 
     function exportCsv() {
       const orders = loadList(K_ORDERS);
-      const rows = [['OrderID', 'Customer', 'Item', 'Rider', 'Status', 'Purchase', 'DF', 'TotalDue', 'Cash', 'Sukli']];
-      orders.forEach(o => {
-        rows.push([
-          o.id, o.customer, o.item, o.riderName || '', o.status,
-          Number(o.purchase || 0).toFixed(2), Number(o.df || 0).toFixed(2),
-          Number(o.totalDue || 0).toFixed(2), Number(o.cash || 0).toFixed(2), Number(o.sukli || 0).toFixed(2)
-        ]);
-      });
-      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const rows = [['Order', 'Customer', 'Item', 'Pickup', 'Delivery', 'Rider', 'Status', 'Purchase', 'DF', 'TotalDue', 'CashGiven', 'Sukli']];
+      orders.forEach(o => rows.push([o.id, o.customer, o.item, o.pickup, o.delivery, o.riderName, o.status, o.purchase, o.df, o.totalDue, o.cashGiven, o.sukli]));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `UNO_Orders_${Date.now()}.csv`;
-      document.body.appendChild(a);
+      a.download = 'uno-pabili-orders.csv';
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showUnoPopup('Na-export ang orders CSV.');
     }
 
     function resetAll() {
-      if (!confirm('I-reset ang lahat ng orders, riders, at messages? (Mananatili ang Admin password)')) return;
-      [K_ORDERS, K_RIDERS, K_MSGS, K_ACTIVE_RIDER].forEach(k => localStorage.removeItem(k));
-      adminUnlocked = false;
-      unlockedRiderId = '';
-      activeTab = 'customer';
-      applyTabVisuals();
+      if (!confirm('I-reset ang lahat ng orders, riders, at messages?')) return;
+      localStorage.removeItem(K_ORDERS);
+      localStorage.removeItem(K_RIDERS);
+      localStorage.removeItem(K_MSGS);
+      localStorage.removeItem(K_ACTIVE_RIDER);
+      seedDefaults();
       renderAll();
+      showUnoPopup('Na-reset na ang data.');
     }
 
-    function renderChats() {
-      const msgs = loadList(K_MSGS);
-      const html = msgs.length
-        ? msgs.map(m => `
-            <div class="msg-item">
-              <div class="msg-meta">${esc(m.fromRole)} → ${esc(m.toRole)} • ${esc(m.time)}</div>
-              ${m.text ? `<div>${esc(m.text)}</div>` : ''}
-              ${m.locUrl ? `<a class="loc-link" href="${esc(m.locUrl)}" target="_blank" rel="noopener noreferrer">Open Google Maps</a>` : ''}
-              ${m.photo ? `<img class="msg-img" src="${m.photo.dataUrl}" alt="${esc(m.photo.name)}" />` : ''}
-            </div>
-          `).join('')
-        : `<div style="color:#6b7280; font-size:12px;">Wala pang mensahe.</div>`;
-
-      if (document.activeElement !== document.getElementById('custText')) document.getElementById('custChat').innerHTML = html;
-      if (document.activeElement !== document.getElementById('adminText')) document.getElementById('adminChat').innerHTML = html;
-      if (document.activeElement !== document.getElementById('riderText')) document.getElementById('riderChat').innerHTML = html;
-    }
-
-    function renderCustomerView(orders) {
-      document.getElementById('custOrders').innerHTML = orders.length
-        ? orders.map(o => `
-            <div class="order-card">
-              <div class="order-top">
-                <strong>#${esc(o.id)}</strong>
-                <span class="badge ${o.paid ? 'badge-ok' : ''}">${esc(o.status)}</span>
-              </div>
-              <div><strong>Item:</strong> ${esc(o.item)}</div>
-              <div><strong>Rider:</strong> ${esc(o.riderName || 'Pending')}</div>
-              ${o.dueSent ? `
-                <div class="bill-box">
-                  Purchase: ₱${Number(o.purchase || 0).toFixed(2)} | DF: ₱${Number(o.df || 0).toFixed(2)}
-                  <div style="font-weight:800; color:#9e0b22; margin-top:4px;">Total Due: ₱${Number(o.totalDue || 0).toFixed(2)}</div>
-                </div>
-              ` : ''}
-            </div>
-          `).join('')
-        : `<p style="color:#6b7280; font-size:13px;">Wala pang order.</p>`;
-    }
-
-    function renderAdminView(orders, riders) {
-      let sumP = 0, sumDf = 0, sumDue = 0;
-      orders.forEach(o => {
-        sumP += Number(o.purchase || 0);
-        sumDf += Number(o.df || 0);
-        sumDue += Number(o.totalDue || 0);
-      });
-      document.getElementById('adminStats').innerHTML = `
-        <div class="stat-card"><div class="stat-k">Orders</div><div class="stat-v">${orders.length}</div></div>
-        <div class="stat-card"><div class="stat-k">Purchase</div><div class="stat-v">₱${sumP.toFixed(2)}</div></div>
-        <div class="stat-card"><div class="stat-k">DF</div><div class="stat-v">₱${sumDf.toFixed(2)}</div></div>
-        <div class="stat-card"><div class="stat-k">Total Due</div><div class="stat-v">₱${sumDue.toFixed(2)}</div></div>
-      `;
-
-      document.getElementById('adminRidersTable').innerHTML = riders.length
-        ? riders.map(r => `
-            <tr>
-              <td><strong>${esc(r.id)}</strong></td>
-              <td>${esc(r.name)}</td>
-              <td><span class="badge ${r.status === 'Available' ? 'badge-ok' : 'badge-warn'}">${esc(r.status)}</span></td>
-              <td>${esc(r.location)}</td>
-              <td><code>${esc(r.password || 'rider123')}</code></td>
-              <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn-success" ${r.status === 'Available' ? 'disabled' : ''} onclick="setRiderStatus('${esc(r.id)}', 'Available')">Available</button>
-                <button type="button" class="btn-off" ${r.status === 'Off' ? 'disabled' : ''} onclick="setRiderStatus('${esc(r.id)}', 'Off')">Off</button>
-                <button type="button" class="btn-secondary" onclick="changeRiderPassword('${esc(r.id)}')">Pass</button>
-              </td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="6" style="text-align:center; color:#6b7280;">Mag-add muna ng Rider.</td></tr>`;
-
-      document.getElementById('adminOrdersTable').innerHTML = orders.length
-        ? orders.map(o => {
-            let act = `<span style="color:#6b7280;">In Progress</span>`;
-            if (!o.riderId) act = `<button type="button" class="btn-success" onclick="openAssignModal('${esc(o.id)}')">Assign Rider</button>`;
-            else if (o.purchaseSent && !o.dueSent) act = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Input DF</button>`;
-            else if (o.paid) act = `<span class="badge badge-ok">Done Paid</span>`;
-            return `
-              <tr>
-                <td><strong>#${esc(o.id)}</strong></td>
-                <td>${esc(o.customer)}</td>
-                <td>${esc(o.item)}</td>
-                <td><span class="badge ${o.paid ? 'badge-ok' : ''}">${esc(o.status)}</span></td>
-                <td>${esc(o.riderName || '—')}</td>
-                <td>₱${Number(o.purchase || 0).toFixed(2)}</td>
-                <td>₱${Number(o.df || 0).toFixed(2)}</td>
-                <td><strong>₱${Number(o.totalDue || 0).toFixed(2)}</strong></td>
-                <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                  ${act}
-                  <button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="9" style="text-align:center; color:#6b7280;">Wala pang order.</td></tr>`;
-    }
-
-    function renderRiderView(orders, riders) {
-      const active = getActiveRider();
-      const sel = document.getElementById('riderSelect');
-      const locInput = document.getElementById('riderLocInput');
-
-      sel.innerHTML = riders.length
-        ? riders.map(r => `<option value="${esc(r.id)}" ${active && active.id === r.id ? 'selected' : ''}>${esc(r.name)} (${esc(r.status)})</option>`).join('')
-        : `<option value="">Walang Rider</option>`;
-
-      if (active && document.activeElement !== locInput) {
-        locInput.value = active.location && active.location !== 'No location yet' ? active.location : '';
-      }
-
-      const mine = orders.filter(o => active && o.riderId === active.id);
-      document.getElementById('riderOrdersTable').innerHTML = mine.length
-        ? mine.map(o => {
-            let act = `<span class="badge badge-warn">Waiting DF</span>`;
-            if (o.paid) act = `<span class="badge badge-ok">Done Paid (Sukli ₱${Number(o.sukli || 0).toFixed(2)})</span>`;
-            else if (!o.riderAccepted) act = `<button type="button" class="btn-success" onclick="acceptRiderOrder('${esc(o.id)}')">Accept</button>`;
-            else if (!o.purchaseSent) act = `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Purchase Amt</button>`;
-            else if (o.dueSent) act = `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Cash &amp; Sukli</button>`;
-            return `
-              <tr>
-                <td><strong>#${esc(o.id)}</strong></td>
-                <td>${esc(o.customer)}</td>
-                <td><div><strong>${esc(o.item)}</strong></div><div style="font-size:12px; color:#6b7280;">${esc(o.pickup)} → ${esc(o.delivery)}</div></td>
-                <td><span class="badge ${o.paid ? 'badge-ok' : ''}">${esc(o.status)}</span></td>
-                <td>₱${Number(o.purchase || 0).toFixed(2)}</td>
-                <td><strong>₱${Number(o.totalDue || 0).toFixed(2)}</strong></td>
-                <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                  ${act}
-                  <button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">Wala pang naka-assign na order.</td></tr>`;
-    }
-
-    function renderAll() {
-      if (hasOpenModal()) return;
-      const orders = loadList(K_ORDERS);
-      const riders = loadList(K_RIDERS);
-      renderCustomerView(orders);
-      renderAdminView(orders, riders);
-      renderRiderView(orders, riders);
-      renderChats();
-    }
+    seedDefaults();
+    applyTabVisuals();
+    renderAll();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
-    setInterval(renderAll, 2000);
-    applyTabVisuals();
-    renderAll();
   </script>
 </body>
 </html>
