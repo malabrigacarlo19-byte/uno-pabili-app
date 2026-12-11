@@ -304,7 +304,8 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
       font-weight: 700;
       font-size: 13px;
-      max-width: 340px;
+      max-width: 360px;
+      line-height: 1.45;
     }
 
     @media print {
@@ -698,6 +699,7 @@
     const K_MSGS = 'uno_auth_msgs_v1';
     const K_ADMIN_PASS = 'uno_auth_admin_pass_v1';
     const K_ACTIVE_RIDER = 'uno_auth_active_rider_v1';
+    const K_ALERTS = 'uno_auth_alerts_v1';
 
     let activeTab = 'customer';
     let adminUnlocked = false;
@@ -707,15 +709,15 @@
     let selectedOrderId = null;
     let attachedPhoto = null;
 
-    function showUnoPopup(msg) {
+    function showUnoPopup(msg, durationMs) {
       const box = document.getElementById('unoPopup');
-      if (!box) return;
+      if (!box || !msg) return;
       box.textContent = msg;
       box.style.display = 'block';
       clearTimeout(window._unoPopupTimer);
       window._unoPopupTimer = setTimeout(() => {
         box.style.display = 'none';
-      }, 3500);
+      }, durationMs || 3800);
     }
 
     function esc(v) {
@@ -737,6 +739,30 @@
       document.getElementById(id).classList.remove('active');
     }
 
+    // Queue alerts so when Admin or Rider unlocks with password, pending alerts pop up automatically
+    function queueRoleAlert(role, riderId, msg) {
+      const alerts = loadList(K_ALERTS);
+      alerts.push({
+        id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        role,
+        riderId: riderId || '',
+        msg,
+        seen: false
+      });
+      saveList(K_ALERTS, alerts);
+    }
+
+    function flushRoleAlerts(role, riderId) {
+      const alerts = loadList(K_ALERTS);
+      const matched = alerts.filter(a => !a.seen && a.role === role && (!riderId || !a.riderId || a.riderId === riderId));
+      if (!matched.length) return false;
+      const combined = matched.map(a => `• ${a.msg}`).join('\n');
+      const remaining = alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a);
+      saveList(K_ALERTS, remaining);
+      showUnoPopup(combined, Math.min(8000, 3200 + matched.length * 1400));
+      return true;
+    }
+
     function seedDefaults() {
       if (!localStorage.getItem(K_RIDERS)) {
         saveList(K_RIDERS, [
@@ -745,6 +771,7 @@
       }
       if (!localStorage.getItem(K_ORDERS)) saveList(K_ORDERS, []);
       if (!localStorage.getItem(K_MSGS)) saveList(K_MSGS, []);
+      if (!localStorage.getItem(K_ALERTS)) saveList(K_ALERTS, []);
       if (!localStorage.getItem(K_ACTIVE_RIDER)) {
         const riders = loadList(K_RIDERS);
         if (riders.length) localStorage.setItem(K_ACTIVE_RIDER, riders[0].id);
@@ -766,6 +793,7 @@
       document.getElementById('lockBtn').style.display = activeTab === 'customer' ? 'none' : 'inline-block';
     }
 
+    // Password lock protects Admin and Rider from Customer access
     function setTab(tab) {
       if (!['customer', 'admin', 'rider'].includes(tab)) return;
       if (tab === 'admin' && !adminUnlocked) {
@@ -787,6 +815,11 @@
       activeTab = tab;
       applyTabVisuals();
       renderAll();
+      if (tab === 'admin') flushRoleAlerts('admin', '');
+      if (tab === 'rider') {
+        const current = getActiveRider();
+        flushRoleAlerts('rider', current ? current.id : '');
+      }
     }
 
     function lockSession() {
@@ -795,13 +828,13 @@
       activeTab = 'customer';
       applyTabVisuals();
       renderAll();
-      showUnoPopup('Naka-lock na ang session.');
+      showUnoPopup('Naka-lock na ang Admin/Rider portal.');
     }
 
     function openAdminAuth(nextTab) {
       authTarget = 'admin';
-      document.getElementById('authModalTitle').textContent = 'ADMIN LOGIN';
-      document.getElementById('authModalDesc').textContent = 'Ilagay ang Admin password para mabuksan ang Admin panel.';
+      document.getElementById('authModalTitle').textContent = 'ADMIN PASSWORD LOCK';
+      document.getElementById('authModalDesc').textContent = 'Ilagay ang Admin password para mabuksan ang Admin portal at makita ang mga bagong order.';
       document.getElementById('authRiderPickBox').style.display = 'none';
       document.getElementById('authError').textContent = '';
       const inp = document.getElementById('authPassInput');
@@ -818,8 +851,8 @@
         return;
       }
       authTarget = 'rider';
-      document.getElementById('authModalTitle').textContent = 'RIDER PASSWORD LOGIN';
-      document.getElementById('authModalDesc').textContent = 'Ilagay ang password ng napiling Rider.';
+      document.getElementById('authModalTitle').textContent = 'RIDER PASSWORD LOCK';
+      document.getElementById('authModalDesc').textContent = 'Ilagay ang Rider password para mabuksan ang Rider portal at makita ang mga order, Purchase, at DF.';
       const pickBox = document.getElementById('authRiderPickBox');
       const sel = document.getElementById('authRiderSelect');
       pickBox.style.display = showPicker ? 'block' : 'none';
@@ -844,6 +877,7 @@
       if (unlockedRiderId === selId) {
         localStorage.setItem(K_ACTIVE_RIDER, selId);
         renderAll();
+        flushRoleAlerts('rider', selId);
         return;
       }
       openRiderAuth('rider', selId, false);
@@ -855,6 +889,7 @@
       renderAll();
     }
 
+    // After password is entered, automatically pop up pending orders, purchase, and DF
     function verifyAuthPassword() {
       const pass = document.getElementById('authPassInput').value;
       if (authTarget === 'admin') {
@@ -868,7 +903,15 @@
         authTarget = null;
         applyTabVisuals();
         renderAll();
-        showUnoPopup('Naka-unlock na ang Admin panel.');
+        const hadAlerts = flushRoleAlerts('admin', '');
+        if (!hadAlerts) {
+          const pendingOrders = loadList(K_ORDERS).filter(o => o.status === 'Pending Rider');
+          if (pendingOrders.length) {
+            showUnoPopup(`Admin Unlocked: May ${pendingOrders.length} order na naghihintay ng Rider (${pendingOrders.map(o => o.id).join(', ')}).`);
+          } else {
+            showUnoPopup('Admin Unlocked. Wala nang bagong alert.');
+          }
+        }
         return;
       }
       if (authTarget === 'rider') {
@@ -889,7 +932,16 @@
         authTarget = null;
         applyTabVisuals();
         renderAll();
-        showUnoPopup(`Naka-login si ${rider.name}.`);
+        const hadAlerts = flushRoleAlerts('rider', rider.id);
+        if (!hadAlerts) {
+          const assigned = loadList(K_ORDERS).filter(o => o.riderId === rider.id && o.status !== 'Done Paid');
+          if (assigned.length) {
+            const summary = assigned.map(o => `${o.id} (Purchase ${peso(o.purchase)}, DF ${peso(o.df)}, Due ${peso(o.totalDue)})`).join(' | ');
+            showUnoPopup(`Rider ${rider.name} Unlocked: ${summary}`, 5500);
+          } else {
+            showUnoPopup(`Naka-login si ${rider.name}.`);
+          }
+        }
       }
     }
 
@@ -958,8 +1010,10 @@
         return { ...o, riderId: '', riderName: '', status: 'Pending Rider' };
       });
       saveList(K_ORDERS, orders);
+      queueRoleAlert('admin', '', `Order ${orderId} na-pass pabalik sa Admin Queue.`);
       renderAll();
-      showUnoPopup(`Na-pass ang order ${orderId} pabalik sa Queue.`);
+      if (activeTab === 'admin') flushRoleAlerts('admin', '');
+      else showUnoPopup(`Na-pass ang order ${orderId} pabalik sa Admin.`);
     }
 
     function saveRiderLoc() {
@@ -1033,8 +1087,13 @@
       document.getElementById('custDelivery').value = '';
       closeModal('confirmOrderModal');
       appendMessage('System', 'Admin', `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`, '', '');
+      queueRoleAlert('admin', '', `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`);
       renderAll();
-      showUnoPopup(`Bagong Order ${order.id} naipadala kay Admin.`);
+      if (activeTab === 'admin') {
+        flushRoleAlerts('admin', '');
+      } else {
+        showUnoPopup(`Order ${order.id} naipadala kay Admin. Magpa-popup ito pagka-login ng Admin.`);
+      }
     }
 
     function openAssignModal(orderId) {
@@ -1066,17 +1125,25 @@
       saveList(K_ORDERS, orders);
       saveList(K_RIDERS, riders);
       closeModal('assignModal');
-      appendMessage('System', 'Rider', `Order ${selectedOrderId} naipadala kay Rider ${rider.name}.`, '', '');
+      const alertMsg = `Bagong Assigned Order ${selectedOrderId} para kay Rider ${rider.name}.`;
+      appendMessage('System', 'Rider', alertMsg, '', '');
+      queueRoleAlert('rider', rider.id, alertMsg);
       renderAll();
-      showUnoPopup(`Order ${selectedOrderId} na-assign kay Rider ${rider.name}.`);
+      if (activeTab === 'rider' && unlockedRiderId === rider.id) {
+        flushRoleAlerts('rider', rider.id);
+      } else {
+        showUnoPopup(`Na-assign ang ${selectedOrderId} kay ${rider.name}. Magpa-popup ito pagka-login ng Rider.`);
+      }
     }
 
     function applyPurchaseAndDfToOrder(orderId, purchaseVal, dfVal) {
       const purchase = Math.max(0, parseFloat(purchaseVal) || 0);
       const df = Math.max(0, parseFloat(dfVal) || 0);
       const totalDue = purchase + df;
+      let targetRiderId = '';
       const orders = loadList(K_ORDERS).map(o => {
         if (o.id !== orderId) return o;
+        targetRiderId = o.riderId || '';
         return {
           ...o,
           purchase,
@@ -1088,8 +1155,13 @@
       saveList(K_ORDERS, orders);
       const summary = `${orderId}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)}`;
       appendMessage('System', 'Rider & Customer', summary, '', '');
+      queueRoleAlert('rider', targetRiderId, `Na-update ang ${summary}`);
       renderAll();
-      showUnoPopup(`Naipadala sa Rider at Customer: ${summary}`);
+      if (activeTab === 'rider' && (!targetRiderId || unlockedRiderId === targetRiderId)) {
+        flushRoleAlerts('rider', targetRiderId);
+      } else {
+        showUnoPopup(`Na-sync sa Rider at Customer: ${summary}`);
+      }
     }
 
     function openPurchaseModal(orderId) {
@@ -1457,6 +1529,7 @@ Sukli:     ${peso(o.sukli)}`;
       localStorage.removeItem(K_ORDERS);
       localStorage.removeItem(K_RIDERS);
       localStorage.removeItem(K_MSGS);
+      localStorage.removeItem(K_ALERTS);
       localStorage.removeItem(K_ACTIVE_RIDER);
       seedDefaults();
       renderAll();
