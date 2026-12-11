@@ -199,6 +199,17 @@
       background: #ffffff;
     }
     .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .order-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .update-note {
+      margin-top: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
     .bill-box {
       margin-top: 8px;
       background: var(--red-soft);
@@ -253,7 +264,7 @@
     .modal-bg.active { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       background: #ffffff;
       border-radius: 14px;
       overflow: hidden;
@@ -272,12 +283,13 @@
       padding: 12px;
     }
     .step-box label { display: block; font-weight: 700; color: var(--red-dark); margin-bottom: 6px; }
-    .step-box input, .step-box select {
+    .step-box input, .step-box select, .step-box textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
       font-size: 14px;
+      font-family: inherit;
       background: #ffffff;
     }
 
@@ -306,13 +318,11 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
       font-weight: 700;
       font-size: 13px;
-      width: min(92vw, 450px);
+      width: min(92vw, 460px);
       line-height: 1.5;
       cursor: pointer;
     }
-    #unoPopup:hover {
-      background: #b91c1c;
-    }
+    #unoPopup:hover { background: #b91c1c; }
     #unoPopup .uno-popup-title {
       font-size: 11px;
       letter-spacing: 0.6px;
@@ -381,7 +391,10 @@
     <section id="view-customer" class="view active">
       <div class="grid-2">
         <div class="panel">
-          <div class="panel-head"><h2 class="panel-title">Gumawa ng Order</h2></div>
+          <div class="panel-head">
+            <h2 class="panel-title">Add Order</h2>
+            <button type="button" class="btn-success" onclick="focusNewOrderForm()">+ Add Order</button>
+          </div>
           <div class="form-group">
             <label for="custName">Customer Name</label>
             <input id="custName" type="text" placeholder="Buong pangalan" />
@@ -428,7 +441,10 @@
       </div>
 
       <div class="panel">
-        <div class="panel-head"><h2 class="panel-title">My Orders</h2></div>
+        <div class="panel-head">
+          <h2 class="panel-title">My Orders</h2>
+          <button type="button" class="btn-success" onclick="focusNewOrderForm()">+ Add Order</button>
+        </div>
         <div id="custOrders"></div>
       </div>
     </section>
@@ -616,6 +632,54 @@
     </div>
   </div>
 
+  <!-- CUSTOMER EDIT ORDER MODAL -->
+  <div class="modal-bg" id="editOrderModal">
+    <div class="modal-card">
+      <div class="modal-head">EDIT ORDER</div>
+      <div class="modal-body">
+        <div id="editOrderIdLabel" style="font-weight:800; margin-bottom:8px;"></div>
+        <div class="step-box">
+          <label for="editOrderItem">Item / Bibilhin</label>
+          <textarea id="editOrderItem" rows="2"></textarea>
+        </div>
+        <div class="step-box">
+          <label for="editOrderPickup">Pickup / Saan Bibilhin</label>
+          <input id="editOrderPickup" type="text" />
+        </div>
+        <div class="step-box">
+          <label for="editOrderDelivery">Delivery Address / Landmark</label>
+          <input id="editOrderDelivery" type="text" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('editOrderModal')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveEditedOrder()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER UPDATE ORDER MODAL -->
+  <div class="modal-bg" id="updateOrderModal">
+    <div class="modal-card">
+      <div class="modal-head">UPDATE ORDER</div>
+      <div class="modal-body">
+        <div id="updateOrderInfo" style="margin-bottom:8px;"></div>
+        <div class="step-box">
+          <label for="updateOrderNote">Karagdagang Tagubilin / Update sa Order</label>
+          <textarea id="updateOrderNote" rows="2" placeholder="Hal. Pakidagdag 1 suka, nasa gate na ako, o palitan ng brand..."></textarea>
+        </div>
+        <div class="step-box">
+          <label for="updateOrderAddItem">Dagdag Item (Opsyonal)</label>
+          <input id="updateOrderAddItem" type="text" placeholder="Hal. + 2 pcs pandesal" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('updateOrderModal')">Cancel</button>
+        <button type="button" class="btn-info" onclick="saveOrderUpdate()">Send Update</button>
+      </div>
+    </div>
+  </div>
+
   <!-- OTHER MODALS -->
   <div class="modal-bg" id="confirmOrderModal">
     <div class="modal-card">
@@ -720,7 +784,7 @@
   <!-- CLICKABLE ORDER / BILLING POPUP MESSAGE -->
   <div id="unoPopup" role="alert" aria-live="polite" onclick="handlePopupClick(event)">
     <div class="uno-popup-title">
-      <span>UNO TRANSACTION POPUP</span>
+      <span id="unoPopupHeader">UNO TRANSACTION POPUP</span>
       <button type="button" class="uno-popup-close" onclick="event.stopPropagation(); hideUnoPopup();">X</button>
     </div>
     <div id="unoPopupBody"></div>
@@ -750,11 +814,13 @@
       popupAction = null;
     }
 
-    function showUnoPopup(msg, durationMs, actionSpec) {
+    function showUnoPopup(msg, durationMs, actionSpec, headerText) {
       const box = document.getElementById('unoPopup');
       const body = document.getElementById('unoPopupBody');
       const cta = document.getElementById('unoPopupCta');
+      const hdr = document.getElementById('unoPopupHeader');
       if (!box || !body || !msg) return;
+      if (hdr) hdr.textContent = headerText || 'UNO TRANSACTION POPUP';
       body.textContent = msg;
       popupAction = actionSpec || null;
       if (cta) {
@@ -769,7 +835,7 @@
       clearTimeout(window._unoPopupTimer);
       window._unoPopupTimer = setTimeout(() => {
         hideUnoPopup();
-      }, durationMs || (popupAction ? 7000 : 4200));
+      }, durationMs || (popupAction ? 7500 : 4500));
     }
 
     function openTransactionForOrder(orderId, targetRole, riderId) {
@@ -849,7 +915,6 @@
       document.getElementById(id).classList.remove('active');
     }
 
-    // Queue alerts with transaction metadata so clicking the popup opens the transaction directly
     function queueRoleAlert(role, riderId, msg, orderId, actionLabel) {
       const alerts = loadList(K_ALERTS);
       alerts.push({
@@ -914,7 +979,6 @@
       document.getElementById('lockBtn').style.display = activeTab === 'customer' ? 'none' : 'inline-block';
     }
 
-    // Password lock protects Admin and Rider from Customer access
     function setTab(tab) {
       if (!['customer', 'admin', 'rider'].includes(tab)) return;
       if (tab === 'admin' && !adminUnlocked) {
@@ -1011,7 +1075,6 @@
       renderAll();
     }
 
-    // After password is entered, automatically pop up pending orders, purchase, and DF alerts
     function verifyAuthPassword() {
       const pass = document.getElementById('authPassInput').value;
       const queuedFn = window._afterUnlockAction;
@@ -1091,7 +1154,7 @@
                 role: 'rider',
                 riderId: rider.id,
                 orderId: top.id,
-                label: top.status === 'For Payment' ? `I-click para maningil / Sukli (${top.id})` : `I-click para mag-input ng Purchase (${top.id})`
+                label: top.status === 'For Payment' ? `I-click para maningil / Sukli (${top.id})` : `Accept Order / Mag-input ng Purchase (${top.id})`
               }
             );
           } else {
@@ -1197,6 +1260,17 @@
       showUnoPopup(`${current.name} is now Available.`);
     }
 
+    // Customer Add Order helpers
+    function focusNewOrderForm() {
+      document.getElementById('custItem').value = '';
+      document.getElementById('custPickup').value = '';
+      document.getElementById('custDelivery').value = '';
+      const itemInput = document.getElementById('custItem');
+      itemInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => itemInput.focus(), 120);
+      showUnoPopup('Handa na ang bagong order form. Ilagay ang bibilhin at i-send sa Admin.', 3500, null, 'ADD NEW ORDER');
+    }
+
     function openOrderConfirm() {
       const customer = document.getElementById('custName').value.trim() || 'Customer';
       const item = document.getElementById('custItem').value.trim();
@@ -1216,6 +1290,7 @@
       document.getElementById('confirmOrderModal').classList.add('active');
     }
 
+    // Customer sends order -> popup message to Admin; clicking popup opens Assign Rider modal
     function createOrder() {
       if (!pendingDraft) return;
       const orders = loadList(K_ORDERS);
@@ -1226,6 +1301,7 @@
         item: pendingDraft.item,
         pickup: pendingDraft.pickup,
         delivery: pendingDraft.delivery,
+        updateNotes: [],
         status: 'Pending Rider',
         riderId: '',
         riderName: '',
@@ -1243,26 +1319,108 @@
       document.getElementById('custPickup').value = '';
       document.getElementById('custDelivery').value = '';
       closeModal('confirmOrderModal');
-      const alertText = `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`;
+      const alertText = `Bagong Order ${order.id} mula kay ${order.customer}: ${order.item}`;
       appendMessage('System', 'Admin', alertText, '', '');
-      queueRoleAlert('admin', '', alertText, order.id, `I-click para mag-Assign ng Rider (${order.id})`);
+      queueRoleAlert('admin', '', alertText, order.id, `I-click para mag-Assign Rider (${order.id})`);
       renderAll();
       if (activeTab === 'admin') {
         flushRoleAlerts('admin', '');
       } else {
         showUnoPopup(
-          `${alertText} I-click para mag-login sa Admin at mag-assign ng Rider.`,
-          7500,
-          { role: 'admin', orderId: order.id, label: `I-click para mag-Assign ng Rider (${order.id})` }
+          `${alertText} — I-click ang popup na ito para mag-Assign ng Rider.`,
+          8000,
+          { role: 'admin', orderId: order.id, label: `I-click para mag-Assign Rider (${order.id})` },
+          'MESSAGE ORDER PARA SA ADMIN'
         );
       }
+    }
+
+    // Customer Edit Order (while Pending Rider)
+    function openEditOrderModal(orderId) {
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      if (!order) return;
+      selectedOrderId = orderId;
+      document.getElementById('editOrderIdLabel').textContent = `Order ${order.id} (${order.customer})`;
+      document.getElementById('editOrderItem').value = order.item || '';
+      document.getElementById('editOrderPickup').value = order.pickup || '';
+      document.getElementById('editOrderDelivery').value = order.delivery || '';
+      document.getElementById('editOrderModal').classList.add('active');
+    }
+
+    function saveEditedOrder() {
+      const item = document.getElementById('editOrderItem').value.trim();
+      const pickup = document.getElementById('editOrderPickup').value.trim();
+      const delivery = document.getElementById('editOrderDelivery').value.trim();
+      if (!item || !pickup || !delivery) {
+        showUnoPopup('Kumpletuhin ang Item, Pickup, at Delivery Address.');
+        return;
+      }
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? {
+        ...o,
+        item,
+        pickup,
+        delivery
+      } : o);
+      saveList(K_ORDERS, orders);
+      closeModal('editOrderModal');
+      const msg = `Na-edit ni Customer ang Order ${selectedOrderId}: ${item}`;
+      appendMessage('Customer', 'Admin', msg, '', '');
+      queueRoleAlert('admin', '', msg, selectedOrderId, `I-click para mag-Assign Rider (${selectedOrderId})`);
+      renderAll();
+      showUnoPopup(`Na-save ang pagbabago sa Order ${selectedOrderId}.`);
+    }
+
+    // Customer Update Order (add notes or extra items at any active stage)
+    function openUpdateOrderModal(orderId) {
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      if (!order) return;
+      selectedOrderId = orderId;
+      document.getElementById('updateOrderInfo').innerHTML = `
+        <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
+        <div><strong>Kasalukuyang Item:</strong> ${esc(order.item)}</div>
+      `;
+      document.getElementById('updateOrderNote').value = '';
+      document.getElementById('updateOrderAddItem').value = '';
+      document.getElementById('updateOrderModal').classList.add('active');
+    }
+
+    function saveOrderUpdate() {
+      const note = document.getElementById('updateOrderNote').value.trim();
+      const addItem = document.getElementById('updateOrderAddItem').value.trim();
+      if (!note && !addItem) {
+        showUnoPopup('Maglagay ng update note o dagdag item.');
+        return;
+      }
+      const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const summaryPiece = [addItem ? `Dagdag: ${addItem}` : '', note ? `Note: ${note}` : ''].filter(Boolean).join(' • ');
+      let targetRiderId = '';
+      const orders = loadList(K_ORDERS).map(o => {
+        if (o.id !== selectedOrderId) return o;
+        targetRiderId = o.riderId || '';
+        const nextItem = addItem ? `${o.item}, ${addItem}` : o.item;
+        const nextNotes = [...(o.updateNotes || []), `${timeNow}: ${summaryPiece}`];
+        return { ...o, item: nextItem, updateNotes: nextNotes };
+      });
+      saveList(K_ORDERS, orders);
+      closeModal('updateOrderModal');
+      const updMsg = `Order Update ${selectedOrderId} mula kay Customer: ${summaryPiece}`;
+      appendMessage('Customer', targetRiderId ? 'Rider & Admin' : 'Admin', updMsg, '', '');
+      queueRoleAlert('admin', '', updMsg, selectedOrderId, `I-click para buksan ang Order (${selectedOrderId})`);
+      if (targetRiderId) {
+        queueRoleAlert('rider', targetRiderId, updMsg, selectedOrderId, `Accept Order / I-update (${selectedOrderId})`);
+      }
+      renderAll();
+      showUnoPopup(`Na-update ang Order ${selectedOrderId}.`);
     }
 
     function openAssignModal(orderId) {
       selectedOrderId = orderId;
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       const available = loadList(K_RIDERS).filter(r => r.status === 'Available');
-      document.getElementById('assignOrderInfo').innerHTML = `<div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>`;
+      document.getElementById('assignOrderInfo').innerHTML = `
+        <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
+        <div><strong>Item:</strong> ${esc(order.item)}</div>
+      `;
       const sel = document.getElementById('assignRiderSelect');
       sel.innerHTML = available.length
         ? available.map(r => `<option value="${esc(r.id)}">${esc(r.name)} — ${esc(r.location)}</option>`).join('')
@@ -1270,6 +1428,7 @@
       document.getElementById('assignModal').classList.add('active');
     }
 
+    // Admin picks available rider -> automatic popup to Customer ("Pinoproseso na ang iyong order") + popup to Rider ("Accept Order")
     function saveAssignedRider() {
       const riderId = document.getElementById('assignRiderSelect').value;
       const rider = loadList(K_RIDERS).find(r => r.id === riderId);
@@ -1287,22 +1446,30 @@
       saveList(K_ORDERS, orders);
       saveList(K_RIDERS, riders);
       closeModal('assignModal');
-      const alertMsg = `Bagong Order ${selectedOrderId} na-assign kay Rider ${rider.name}.`;
-      appendMessage('System', 'Rider', alertMsg, '', '');
-      queueRoleAlert('rider', rider.id, alertMsg, selectedOrderId, `I-click para mag-input ng Purchase (${selectedOrderId})`);
+
+      const custMsg = `Pinoproseso na ang iyong order ${selectedOrderId} — Rider: ${rider.name}.`;
+      const riderMsg = `Accept Order ${selectedOrderId} (${rider.name}) — i-input ang Purchase Amount.`;
+      appendMessage('System', 'Customer & Rider', `${custMsg} | ${riderMsg}`, '', '');
+      queueRoleAlert('rider', rider.id, riderMsg, selectedOrderId, `Accept Order & Input Purchase (${selectedOrderId})`);
       renderAll();
+
       if (activeTab === 'rider' && unlockedRiderId === rider.id) {
         flushRoleAlerts('rider', rider.id);
       } else {
         showUnoPopup(
-          `${alertMsg} I-click para mag-login sa Rider at mag-input ng Purchase.`,
-          7500,
-          { role: 'rider', riderId: rider.id, orderId: selectedOrderId, label: `I-click para mag-input ng Purchase (${selectedOrderId})` }
+          `${custMsg}\n${riderMsg}`,
+          8500,
+          {
+            role: 'rider',
+            riderId: rider.id,
+            orderId: selectedOrderId,
+            label: `Rider: Accept Order (${selectedOrderId})`
+          },
+          'ORDER IN PROCESS & ACCEPT ORDER'
         );
       }
     }
 
-    // Rider inputs Purchase Amount and sends it to Admin for DF assignment
     function openPurchaseModal(orderId) {
       selectedOrderId = orderId;
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
@@ -1340,7 +1507,6 @@
       }
     }
 
-    // Admin assigns DF, computes Total Due, and syncs Purchase + DF + Total Due to Rider and Customer
     function openDfModal(orderId) {
       selectedOrderId = orderId;
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
@@ -1577,17 +1743,30 @@ Sukli:     ${peso(o.sukli)}`;
       const riders = loadList(K_RIDERS);
       const activeRider = getActiveRider();
 
-      document.getElementById('custOrders').innerHTML = orders.length ? orders.map(o => `
-        <div class="order-card">
-          <div class="order-top">
-            <strong>${esc(o.id)}</strong>
-            <span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : 'badge-warn'}">${esc(o.status)}</span>
+      document.getElementById('custOrders').innerHTML = orders.length ? orders.map(o => {
+        const canEdit = o.status === 'Pending Rider';
+        const canUpdate = o.status !== 'Done Paid';
+        const notesHtml = (o.updateNotes && o.updateNotes.length)
+          ? `<div class="update-note">${o.updateNotes.map(n => `<div>• ${esc(n)}</div>`).join('')}</div>`
+          : '';
+        return `
+          <div class="order-card">
+            <div class="order-top">
+              <strong>${esc(o.id)}</strong>
+              <span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : 'badge-warn'}">${esc(o.status)}</span>
+            </div>
+            <div><strong>Item:</strong> ${esc(o.item)}</div>
+            <div><strong>Pickup → Delivery:</strong> ${esc(o.pickup)} → ${esc(o.delivery)}</div>
+            <div><strong>Rider:</strong> ${esc(o.riderName || 'Waiting for Admin')}</div>
+            ${notesHtml}
+            ${(o.purchase > 0 || o.df > 0 || o.totalDue > 0) ? `<div class="bill-box">Purchase: <strong>${peso(o.purchase)}</strong> | DF: <strong>${peso(o.df)}</strong> | <strong>Total Due: ${peso(o.totalDue)}</strong></div>` : ''}
+            <div class="order-actions">
+              ${canEdit ? `<button type="button" class="btn-secondary" onclick="openEditOrderModal('${esc(o.id)}')">Edit Order</button>` : ''}
+              ${canUpdate ? `<button type="button" class="btn-info" onclick="openUpdateOrderModal('${esc(o.id)}')">Update Order</button>` : ''}
+            </div>
           </div>
-          <div><strong>Item:</strong> ${esc(o.item)}</div>
-          <div><strong>Rider:</strong> ${esc(o.riderName || 'Waiting for Admin')}</div>
-          ${(o.purchase > 0 || o.df > 0 || o.totalDue > 0) ? `<div class="bill-box">Purchase: <strong>${peso(o.purchase)}</strong> | DF: <strong>${peso(o.df)}</strong> | <strong>Total Due: ${peso(o.totalDue)}</strong></div>` : ''}
-        </div>
-      `).join('') : '<div style="color:#6b7280; font-size:13px;">Wala pang order.</div>';
+        `;
+      }).join('') : '<div style="color:#6b7280; font-size:13px;">Wala pang order. I-click ang <strong>+ Add Order</strong> para gumawa.</div>';
 
       const totalPurchase = orders.reduce((s, o) => s + Number(o.purchase || 0), 0);
       const totalDf = orders.reduce((s, o) => s + Number(o.df || 0), 0);
@@ -1652,7 +1831,7 @@ Sukli:     ${peso(o.sukli)}`;
       document.getElementById('riderOrdersTable').innerHTML = riderOrders.length ? riderOrders.map(o => {
         let btns = '';
         if (o.status === 'Assigned') {
-          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Input Purchase</button> `;
+          btns += `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Accept &amp; Input Purchase</button> `;
           btns += `<button type="button" class="btn-secondary" onclick="passOrder('${esc(o.id)}')">Pass</button>`;
         } else if (o.status === 'For Payment') {
           btns += `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Collect Payment</button>`;
