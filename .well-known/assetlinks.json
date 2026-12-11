@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.malabriga.unopabili",
-    "sha256_cert_fingerprints": ["73:AD:F6:C3:F4:44:2F:84:43:6A:72:78:75:AB:E5:15:14:59:36:9E:E7:26:D3:D3:45:DD:9F:32:E2:AD:1E:CF"]
+    "sha256_cert_fingerprints": ["88:C9:6B:14:E4:48:FF:F4:FE:E9:18:6C:26:0C:8F:5E:F7:48:95:31:A3:07:07:98:42:BB:9B:6C:2E:B6:E0:F8"]
   }
 }]
