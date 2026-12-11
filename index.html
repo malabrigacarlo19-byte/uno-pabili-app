@@ -416,6 +416,7 @@
         <button type="button" class="tab-btn" data-tab="rider" onclick="setTab('rider')">3. Rider</button>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="bellToggleBtn" onclick="toggleBellSound()">🔔 Bell: ON</button>
         <button type="button" class="btn-secondary" id="lockBtn" onclick="lockSession()" style="display:none;">Lock Role</button>
         <button type="button" class="btn-secondary" onclick="exportCsv()">Export CSV</button>
         <button type="button" class="btn-secondary" onclick="resetAll()">Reset Data</button>
@@ -461,11 +462,18 @@
               <button type="button" class="voice-btn" onclick="startVoiceInput('custDelivery', this)">🎤 Voice</button>
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="openOrderConfirm()">Send Order to Admin</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label class="btn-secondary" style="margin:0; cursor:pointer;">
+              Upload File
+              <input id="custOrderFileInput" type="file" style="display:none;" onchange="onCustOrderFilePick(event)" />
+            </label>
+            <button type="button" class="btn-primary" onclick="openOrderConfirm()">Send Order to Admin</button>
+          </div>
+          <div id="custOrderFileNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-head"><h2 class="panel-title">Messages &amp; Location</h2></div>
+          <div class="panel-head"><h2 class="panel-title">Messages, Upload Files &amp; Location</h2></div>
           <div class="form-group">
             <label for="custTo">Ipadala kay:</label>
             <select id="custTo">
@@ -483,6 +491,10 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn-info" onclick="sendCustLocation()">Send Location</button>
+            <label class="btn-secondary" style="margin:0; cursor:pointer;">
+              Upload File
+              <input id="custChatFileInput" type="file" style="display:none;" onchange="onCustChatFilePick(event)" />
+            </label>
             <label class="btn-secondary" style="margin:0; cursor:pointer;">
               Attach Photo
               <input id="custPhoto" type="file" accept="image/*" style="display:none;" onchange="onCustPhoto(event)" />
@@ -786,6 +798,14 @@
             <button type="button" class="voice-btn" onclick="startVoiceInput('updateOrderAddItem', this)">🎤 Voice</button>
           </div>
         </div>
+        <div class="step-box">
+          <label>Upload File sa Order Update (Opsyonal)</label>
+          <label class="btn-secondary" style="margin:0; cursor:pointer;">
+            Upload File
+            <input id="updateOrderFileInput" type="file" style="display:none;" onchange="onUpdateOrderFilePick(event)" />
+          </label>
+          <div id="updateOrderFileNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
+        </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-secondary" onclick="closeModal('updateOrderModal')">Cancel</button>
@@ -949,6 +969,7 @@
     const K_ADMIN_PASS = 'uno_auth_admin_pass_v1';
     const K_ACTIVE_RIDER = 'uno_auth_active_rider_v1';
     const K_ALERTS = 'uno_auth_alerts_v1';
+    const K_BELL_MUTED = 'uno_auth_bell_muted_v1';
 
     let activeTab = 'customer';
     let adminUnlocked = false;
@@ -957,12 +978,66 @@
     let pendingDraft = null;
     let selectedOrderId = null;
     let attachedPhoto = null;
+    let custOrderFile = null;
+    let custChatFile = null;
+    let updateOrderFile = null;
     let adminAttachment = null;
     let riderAttachment = null;
     let modalProofAttachment = null;
     let popupAction = null;
+    let audioCtx = null;
 
-    // Voice Command helper for any text or number input
+    function isBellMuted() {
+      return localStorage.getItem(K_BELL_MUTED) === '1';
+    }
+
+    function updateBellBtn() {
+      const btn = document.getElementById('bellToggleBtn');
+      if (!btn) return;
+      const muted = isBellMuted();
+      btn.textContent = muted ? '🔕 Bell: OFF' : '🔔 Bell: ON';
+      btn.className = muted ? 'btn-off' : 'btn-secondary';
+    }
+
+    function toggleBellSound() {
+      const nextMuted = !isBellMuted();
+      localStorage.setItem(K_BELL_MUTED, nextMuted ? '1' : '0');
+      updateBellBtn();
+      if (!nextMuted) {
+        playBellSound();
+        showUnoPopup('Naka-ON na ang Bell sound alert sa bawat transaction.', 2600, null, 'BELL ALERT');
+      } else {
+        showUnoPopup('Naka-OFF muna ang Bell sound alert.', 2600, null, 'BELL ALERT');
+      }
+    }
+
+    // Synthesized bell chime using Web Audio API
+    function playBellSound() {
+      if (isBellMuted()) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = [880, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.48);
+        });
+      } catch (e) {}
+    }
+
     function startVoiceInput(inputId, btnEl, numericOnly, onDone) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
@@ -1022,13 +1097,13 @@
       popupAction = null;
     }
 
-    function showUnoPopup(msg, durationMs, actionSpec, headerText) {
+    function showUnoPopup(msg, durationMs, actionSpec, headerText, silentBell) {
       const box = document.getElementById('unoPopup');
       const body = document.getElementById('unoPopupBody');
       const cta = document.getElementById('unoPopupCta');
       const hdr = document.getElementById('unoPopupHeader');
       if (!box || !body || !msg) return;
-      if (hdr) hdr.textContent = headerText || 'UNO TRANSACTION POPUP';
+      if (hdr) hdr.textContent = headerText || '🔔 UNO TRANSACTION ALERT';
       body.textContent = msg;
       popupAction = actionSpec || null;
       if (cta) {
@@ -1040,6 +1115,7 @@
         }
       }
       box.style.display = 'block';
+      if (!silentBell) playBellSound();
       clearTimeout(window._unoPopupTimer);
       window._unoPopupTimer = setTimeout(() => {
         hideUnoPopup();
@@ -1221,7 +1297,7 @@
       activeTab = 'customer';
       applyTabVisuals();
       renderAll();
-      showUnoPopup('Naka-lock na ang Admin/Rider portal.');
+      showUnoPopup('Naka-lock na ang Admin/Rider portal.', 3500, null, 'PORTAL LOCK', true);
     }
 
     function openAdminAuth(nextTab) {
@@ -1319,7 +1395,7 @@
               }
             );
           } else {
-            showUnoPopup('Admin Unlocked.');
+            showUnoPopup('Admin Unlocked.', 3200, null, 'ADMIN UNLOCKED', true);
           }
         }
         return;
@@ -1366,7 +1442,7 @@
               }
             );
           } else {
-            showUnoPopup(`Naka-login si ${rider.name}.`);
+            showUnoPopup(`Naka-login si ${rider.name}.`, 3200, null, 'RIDER UNLOCKED', true);
           }
         }
       }
@@ -1380,7 +1456,7 @@
       }
       localStorage.setItem(K_ADMIN_PASS, nextPass);
       document.getElementById('newAdminPass').value = '';
-      showUnoPopup('Na-save na ang bagong Admin password.');
+      showUnoPopup('Na-save na ang bagong Admin password.', 3500, null, 'SECURITY ALERT');
     }
 
     function changeRiderPassword(riderId) {
@@ -1397,7 +1473,7 @@
       saveList(K_RIDERS, riders.map(x => x.id === riderId ? { ...x, password: clean } : x));
       if (unlockedRiderId === riderId) unlockedRiderId = '';
       renderAll();
-      showUnoPopup(`Na-update ang password ni ${r.name}.`);
+      showUnoPopup(`Na-update ang password ni ${r.name}.`, 3500, null, 'SECURITY ALERT');
     }
 
     function addRider() {
@@ -1472,10 +1548,38 @@
       document.getElementById('custItem').value = '';
       document.getElementById('custPickup').value = '';
       document.getElementById('custDelivery').value = '';
+      custOrderFile = null;
+      const fi = document.getElementById('custOrderFileInput');
+      if (fi) fi.value = '';
+      document.getElementById('custOrderFileNote').textContent = '';
       const itemInput = document.getElementById('custItem');
       itemInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(() => itemInput.focus(), 120);
-      showUnoPopup('Handa na ang bagong order form. Ilagay ang bibilhin at i-send sa Admin.', 3500, null, 'ADD NEW ORDER');
+      showUnoPopup('Handa na ang bagong order form. Ilagay ang bibilhin at i-send sa Admin.', 3500, null, 'ADD NEW ORDER', true);
+    }
+
+    function onCustOrderFilePick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isImg = file.type && file.type.startsWith('image/');
+      const reader = new FileReader();
+      reader.onload = () => {
+        custOrderFile = { name: file.name, isImage: isImg, dataUrl: isImg ? reader.result : '' };
+        document.getElementById('custOrderFileNote').textContent = `Uploaded File: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function onUpdateOrderFilePick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isImg = file.type && file.type.startsWith('image/');
+      const reader = new FileReader();
+      reader.onload = () => {
+        updateOrderFile = { name: file.name, isImage: isImg, dataUrl: isImg ? reader.result : '' };
+        document.getElementById('updateOrderFileNote').textContent = `Uploaded File: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
     }
 
     function openOrderConfirm() {
@@ -1487,12 +1591,13 @@
         showUnoPopup('Kumpletuhin ang Item, Pickup, at Delivery Address.');
         return;
       }
-      pendingDraft = { customer, item, pickup, delivery };
+      pendingDraft = { customer, item, pickup, delivery, fileObj: custOrderFile };
       document.getElementById('confirmOrderBody').innerHTML = `
         <div><strong>Customer:</strong> ${esc(customer)}</div>
         <div><strong>Item:</strong> ${esc(item)}</div>
         <div><strong>Pickup:</strong> ${esc(pickup)}</div>
         <div><strong>Delivery:</strong> ${esc(delivery)}</div>
+        ${custOrderFile ? `<div><strong>Uploaded File:</strong> ${esc(custOrderFile.name)}</div>` : ''}
       `;
       document.getElementById('confirmOrderModal').classList.add('active');
     }
@@ -1501,12 +1606,14 @@
       if (!pendingDraft) return;
       const orders = loadList(K_ORDERS);
       const codeNum = Math.floor(1000 + Math.random() * 9000);
+      const attachedFile = pendingDraft.fileObj || null;
       const order = {
         id: `#UNO-${codeNum}`,
         customer: pendingDraft.customer,
         item: pendingDraft.item,
         pickup: pendingDraft.pickup,
         delivery: pendingDraft.delivery,
+        orderFile: attachedFile,
         updateNotes: [],
         status: 'Pending Rider',
         riderId: '',
@@ -1521,12 +1628,16 @@
       orders.unshift(order);
       saveList(K_ORDERS, orders);
       pendingDraft = null;
+      custOrderFile = null;
       document.getElementById('custItem').value = '';
       document.getElementById('custPickup').value = '';
       document.getElementById('custDelivery').value = '';
+      const fi = document.getElementById('custOrderFileInput');
+      if (fi) fi.value = '';
+      document.getElementById('custOrderFileNote').textContent = '';
       closeModal('confirmOrderModal');
       const alertText = `Bagong Order ${order.id} mula kay ${order.customer}: ${order.item}`;
-      appendMessage('System', 'Admin', alertText, '', '', null);
+      appendMessage('System', 'Admin', alertText, '', '', attachedFile);
       queueRoleAlert('admin', '', alertText, order.id, `I-click para mag-Assign Rider (${order.id})`);
       renderAll();
       if (activeTab === 'admin') {
@@ -1536,7 +1647,7 @@
           `${alertText} — I-click ang popup na ito para mag-Assign ng Rider.`,
           8000,
           { role: 'admin', orderId: order.id, label: `I-click para mag-Assign Rider (${order.id})` },
-          'MESSAGE ORDER PARA SA ADMIN'
+          '🔔 BAGONG ORDER ALERT'
         );
       }
     }
@@ -1572,13 +1683,17 @@
       appendMessage('Customer', 'Admin', msg, '', '', null);
       queueRoleAlert('admin', '', msg, selectedOrderId, `I-click para mag-Assign Rider (${selectedOrderId})`);
       renderAll();
-      showUnoPopup(`Na-save ang pagbabago sa Order ${selectedOrderId}.`);
+      showUnoPopup(`Na-save ang pagbabago sa Order ${selectedOrderId}.`, 4000, null, '🔔 ORDER EDITED ALERT');
     }
 
     function openUpdateOrderModal(orderId) {
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       if (!order) return;
       selectedOrderId = orderId;
+      updateOrderFile = null;
+      const ufi = document.getElementById('updateOrderFileInput');
+      if (ufi) ufi.value = '';
+      document.getElementById('updateOrderFileNote').textContent = '';
       document.getElementById('updateOrderInfo').innerHTML = `
         <div><strong>Order:</strong> ${esc(order.id)} (${esc(order.customer)})</div>
         <div><strong>Kasalukuyang Item:</strong> ${esc(order.item)}</div>
@@ -1591,12 +1706,17 @@
     function saveOrderUpdate() {
       const note = document.getElementById('updateOrderNote').value.trim();
       const addItem = document.getElementById('updateOrderAddItem').value.trim();
-      if (!note && !addItem) {
-        showUnoPopup('Maglagay ng update note o dagdag item.');
+      const attached = updateOrderFile;
+      if (!note && !addItem && !attached) {
+        showUnoPopup('Maglagay ng update note, dagdag item, o mag-upload ng file.');
         return;
       }
       const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const summaryPiece = [addItem ? `Dagdag: ${addItem}` : '', note ? `Note: ${note}` : ''].filter(Boolean).join(' • ');
+      const summaryPiece = [
+        addItem ? `Dagdag: ${addItem}` : '',
+        note ? `Note: ${note}` : '',
+        attached ? `File: ${attached.name}` : ''
+      ].filter(Boolean).join(' • ');
       let targetRiderId = '';
       const orders = loadList(K_ORDERS).map(o => {
         if (o.id !== selectedOrderId) return o;
@@ -1606,15 +1726,16 @@
         return { ...o, item: nextItem, updateNotes: nextNotes };
       });
       saveList(K_ORDERS, orders);
+      updateOrderFile = null;
       closeModal('updateOrderModal');
       const updMsg = `Order Update ${selectedOrderId} mula kay Customer: ${summaryPiece}`;
-      appendMessage('Customer', targetRiderId ? 'Rider & Admin' : 'Admin', updMsg, '', '', null);
+      appendMessage('Customer', targetRiderId ? 'Rider & Admin' : 'Admin', updMsg, '', '', attached);
       queueRoleAlert('admin', '', updMsg, selectedOrderId, `I-click para buksan ang Order (${selectedOrderId})`);
       if (targetRiderId) {
         queueRoleAlert('rider', targetRiderId, updMsg, selectedOrderId, `Accept Order / I-update (${selectedOrderId})`);
       }
       renderAll();
-      showUnoPopup(`Na-update ang Order ${selectedOrderId}.`);
+      showUnoPopup(`Na-update ang Order ${selectedOrderId}.`, 4500, null, '🔔 ORDER UPDATE ALERT');
     }
 
     function openAssignModal(orderId) {
@@ -1668,12 +1789,11 @@
             orderId: selectedOrderId,
             label: `Rider: Accept Order (${selectedOrderId})`
           },
-          'ORDER IN PROCESS & ACCEPT ORDER'
+          '🔔 ORDER IN PROCESS & ACCEPT ORDER'
         );
       }
     }
 
-    // Upload File or Capture handler for Rider & Admin modals
     function onModalProofPick(e, kind) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1732,7 +1852,8 @@
         showUnoPopup(
           `${msg} I-click para mag-login sa Admin at mag-set ng DF.`,
           7500,
-          { role: 'admin', orderId: selectedOrderId, label: `I-click para mag-Set ng DF (${selectedOrderId})` }
+          { role: 'admin', orderId: selectedOrderId, label: `I-click para mag-Set ng DF (${selectedOrderId})` },
+          '🔔 PURCHASE AMOUNT ALERT'
         );
       }
     }
@@ -1788,7 +1909,8 @@
         showUnoPopup(
           syncMsg,
           7500,
-          { role: 'rider', riderId: order.riderId || '', orderId: order.id, label: `I-click para mag-Payment / Sukli (${order.id})` }
+          { role: 'rider', riderId: order.riderId || '', orderId: order.id, label: `I-click para mag-Payment / Sukli (${order.id})` },
+          '🔔 DF & TOTAL DUE ALERT'
         );
       }
     }
@@ -1837,7 +1959,8 @@
       showUnoPopup(
         `Done Paid ang ${order.id}! Sukli: ${peso(sukli)}`,
         6500,
-        { role: 'rider', riderId: order.riderId || '', orderId: order.id, label: `I-click para buksan ang Receipt (${order.id})` }
+        { role: 'rider', riderId: order.riderId || '', orderId: order.id, label: `I-click para buksan ang Receipt (${order.id})` },
+        '🔔 PAYMENT COMPLETED ALERT'
       );
     }
 
@@ -1875,7 +1998,19 @@ Sukli:     ${peso(o.sukli)}`;
       const reader = new FileReader();
       reader.onload = () => {
         attachedPhoto = reader.result;
-        document.getElementById('custPhotoNote').textContent = `Attached: ${file.name}`;
+        document.getElementById('custPhotoNote').textContent = `Attached Photo: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function onCustChatFilePick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const isImg = file.type && file.type.startsWith('image/');
+      const reader = new FileReader();
+      reader.onload = () => {
+        custChatFile = { name: file.name, isImage: isImg, dataUrl: isImg ? reader.result : '' };
+        document.getElementById('custPhotoNote').textContent = `Uploaded File: ${file.name}`;
       };
       reader.readAsDataURL(file);
     }
@@ -1919,17 +2054,21 @@ Sukli:     ${peso(o.sukli)}`;
     function sendCustMsg() {
       const to = document.getElementById('custTo').value;
       const text = document.getElementById('custText').value.trim();
-      if (!text && !attachedPhoto) {
-        showUnoPopup('Mag-type ng mensahe o mag-attach ng photo.');
+      if (!text && !attachedPhoto && !custChatFile) {
+        showUnoPopup('Mag-type ng mensahe, mag-upload ng file, o mag-attach ng photo.');
         return;
       }
-      appendMessage('Customer', to, text, attachedPhoto, '', null);
+      const msgLabel = text || (custChatFile ? `Uploaded File: ${custChatFile.name}` : 'Photo attached');
+      appendMessage('Customer', to, text, attachedPhoto, '', custChatFile);
       document.getElementById('custText').value = '';
       document.getElementById('custPhoto').value = '';
+      const cfi = document.getElementById('custChatFileInput');
+      if (cfi) cfi.value = '';
       document.getElementById('custPhotoNote').textContent = '';
       attachedPhoto = null;
+      custChatFile = null;
       renderAll();
-      showUnoPopup(`Naipadala ang mensahe kay ${to}.`);
+      showUnoPopup(`Bagong message mula kay Customer para kay ${to}: ${msgLabel}`, 4500, null, '🔔 NEW MESSAGE ALERT');
     }
 
     function sendCustLocation() {
@@ -1942,14 +2081,14 @@ Sukli:     ${peso(o.sukli)}`;
             appendMessage('Customer', to, landmark, '', url, null);
             document.getElementById('custText').value = '';
             renderAll();
-            showUnoPopup('Naipadala ang GPS location.');
+            showUnoPopup(`Naipadala ang GPS location kay ${to}.`, 4000, null, '🔔 LOCATION ALERT');
           },
           () => {
             const url = `https://maps.google.com/?q=${encodeURIComponent(landmark)}`;
             appendMessage('Customer', to, landmark, '', url, null);
             document.getElementById('custText').value = '';
             renderAll();
-            showUnoPopup('Naipadala ang location pin.');
+            showUnoPopup(`Naipadala ang location pin kay ${to}.`, 4000, null, '🔔 LOCATION ALERT');
           }
         );
       } else {
@@ -1957,7 +2096,7 @@ Sukli:     ${peso(o.sukli)}`;
         appendMessage('Customer', to, landmark, '', url, null);
         document.getElementById('custText').value = '';
         renderAll();
-        showUnoPopup('Naipadala ang location pin.');
+        showUnoPopup(`Naipadala ang location pin kay ${to}.`, 4000, null, '🔔 LOCATION ALERT');
       }
     }
 
@@ -1965,6 +2104,7 @@ Sukli:     ${peso(o.sukli)}`;
       const to = document.getElementById('adminTo').value;
       const text = document.getElementById('adminText').value.trim();
       if (!text && !adminAttachment) return;
+      const label = text || (adminAttachment ? `File: ${adminAttachment.name}` : '');
       appendMessage('Admin', to, text, '', '', adminAttachment);
       document.getElementById('adminText').value = '';
       document.getElementById('adminFileInput').value = '';
@@ -1972,13 +2112,14 @@ Sukli:     ${peso(o.sukli)}`;
       document.getElementById('adminAttachNote').textContent = '';
       adminAttachment = null;
       renderAll();
-      showUnoPopup(`Naipadala sa ${to}.`);
+      showUnoPopup(`Bagong message mula sa Admin para kay ${to}: ${label}`, 4500, null, '🔔 NEW MESSAGE ALERT');
     }
 
     function sendRiderMsg() {
       const to = document.getElementById('riderTo').value;
       const text = document.getElementById('riderText').value.trim();
       if (!text && !riderAttachment) return;
+      const label = text || (riderAttachment ? `File: ${riderAttachment.name}` : '');
       appendMessage('Rider', to, text, '', '', riderAttachment);
       document.getElementById('riderText').value = '';
       document.getElementById('riderFileInput').value = '';
@@ -1986,7 +2127,7 @@ Sukli:     ${peso(o.sukli)}`;
       document.getElementById('riderAttachNote').textContent = '';
       riderAttachment = null;
       renderAll();
-      showUnoPopup(`Naipadala sa ${to}.`);
+      showUnoPopup(`Bagong message mula sa Rider para kay ${to}: ${label}`, 4500, null, '🔔 NEW MESSAGE ALERT');
     }
 
     function renderChatBox(elId) {
@@ -2027,6 +2168,9 @@ Sukli:     ${peso(o.sukli)}`;
         const notesHtml = (o.updateNotes && o.updateNotes.length)
           ? `<div class="update-note">${o.updateNotes.map(n => `<div>• ${esc(n)}</div>`).join('')}</div>`
           : '';
+        const fileHtml = (o.orderFile && o.orderFile.name)
+          ? `<div><span class="file-pill">📎 Order File: ${esc(o.orderFile.name)}</span></div>`
+          : '';
         return `
           <div class="order-card">
             <div class="order-top">
@@ -2036,6 +2180,7 @@ Sukli:     ${peso(o.sukli)}`;
             <div><strong>Item:</strong> ${esc(o.item)}</div>
             <div><strong>Pickup → Delivery:</strong> ${esc(o.pickup)} → ${esc(o.delivery)}</div>
             <div><strong>Rider:</strong> ${esc(o.riderName || 'Waiting for Admin')}</div>
+            ${fileHtml}
             ${notesHtml}
             ${(o.purchase > 0 || o.df > 0 || o.totalDue > 0) ? `<div class="bill-box">Purchase: <strong>${peso(o.purchase)}</strong> | DF: <strong>${peso(o.df)}</strong> | <strong>Total Due: ${peso(o.totalDue)}</strong></div>` : ''}
             <div class="order-actions">
@@ -2166,6 +2311,7 @@ Sukli:     ${peso(o.sukli)}`;
     }
 
     seedDefaults();
+    updateBellBtn();
     applyTabVisuals();
     renderAll();
 
