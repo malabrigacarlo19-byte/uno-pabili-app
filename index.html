@@ -303,21 +303,35 @@
       border: 2px solid #fecdd3;
       padding: 14px 18px;
       border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
       font-weight: 700;
       font-size: 13px;
-      width: min(92vw, 440px);
+      width: min(92vw, 450px);
       line-height: 1.5;
+      cursor: pointer;
+    }
+    #unoPopup:hover {
+      background: #b91c1c;
     }
     #unoPopup .uno-popup-title {
       font-size: 11px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       color: #fecdd3;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+    #unoPopup .uno-popup-cta {
+      display: inline-block;
+      margin-top: 8px;
+      background: #ffffff;
+      color: #990719;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
     }
     #unoPopup .uno-popup-close {
       background: transparent;
@@ -703,13 +717,14 @@
     </div>
   </div>
 
-  <!-- ORDER / BILLING POPUP MESSAGE -->
-  <div id="unoPopup" role="alert" aria-live="polite">
+  <!-- CLICKABLE ORDER / BILLING POPUP MESSAGE -->
+  <div id="unoPopup" role="alert" aria-live="polite" onclick="handlePopupClick(event)">
     <div class="uno-popup-title">
-      <span>UNO ORDER ALERT</span>
-      <button type="button" class="uno-popup-close" onclick="hideUnoPopup()">X</button>
+      <span>UNO TRANSACTION POPUP</span>
+      <button type="button" class="uno-popup-close" onclick="event.stopPropagation(); hideUnoPopup();">X</button>
     </div>
     <div id="unoPopupBody"></div>
+    <div class="uno-popup-cta" id="unoPopupCta" style="display:none;">I-click para mag-transact</div>
   </div>
 
   <script>
@@ -727,22 +742,92 @@
     let pendingDraft = null;
     let selectedOrderId = null;
     let attachedPhoto = null;
+    let popupAction = null;
 
     function hideUnoPopup() {
       const box = document.getElementById('unoPopup');
       if (box) box.style.display = 'none';
+      popupAction = null;
     }
 
-    function showUnoPopup(msg, durationMs) {
+    function showUnoPopup(msg, durationMs, actionSpec) {
       const box = document.getElementById('unoPopup');
       const body = document.getElementById('unoPopupBody');
+      const cta = document.getElementById('unoPopupCta');
       if (!box || !body || !msg) return;
       body.textContent = msg;
+      popupAction = actionSpec || null;
+      if (cta) {
+        if (popupAction && popupAction.label) {
+          cta.textContent = popupAction.label;
+          cta.style.display = 'inline-block';
+        } else {
+          cta.style.display = 'none';
+        }
+      }
       box.style.display = 'block';
       clearTimeout(window._unoPopupTimer);
       window._unoPopupTimer = setTimeout(() => {
-        box.style.display = 'none';
-      }, durationMs || 4500);
+        hideUnoPopup();
+      }, durationMs || (popupAction ? 7000 : 4200));
+    }
+
+    function openTransactionForOrder(orderId, targetRole, riderId) {
+      const order = loadList(K_ORDERS).find(o => o.id === orderId);
+      if (!order) return;
+
+      if (targetRole === 'admin') {
+        if (!adminUnlocked) {
+          window._afterUnlockAction = () => openTransactionForOrder(orderId, 'admin', '');
+          openAdminAuth('admin');
+          return;
+        }
+        activeTab = 'admin';
+        applyTabVisuals();
+        renderAll();
+        if (order.status === 'Pending Rider') {
+          openAssignModal(order.id);
+        } else if (order.status === 'For DF Computation' || order.status === 'For Payment' || order.status === 'Assigned') {
+          openDfModal(order.id);
+        } else if (order.status === 'Done Paid') {
+          openReceipt(order.id);
+        }
+        return;
+      }
+
+      if (targetRole === 'rider') {
+        const targetR = riderId || order.riderId || (getActiveRider() && getActiveRider().id) || '';
+        if (!targetR) return;
+        if (unlockedRiderId !== targetR) {
+          localStorage.setItem(K_ACTIVE_RIDER, targetR);
+          window._afterUnlockAction = () => openTransactionForOrder(orderId, 'rider', targetR);
+          openRiderAuth('rider', targetR, false);
+          return;
+        }
+        localStorage.setItem(K_ACTIVE_RIDER, targetR);
+        activeTab = 'rider';
+        applyTabVisuals();
+        renderAll();
+        if (order.status === 'Assigned') {
+          openPurchaseModal(order.id);
+        } else if (order.status === 'For Payment') {
+          openCashModal(order.id);
+        } else if (order.status === 'Done Paid') {
+          openReceipt(order.id);
+        }
+      }
+    }
+
+    function handlePopupClick(e) {
+      if (e.target && e.target.classList.contains('uno-popup-close')) return;
+      const act = popupAction;
+      hideUnoPopup();
+      if (!act) return;
+      if (typeof act.onClick === 'function') {
+        act.onClick();
+      } else if (act.orderId && act.role) {
+        openTransactionForOrder(act.orderId, act.role, act.riderId || '');
+      }
     }
 
     function esc(v) {
@@ -764,13 +849,15 @@
       document.getElementById(id).classList.remove('active');
     }
 
-    // Queue alerts for Admin or Rider so they pop up automatically right after password unlock
-    function queueRoleAlert(role, riderId, msg) {
+    // Queue alerts with transaction metadata so clicking the popup opens the transaction directly
+    function queueRoleAlert(role, riderId, msg, orderId, actionLabel) {
       const alerts = loadList(K_ALERTS);
       alerts.push({
         id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         role,
         riderId: riderId || '',
+        orderId: orderId || '',
+        actionLabel: actionLabel || '',
         msg,
         seen: false
       });
@@ -781,10 +868,19 @@
       const alerts = loadList(K_ALERTS);
       const matched = alerts.filter(a => !a.seen && a.role === role && (!riderId || !a.riderId || a.riderId === riderId));
       if (!matched.length) return false;
+      const last = matched[matched.length - 1];
       const combined = matched.map(a => `• ${a.msg}`).join('\n');
       const remaining = alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a);
       saveList(K_ALERTS, remaining);
-      showUnoPopup(combined, Math.min(9000, 3800 + matched.length * 1500));
+      const actionSpec = last.orderId
+        ? {
+            role,
+            riderId: last.riderId || riderId || '',
+            orderId: last.orderId,
+            label: last.actionLabel || `I-click para mag-transact (${last.orderId})`
+          }
+        : null;
+      showUnoPopup(combined, Math.min(9500, 4200 + matched.length * 1500), actionSpec);
       return true;
     }
 
@@ -911,14 +1007,19 @@
     function cancelAuthModal() {
       closeModal('authModal');
       authTarget = null;
+      window._afterUnlockAction = null;
       renderAll();
     }
 
     // After password is entered, automatically pop up pending orders, purchase, and DF alerts
     function verifyAuthPassword() {
       const pass = document.getElementById('authPassInput').value;
+      const queuedFn = window._afterUnlockAction;
+      window._afterUnlockAction = null;
+
       if (authTarget === 'admin') {
         if (pass !== getAdminPass()) {
+          window._afterUnlockAction = queuedFn;
           document.getElementById('authError').textContent = 'Maling Admin password.';
           return;
         }
@@ -928,25 +1029,41 @@
         authTarget = null;
         applyTabVisuals();
         renderAll();
+        if (typeof queuedFn === 'function') {
+          queuedFn();
+          return;
+        }
         const hadAlerts = flushRoleAlerts('admin', '');
         if (!hadAlerts) {
           const pendingOrders = loadList(K_ORDERS).filter(o => o.status === 'Pending Rider' || o.status === 'For DF Computation');
           if (pendingOrders.length) {
-            showUnoPopup(`Admin Unlocked: ${pendingOrders.map(o => `${o.id} (${o.status})`).join(', ')}`);
+            const top = pendingOrders[0];
+            showUnoPopup(
+              `Admin Unlocked: ${pendingOrders.map(o => `${o.id} (${o.status})`).join(', ')}`,
+              6500,
+              {
+                role: 'admin',
+                orderId: top.id,
+                label: top.status === 'Pending Rider' ? `I-click para mag-Assign ng Rider (${top.id})` : `I-click para mag-Set ng DF (${top.id})`
+              }
+            );
           } else {
             showUnoPopup('Admin Unlocked.');
           }
         }
         return;
       }
+
       if (authTarget === 'rider') {
         const riderId = document.getElementById('authRiderSelect').value;
         const rider = loadList(K_RIDERS).find(r => r.id === riderId);
         if (!rider) {
+          window._afterUnlockAction = queuedFn;
           document.getElementById('authError').textContent = 'Pumili ng Rider.';
           return;
         }
         if (pass !== (rider.password || 'rider123')) {
+          window._afterUnlockAction = queuedFn;
           document.getElementById('authError').textContent = `Maling password para kay ${rider.name}.`;
           return;
         }
@@ -957,12 +1074,26 @@
         authTarget = null;
         applyTabVisuals();
         renderAll();
+        if (typeof queuedFn === 'function') {
+          queuedFn();
+          return;
+        }
         const hadAlerts = flushRoleAlerts('rider', rider.id);
         if (!hadAlerts) {
           const assigned = loadList(K_ORDERS).filter(o => o.riderId === rider.id && o.status !== 'Done Paid');
           if (assigned.length) {
+            const top = assigned[0];
             const summary = assigned.map(o => `${o.id}: Purchase ${peso(o.purchase)}, DF ${peso(o.df)}, Due ${peso(o.totalDue)}`).join(' | ');
-            showUnoPopup(`Rider ${rider.name} Unlocked: ${summary}`, 6000);
+            showUnoPopup(
+              `Rider ${rider.name} Unlocked: ${summary}`,
+              6500,
+              {
+                role: 'rider',
+                riderId: rider.id,
+                orderId: top.id,
+                label: top.status === 'For Payment' ? `I-click para maningil / Sukli (${top.id})` : `I-click para mag-input ng Purchase (${top.id})`
+              }
+            );
           } else {
             showUnoPopup(`Naka-login si ${rider.name}.`);
           }
@@ -1035,10 +1166,11 @@
         return { ...o, riderId: '', riderName: '', status: 'Pending Rider' };
       });
       saveList(K_ORDERS, orders);
-      queueRoleAlert('admin', '', `Order ${orderId} na-pass pabalik sa Admin Queue.`);
+      const passMsg = `Order ${orderId} na-pass pabalik sa Admin Queue.`;
+      queueRoleAlert('admin', '', passMsg, orderId, `I-click para mag-Assign ng Rider (${orderId})`);
       renderAll();
       if (activeTab === 'admin') flushRoleAlerts('admin', '');
-      else showUnoPopup(`Na-pass ang order ${orderId} pabalik sa Admin.`);
+      else showUnoPopup(passMsg, 6500, { role: 'admin', orderId, label: `I-click para mag-Assign ng Rider (${orderId})` });
     }
 
     function saveRiderLoc() {
@@ -1113,12 +1245,16 @@
       closeModal('confirmOrderModal');
       const alertText = `Bagong Order ${order.id} mula kay ${order.customer} (${order.item}).`;
       appendMessage('System', 'Admin', alertText, '', '');
-      queueRoleAlert('admin', '', alertText);
+      queueRoleAlert('admin', '', alertText, order.id, `I-click para mag-Assign ng Rider (${order.id})`);
       renderAll();
       if (activeTab === 'admin') {
         flushRoleAlerts('admin', '');
       } else {
-        showUnoPopup(`${alertText} Magpa-popup ito pagka-login ng Admin.`);
+        showUnoPopup(
+          `${alertText} I-click para mag-login sa Admin at mag-assign ng Rider.`,
+          7500,
+          { role: 'admin', orderId: order.id, label: `I-click para mag-Assign ng Rider (${order.id})` }
+        );
       }
     }
 
@@ -1153,12 +1289,16 @@
       closeModal('assignModal');
       const alertMsg = `Bagong Order ${selectedOrderId} na-assign kay Rider ${rider.name}.`;
       appendMessage('System', 'Rider', alertMsg, '', '');
-      queueRoleAlert('rider', rider.id, alertMsg);
+      queueRoleAlert('rider', rider.id, alertMsg, selectedOrderId, `I-click para mag-input ng Purchase (${selectedOrderId})`);
       renderAll();
       if (activeTab === 'rider' && unlockedRiderId === rider.id) {
         flushRoleAlerts('rider', rider.id);
       } else {
-        showUnoPopup(`${alertMsg} Magpa-popup ito pagka-login ng Rider.`);
+        showUnoPopup(
+          `${alertMsg} I-click para mag-login sa Rider at mag-input ng Purchase.`,
+          7500,
+          { role: 'rider', riderId: rider.id, orderId: selectedOrderId, label: `I-click para mag-input ng Purchase (${selectedOrderId})` }
+        );
       }
     }
 
@@ -1187,12 +1327,16 @@
       closeModal('purchaseModal');
       const msg = `Purchase Amount ${peso(amt)} ng Order ${selectedOrderId} naipadala kay Admin para sa DF.`;
       appendMessage('System', 'Admin', msg, '', '');
-      queueRoleAlert('admin', '', msg);
+      queueRoleAlert('admin', '', msg, selectedOrderId, `I-click para mag-Set ng DF (${selectedOrderId})`);
       renderAll();
       if (activeTab === 'admin') {
         flushRoleAlerts('admin', '');
       } else {
-        showUnoPopup(msg);
+        showUnoPopup(
+          `${msg} I-click para mag-login sa Admin at mag-set ng DF.`,
+          7500,
+          { role: 'admin', orderId: selectedOrderId, label: `I-click para mag-Set ng DF (${selectedOrderId})` }
+        );
       }
     }
 
@@ -1230,14 +1374,18 @@
       } : o);
       saveList(K_ORDERS, orders);
       closeModal('dfModal');
-      const syncMsg = `${order.id}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)} (Sent to Rider & Customer).`;
+      const syncMsg = `${order.id}: Purchase ${peso(purchase)} + DF ${peso(df)} = Total Due ${peso(totalDue)} (Synced sa Rider & Customer).`;
       appendMessage('System', 'Rider & Customer', syncMsg, '', '');
-      queueRoleAlert('rider', order.riderId || '', syncMsg);
+      queueRoleAlert('rider', order.riderId || '', syncMsg, order.id, `I-click para maningil / Sukli (${order.id})`);
       renderAll();
       if (activeTab === 'rider' && (!order.riderId || unlockedRiderId === order.riderId)) {
         flushRoleAlerts('rider', order.riderId || '');
       } else {
-        showUnoPopup(syncMsg, 5500);
+        showUnoPopup(
+          syncMsg,
+          7500,
+          { role: 'rider', riderId: order.riderId || '', orderId: order.id, label: `I-click para mag-Payment / Sukli (${order.id})` }
+        );
       }
     }
 
@@ -1282,7 +1430,11 @@
       saveList(K_RIDERS, riders);
       closeModal('cashModal');
       renderAll();
-      showUnoPopup(`Done Paid ang ${order.id}! Sukli: ${peso(sukli)}`);
+      showUnoPopup(
+        `Done Paid ang ${order.id}! Sukli: ${peso(sukli)}`,
+        6500,
+        { role: 'rider', riderId: order.riderId || '', orderId: order.id, label: `I-click para buksan ang Receipt (${order.id})` }
+      );
     }
 
     function openReceipt(orderId) {
