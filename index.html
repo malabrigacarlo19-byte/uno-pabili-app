@@ -1,185 +1,1382 @@
 <!DOCTYPE html>
-<html lang="tl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c8102e" />
-  <link rel="manifest" href="/manifest.json" />
-  <title>UNO Pabili & Delivery Services</title>
+  <title>UNO Pabili &amp; Delivery Services</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --uno-red: #c8102e;
-      --uno-red-dark: #9e0b22;
-      --uno-red-soft: #fff1f2;
-      --uno-border: #fecdd3;
-      --bg-page: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #111827;
-      --text-muted: #6b7280;
+      --red: #c8102e;
+      --red-dark: #9e0b22;
+      --red-soft: #fff1f2;
+      --border: #fecdd3;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
       --line: #e5e7eb;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--text);
     }
-    .uno-hero-wrap { max-width: 1120px; margin: 14px auto 0; padding: 0 14px; }
-    .uno-hero-banner {
-      background: linear-gradient(180deg, #e11d2a 0%, #c8102e 58%, #990719 100%);
-      border: 3px solid #dc1424;
-      border-radius: 18px 18px 26px 26px;
-      padding: 14px 20px 18px;
+
+    .wrap { max-width: 1160px; margin: 12px auto 0; padding: 0 14px; }
+    .banner {
+      background: linear-gradient(180deg, #e11d2a 0%, #c8102e 60%, #990719 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 8px 20px rgba(153, 7, 25, 0.25);
-      color: #ffffff;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(153, 7, 25, 0.22);
     }
-    .uno-hero-left { display: flex; align-items: center; gap: 10px; }
-    .uno-wordmark {
-      font-size: clamp(26px, 5vw, 42px);
-      font-weight: 900;
-      font-style: italic;
-      line-height: 1;
-    }
-    .uno-hero-divider { width: 2px; height: 42px; background: rgba(255, 255, 255, 0.65); }
-    .uno-hero-title {
-      display: flex;
-      flex-direction: column;
-      font-weight: 900;
-      font-style: italic;
-      text-transform: uppercase;
-      line-height: 1.05;
-      font-size: clamp(13px, 2.4vw, 22px);
-    }
-    .container { max-width: 1120px; margin: 18px auto; padding: 0 14px 40px; }
-    .panel {
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .portal-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .portal-card {
-      background: var(--uno-red-soft);
-      border: 1px solid var(--uno-border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .portal-card h3 { margin: 0 0 6px; color: var(--uno-red-dark); font-size: 18px; }
-    .portal-card p { margin: 0; font-size: 13px; color: #374151; line-height: 1.45; }
-    .btn-portal {
-      display: inline-block;
-      text-align: center;
-      text-decoration: none;
-      background: var(--uno-red);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 10px 14px;
-      border-radius: 8px;
-    }
-    .btn-portal:hover { background: var(--uno-red-dark); }
-    .footer-note {
-      margin-top: 16px;
+    .banner-brand { display: flex; align-items: center; gap: 12px; }
+    .wordmark { font-size: 32px; font-weight: 900; font-style: italic; line-height: 1; }
+    .subtitle { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
+      margin-top: 10px;
     }
-    .btn-link-reset {
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
       background: #ffffff;
+      color: var(--red-dark);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+    .role-pill {
+      background: var(--red-dark);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .container { max-width: 1160px; margin: 16px auto; padding: 0 14px 40px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .panel-title { margin: 0; font-size: 16px; font-weight: 800; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
       border: 1px solid #d1d5db;
-      color: #111827;
       border-radius: 8px;
-      padding: 6px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .inline-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      background: var(--red-soft);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .inline-bar label {
+      display: block;
       font-size: 12px;
       font-weight: 700;
+      color: var(--red-dark);
+      margin-bottom: 4px;
+    }
+    .inline-bar input, .inline-bar select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-v { font-size: 16px; font-weight: 800; color: var(--red-dark); margin-top: 3px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { background: #fef2f2; color: var(--red-dark); font-size: 12px; text-transform: uppercase; }
+
+    button {
+      font-family: inherit;
       cursor: pointer;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--red); color: #ffffff; border: none; }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+    .btn-secondary { background: #ffffff; color: var(--text); border: 1px solid #d1d5db; }
+    .btn-success { background: #047857; color: #ffffff; border: none; }
+    .btn-off { background: #4b5563; color: #ffffff; border: none; }
+    .btn-info { background: #0369a1; color: #ffffff; border: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid var(--border);
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f3d0; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: #fcd34d; }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .bill-box {
+      margin-top: 8px;
+      background: var(--red-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .chat-box {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f9fafb;
+      margin-bottom: 10px;
+    }
+    .msg-item {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .msg-meta { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .msg-img { max-width: 170px; max-height: 150px; border-radius: 8px; margin-top: 6px; display: block; }
+    .loc-link {
+      display: inline-block;
+      margin-top: 6px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-bg.active { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head { background: var(--red); color: #ffffff; padding: 12px 16px; font-weight: 800; font-size: 14px; }
+    .modal-body { padding: 16px; font-size: 13px; }
+    .modal-foot { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .step-box {
+      margin-top: 10px;
+      background: var(--red-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .step-box label { display: block; font-weight: 700; color: var(--red-dark); margin-bottom: 6px; }
+    .step-box input, .step-box select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+    .receipt {
+      border: 1px dashed #374151;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fffdf9;
+      font-family: monospace, sans-serif;
+      font-size: 13px;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      .printing, .printing * { visibility: visible; }
+      .printing { position: static !important; background: #ffffff !important; display: block !important; }
+      .printing .modal-foot { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="uno-hero-wrap">
-    <div class="uno-hero-banner">
-      <div class="uno-hero-left">
-        <span class="uno-wordmark">UNO</span>
+  <div class="wrap">
+    <div class="banner">
+      <div class="banner-brand">
+        <span class="wordmark">UNO</span>
+        <span class="subtitle">Pabili &amp; Delivery Services</span>
       </div>
-      <div class="uno-hero-divider"></div>
-      <div class="uno-hero-title">
-        <span>PABILI &amp; DELIVERY</span>
-        <span>SERVICES</span>
+      <span id="statusHint" style="font-size:12px; font-weight:700;">PWA Ready • Upload Package</span>
+    </div>
+
+    <div class="topbar">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="customer" onclick="setTab('customer')">1. Customer</button>
+        <button type="button" class="tab-btn" data-tab="admin" onclick="setTab('admin')">2. Admin</button>
+        <button type="button" class="tab-btn" data-tab="rider" onclick="setTab('rider')">3. Rider</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="lockBtn" onclick="lockSession()" style="display:none;">Lock Role</button>
+        <button type="button" class="btn-secondary" onclick="exportCsv()">Export CSV</button>
+        <button type="button" class="btn-secondary" onclick="resetAll()">Reset Data</button>
+        <span class="role-pill" id="rolePill">Customer</span>
       </div>
     </div>
   </div>
 
   <main class="container">
-    <section class="panel">
-      <h1 style="margin:0 0 6px; font-size:20px;">Piliin ang Portal</h1>
-      <p style="margin:0; font-size:13px; color:var(--text-muted);">UNO Pabili &amp; Delivery Services — Pumili ng module na gagamitin.</p>
-
-      <div class="portal-grid">
-        <div class="portal-card">
-          <div>
-            <h3>Customer</h3>
-            <p>Mag-book ng pabili o delivery, subaybayan ang order, mag-send ng location pin, at mag-message.</p>
+    <!-- CUSTOMER VIEW -->
+    <section id="view-customer" class="view active">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2 class="panel-title">Gumawa ng Order</h2></div>
+          <div class="form-group">
+            <label for="custName">Customer Name</label>
+            <input id="custName" type="text" placeholder="Buong pangalan" />
           </div>
-          <a class="btn-portal" href="/customernew1.html" onclick="rememberPortal('customernew1.html')">Buksan Customer Portal</a>
+          <div class="form-group">
+            <label for="custItem">Item / Bibilhin</label>
+            <textarea id="custItem" rows="2" placeholder="Mga bibilhin at dami"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="custPickup">Pickup / Saan Bibilhin</label>
+            <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" />
+          </div>
+          <div class="form-group">
+            <label for="custDelivery">Delivery Address / Landmark</label>
+            <input id="custDelivery" type="text" placeholder="Kumpletong address o landmark" />
+          </div>
+          <button type="button" class="btn-primary" onclick="openOrderConfirm()">Send Order to Admin</button>
         </div>
 
-        <div class="portal-card">
-          <div>
-            <h3>Rider</h3>
-            <p>Tanggapin ang order, i-input ang purchase amount, cash, at sukli, at mag-share ng mensahe/location.</p>
+        <div class="panel">
+          <div class="panel-head"><h2 class="panel-title">Messages &amp; Location</h2></div>
+          <div class="form-group">
+            <label for="custTo">Ipadala kay:</label>
+            <select id="custTo">
+              <option value="Rider">Rider</option>
+              <option value="Admin">Admin</option>
+            </select>
           </div>
-          <a class="btn-portal" href="/ridernew1.html" onclick="rememberPortal('ridernew1.html')">Buksan Rider Portal</a>
-        </div>
-
-        <div class="portal-card">
-          <div>
-            <h3>Admin</h3>
-            <p>Mag-assign ng rider, mag-compute ng DF at total due, mag-monitor ng orders, at mag-export ng report/backup.</p>
+          <div class="chat-box" id="custChat"></div>
+          <div class="form-group">
+            <label for="custText">Mensahe / Landmark</label>
+            <input id="custText" type="text" placeholder="Mag-type ng mensahe..." />
           </div>
-          <a class="btn-portal" href="/adminnew1.html" onclick="rememberPortal('adminnew1.html')">Buksan Admin Portal</a>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-info" onclick="sendCustLocation()">Send Location</button>
+            <label class="btn-secondary" style="margin:0; cursor:pointer;">
+              Attach Photo
+              <input id="custPhoto" type="file" accept="image/*" style="display:none;" onchange="onCustPhoto(event)" />
+            </label>
+            <button type="button" class="btn-primary" onclick="sendCustMsg()">Send Message</button>
+          </div>
+          <div id="custPhotoNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
       </div>
 
-      <div class="footer-note">
-        <span>Package: <code>com.malabriga.unopabili</code> • PWA + TWA Ready</span>
-        <button type="button" class="btn-link-reset" onclick="clearSavedPortal()">I-reset ang Naka-save na Portal</button>
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">My Orders</h2></div>
+        <div id="custOrders"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Admin Password Security</h2>
+          <span class="badge badge-ok">Default: admin123</span>
+        </div>
+        <div class="inline-bar" style="margin-bottom:0;">
+          <div>
+            <label for="newAdminPass">Bagong Admin Password</label>
+            <input id="newAdminPass" type="password" placeholder="Ilagay ang bagong password" />
+          </div>
+          <div>
+            <button type="button" class="btn-primary" onclick="changeAdminPassword()">Save Admin Password</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Summary Report</h2></div>
+        <div class="summary-strip" id="adminStats"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Riders &amp; Passwords</h2></div>
+        <div class="inline-bar">
+          <div>
+            <label for="newRiderName">Rider Name</label>
+            <input id="newRiderName" type="text" placeholder="Pangalan ng Rider" />
+          </div>
+          <div>
+            <label for="newRiderLoc">Location</label>
+            <input id="newRiderLoc" type="text" placeholder="Lokasyon" />
+          </div>
+          <div>
+            <label for="newRiderPass">Rider Password</label>
+            <input id="newRiderPass" type="text" placeholder="Default: rider123" />
+          </div>
+          <div>
+            <button type="button" class="btn-success" onclick="addRider()">+ Add Rider</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Rider</th>
+                <th>Status</th>
+                <th>Location</th>
+                <th>Password</th>
+                <th>Duty</th>
+              </tr>
+            </thead>
+            <tbody id="adminRidersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Orders Queue</h2></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Item</th>
+                <th>Status</th>
+                <th>Rider</th>
+                <th>Purchase</th>
+                <th>DF</th>
+                <th>Total Due</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Admin Messages</h2></div>
+        <div class="form-group" style="max-width:240px;">
+          <label for="adminTo">Ipadala kay:</label>
+          <select id="adminTo">
+            <option value="Customer">Customer</option>
+            <option value="Rider">Rider</option>
+          </select>
+        </div>
+        <div class="chat-box" id="adminChat"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="adminText" type="text" placeholder="Mag-type ng mensahe..." style="flex:1; min-width:200px; padding:9px 11px; border:1px solid #d1d5db; border-radius:8px;" />
+          <button type="button" class="btn-primary" onclick="sendAdminMsg()">Send Message</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIDER VIEW -->
+    <section id="view-rider" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Active Rider</h2>
+          <button type="button" class="btn-secondary" onclick="openRiderPassModal()">Switch / Login Rider</button>
+        </div>
+        <div class="inline-bar">
+          <div>
+            <label for="riderSelect">Logged-in Rider</label>
+            <select id="riderSelect" onchange="promptRiderSwitch()"></select>
+          </div>
+          <div>
+            <label for="riderLocInput">Current Location</label>
+            <input id="riderLocInput" type="text" placeholder="Lokasyon ng Rider" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="saveRiderLoc()">Save Location</button>
+            <button type="button" class="btn-success" onclick="markRiderAvailable()">Set Available</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Assigned Orders</h2></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Details</th>
+                <th>Status</th>
+                <th>Purchase</th>
+                <th>Total Due</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="riderOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Rider Messages</h2></div>
+        <div class="form-group" style="max-width:240px;">
+          <label for="riderTo">Ipadala kay:</label>
+          <select id="riderTo">
+            <option value="Admin">Admin</option>
+            <option value="Customer">Customer</option>
+          </select>
+        </div>
+        <div class="chat-box" id="riderChat"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="riderText" type="text" placeholder="Mag-type ng mensahe..." style="flex:1; min-width:200px; padding:9px 11px; border:1px solid #d1d5db; border-radius:8px;" />
+          <button type="button" class="btn-primary" onclick="sendRiderMsg()">Send Message</button>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- PASSWORD MODAL (ADMIN & RIDER) -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal-card">
+      <div class="modal-head" id="authModalTitle">PASSWORD REQUIRED</div>
+      <div class="modal-body">
+        <div id="authModalDesc" style="margin-bottom:8px;"></div>
+        <div class="step-box" id="authRiderPickBox" style="display:none; margin-bottom:10px;">
+          <label for="authRiderSelect">Pumili ng Rider</label>
+          <select id="authRiderSelect"></select>
+        </div>
+        <div class="step-box">
+          <label for="authPassInput">Password</label>
+          <input id="authPassInput" type="password" placeholder="Ilagay ang password..." onkeydown="if(event.key==='Enter') verifyAuthPassword()" />
+          <div id="authError" style="color:#b91c1c; font-weight:700; font-size:12px; margin-top:6px;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="cancelAuthModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="verifyAuthPassword()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTHER MODALS -->
+  <div class="modal-bg" id="confirmOrderModal">
+    <div class="modal-card">
+      <div class="modal-head">CONFIRM ORDER</div>
+      <div class="modal-body" id="confirmOrderBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('confirmOrderModal')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="createOrder()">Send Order</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="assignModal">
+    <div class="modal-card">
+      <div class="modal-head">ASSIGN RIDER</div>
+      <div class="modal-body">
+        <div id="assignOrderInfo"></div>
+        <div class="step-box">
+          <label for="assignRiderSelect">Available Rider</label>
+          <select id="assignRiderSelect"></select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('assignModal')">Close</button>
+        <button type="button" class="btn-success" onclick="saveAssignedRider()">Assign Rider</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="purchaseModal">
+    <div class="modal-card">
+      <div class="modal-head">INPUT PURCHASE AMOUNT</div>
+      <div class="modal-body">
+        <div id="purchaseOrderInfo"></div>
+        <div class="step-box">
+          <label for="purchaseInput">Purchase Amount (₱)</label>
+          <input id="purchaseInput" type="number" min="0.01" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('purchaseModal')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="savePurchaseAmount()">Send to Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="dfModal">
+    <div class="modal-card">
+      <div class="modal-head">INPUT DF &amp; COMPUTE TOTAL DUE</div>
+      <div class="modal-body">
+        <div id="dfOrderInfo"></div>
+        <div class="step-box">
+          <label for="dfInput">Delivery Fee / DF (₱)</label>
+          <input id="dfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
+          <div style="margin-top:10px; font-weight:800; color:#9e0b22;">
+            Total Due: <span id="previewDue">₱0.00</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('dfModal')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveDfAndTotal()">Send Total Due</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="cashModal">
+    <div class="modal-card">
+      <div class="modal-head">COMPLETE PAYMENT &amp; SUKLI</div>
+      <div class="modal-body">
+        <div id="cashOrderInfo"></div>
+        <div class="step-box">
+          <label for="cashInput">Cash Given (₱)</label>
+          <input id="cashInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewSukli()" />
+          <div style="margin-top:10px; font-weight:800; color:#065f46;">
+            Sukli: <span id="previewSukli">₱0.00</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('cashModal')">Cancel</button>
+        <button type="button" class="btn-success" onclick="completePayment()">Mark Done Paid</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="receiptModal">
+    <div class="modal-card">
+      <div class="modal-head">ORDER RECEIPT</div>
+      <div class="modal-body">
+        <div class="receipt" id="receiptBody"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('receiptModal')">Close</button>
+        <button type="button" class="btn-primary" onclick="printReceipt()">Print</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const PORTAL_KEY = 'uno_selected_portal';
-    function rememberPortal(page) {
-      try { localStorage.setItem(PORTAL_KEY, page); } catch (e) {}
+    const K_ORDERS = 'uno_auth_orders_v1';
+    const K_RIDERS = 'uno_auth_riders_v1';
+    const K_MSGS = 'uno_auth_msgs_v1';
+    const K_ADMIN_PASS = 'uno_auth_admin_pass_v1';
+    const K_ACTIVE_RIDER = 'uno_auth_active_rider_v1';
+
+    let activeTab = 'customer';
+    let adminUnlocked = false;
+    let unlockedRiderId = '';
+    let authTarget = null;
+    let pendingDraft = null;
+    let selectedOrderId = null;
+    let attachedPhoto = null;
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-    function clearSavedPortal() {
-      try { localStorage.removeItem(PORTAL_KEY); } catch (e) {}
-      alert('Na-reset na ang naka-save na portal. I-tap ang portal na gusto mong gamitin.');
+    function loadList(key) {
+      try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
     }
+    function saveList(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function getAdminPass() {
+      return localStorage.getItem(K_ADMIN_PASS) || 'admin123';
+    }
+    function hasOpenModal() {
+      return Array.from(document.querySelectorAll('.modal-bg')).some(m => m.classList.contains('active'));
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function applyTabVisuals() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${activeTab}`));
+      const labels = { customer: 'Customer', admin: 'Admin (Unlocked)', rider: 'Rider (Unlocked)' };
+      document.getElementById('rolePill').textContent = labels[activeTab] || 'Customer';
+      document.getElementById('lockBtn').style.display = activeTab === 'customer' ? 'none' : 'inline-block';
+    }
+
+    function setTab(tab) {
+      if (!['customer', 'admin', 'rider'].includes(tab)) return;
+      if (tab === 'admin' && !adminUnlocked) {
+        openAdminAuth(tab);
+        return;
+      }
+      if (tab === 'rider') {
+        const riders = loadList(K_RIDERS);
+        if (!riders.length) {
+          alert('Walang Rider pa. Mag-add muna ng Rider sa Admin tab.');
+          return;
+        }
+        const current = getActiveRider();
+        if (!current || unlockedRiderId !== current.id) {
+          openRiderAuth(tab, current ? current.id : riders[0].id, false);
+          return;
+        }
+      }
+      activeTab = tab;
+      applyTabVisuals();
+      renderAll();
+    }
+
+    function lockSession() {
+      if (activeTab === 'admin') adminUnlocked = false;
+      if (activeTab === 'rider') unlockedRiderId = '';
+      activeTab = 'customer';
+      applyTabVisuals();
+      renderAll();
+    }
+
+    function openAdminAuth(nextTab) {
+      authTarget = 'admin';
+      document.getElementById('authModalTitle').textContent = 'ADMIN LOGIN';
+      document.getElementById('authModalDesc').textContent = 'Ilagay ang Admin password para mabuksan ang Admin panel.';
+      document.getElementById('authRiderPickBox').style.display = 'none';
+      document.getElementById('authError').textContent = '';
+      const inp = document.getElementById('authPassInput');
+      inp.value = '';
+      document.getElementById('authModal').classList.add('active');
+      setTimeout(() => inp.focus(), 40);
+      window._pendingTabAfterAuth = nextTab || 'admin';
+    }
+
+    function openRiderAuth(nextTab, preselectId, showPicker) {
+      const riders = loadList(K_RIDERS);
+      if (!riders.length) {
+        alert('Walang nakarehistrong Rider.');
+        return;
+      }
+      authTarget = 'rider';
+      document.getElementById('authModalTitle').textContent = 'RIDER PASSWORD LOGIN';
+      document.getElementById('authModalDesc').textContent = 'Ilagay ang password ng napiling Rider.';
+      const pickBox = document.getElementById('authRiderPickBox');
+      const sel = document.getElementById('authRiderSelect');
+      pickBox.style.display = showPicker ? 'block' : 'none';
+      sel.innerHTML = riders.map(r => `<option value="${esc(r.id)}" ${r.id === preselectId ? 'selected' : ''}>${esc(r.name)} (${esc(r.id)})</option>`).join('');
+      if (!showPicker && preselectId) sel.value = preselectId;
+      document.getElementById('authError').textContent = '';
+      const inp = document.getElementById('authPassInput');
+      inp.value = '';
+      document.getElementById('authModal').classList.add('active');
+      setTimeout(() => inp.focus(), 40);
+      window._pendingTabAfterAuth = nextTab || 'rider';
+    }
+
+    function cancelAuthModal() {
+      closeModal('authModal');
+      authTarget = null;
+      renderAll();
+    }
+
+    function verifyAuthPassword() {
+      const pass = document.getElementById('authPassInput').value;
+      if (authTarget === 'admin') {
+        if (pass !== getAdminPass()) {
+          document.getElementById('authError').textContent = 'Maling Admin password.';
+          return;
+        }
+        adminUnlocked = true;
+        activeTab = window._pendingTabAfterAuth || 'admin';
+        closeModal('authModal');
+        authTarget = null;
+        applyTabVisuals();
+        renderAll();
+        return;
+      }
+      if (authTarget === 'rider') {
+        const riderId = document.getElementById('authRiderSelect').value;
+        const rider = loadList(K_RIDERS).find(r => r.id === riderId);
+        if (!rider) {
+          document.getElementById('authError').textContent = 'Pumili ng Rider.';
+          return;
+        }
+        if (pass !== (rider.password || 'rider123')) {
+          document.getElementById('authError').textContent = `Maling password para kay ${rider.name}.`;
+          return;
+        }
+        unlockedRiderId = rider.id;
+        localStorage.setItem(K_ACTIVE_RIDER, rider.id);
+        activeTab = window._pendingTabAfterAuth || 'rider';
+        closeModal('authModal');
+        authTarget = null;
+        applyTabVisuals();
+        renderAll();
+      }
+    }
+
+    function changeAdminPassword() {
+      const nextPass = document.getElementById('newAdminPass').value.trim();
+      if (nextPass.length < 4) {
+        alert('Ang Admin password ay dapat hindi bababa sa 4 characters.');
+        return;
+      }
+      localStorage.setItem(K_ADMIN_PASS, nextPass);
+      document.getElementById('newAdminPass').value = '';
+      alert('Na-save na ang bagong Admin password.');
+    }
+
+    function changeRiderPassword(riderId) {
+      const riders = loadList(K_RIDERS);
+      const r = riders.find(x => x.id === riderId);
+      if (!r) return;
+      const nextPass = prompt(`Bagong password para kay ${r.name}:`, r.password || 'rider123');
+      if (nextPass === null) return;
+      const clean = nextPass.trim();
+      if (!clean) {
+        alert('Hindi puwedeng blangko ang password.');
+        return;
+      }
+      saveList(K_RIDERS, riders.map(x => x.id === riderId ? { ...x, password: clean } : x));
+      if (unlockedRiderId === riderId) unlockedRiderId = '';
+      renderAll();
+    }
+
+    function openOrderConfirm() {
+      const customer = document.getElementById('custName').value.trim() || 'Customer';
+      const item = document.getElementById('custItem').value.trim();
+      const pickup = document.getElementById('custPickup').value.trim();
+      const delivery = document.getElementById('custDelivery').value.trim();
+      if (!item || !pickup || !delivery) {
+        alert('Ilagay ang Item, Pickup, at Delivery Address.');
+        return;
+      }
+      pendingDraft = {
+        id: `UNO-${Math.floor(1000 + Math.random() * 9000)}`,
+        customer, item, pickup, delivery,
+        status: 'Waiting for Admin',
+        riderId: '',
+        riderName: '',
+        riderAccepted: false,
+        purchase: 0,
+        purchaseSent: false,
+        df: 0,
+        totalDue: 0,
+        dueSent: false,
+        cash: 0,
+        sukli: 0,
+        paid: false,
+        createdAt: Date.now()
+      };
+      document.getElementById('confirmOrderBody').innerHTML = `
+        <p style="margin:0 0 6px;"><strong>Order ID:</strong> #${esc(pendingDraft.id)}</p>
+        <p style="margin:4px 0;"><strong>Customer:</strong> ${esc(customer)}</p>
+        <p style="margin:4px 0;"><strong>Item:</strong> ${esc(item)}</p>
+        <p style="margin:4px 0;"><strong>Pickup → Deliver:</strong> ${esc(pickup)} → ${esc(delivery)}</p>
+      `;
+      document.getElementById('confirmOrderModal').classList.add('active');
+    }
+
+    function createOrder() {
+      if (!pendingDraft) return;
+      const orders = loadList(K_ORDERS);
+      orders.unshift(pendingDraft);
+      saveList(K_ORDERS, orders);
+      pendingDraft = null;
+      document.getElementById('custItem').value = '';
+      closeModal('confirmOrderModal');
+      renderAll();
+    }
+
+    function onCustPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedPhoto = { name: file.name, dataUrl: reader.result };
+        document.getElementById('custPhotoNote').textContent = `Attached: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function pushMsg(fromRole, toRole, text, locUrl = '') {
+      const msgs = loadList(K_MSGS);
+      msgs.push({
+        id: `M-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+        fromRole, toRole, text, locUrl,
+        photo: fromRole === 'Customer' ? attachedPhoto : null,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveList(K_MSGS, msgs);
+      if (fromRole === 'Customer') {
+        attachedPhoto = null;
+        document.getElementById('custPhoto').value = '';
+        document.getElementById('custPhotoNote').textContent = '';
+      }
+    }
+
+    function sendCustMsg() {
+      const text = document.getElementById('custText').value.trim();
+      if (!text && !attachedPhoto) return;
+      pushMsg('Customer', document.getElementById('custTo').value, text);
+      document.getElementById('custText').value = '';
+      renderChats();
+    }
+
+    function sendCustLocation() {
+      const note = document.getElementById('custText').value.trim() || document.getElementById('custDelivery').value.trim() || 'Shared Location';
+      const to = document.getElementById('custTo').value;
+      if (!navigator.geolocation) {
+        pushMsg('Customer', to, note, '');
+        document.getElementById('custText').value = '';
+        renderChats();
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          pushMsg('Customer', to, note, `https://www.google.com/maps?q=${lat},${lng}`);
+          document.getElementById('custText').value = '';
+          renderChats();
+        },
+        () => {
+          pushMsg('Customer', to, note, '');
+          document.getElementById('custText').value = '';
+          renderChats();
+        }
+      );
+    }
+
+    function sendAdminMsg() {
+      const text = document.getElementById('adminText').value.trim();
+      if (!text) return;
+      pushMsg('Admin', document.getElementById('adminTo').value, text);
+      document.getElementById('adminText').value = '';
+      renderChats();
+    }
+
+    function sendRiderMsg() {
+      const text = document.getElementById('riderText').value.trim();
+      if (!text) return;
+      pushMsg('Rider', document.getElementById('riderTo').value, text);
+      document.getElementById('riderText').value = '';
+      renderChats();
+    }
+
+    function addRider() {
+      const name = document.getElementById('newRiderName').value.trim();
+      const loc = document.getElementById('newRiderLoc').value.trim() || 'No location yet';
+      const password = document.getElementById('newRiderPass').value.trim() || 'rider123';
+      if (!name) { alert('Ilagay ang pangalan ng Rider.'); return; }
+      const riders = loadList(K_RIDERS);
+      const id = `R-${riders.length + 1}`;
+      riders.push({ id, name, status: 'Available', location: loc, password });
+      saveList(K_RIDERS, riders);
+      if (!localStorage.getItem(K_ACTIVE_RIDER)) localStorage.setItem(K_ACTIVE_RIDER, id);
+      document.getElementById('newRiderName').value = '';
+      document.getElementById('newRiderLoc').value = '';
+      document.getElementById('newRiderPass').value = '';
+      renderAll();
+    }
+
+    function setRiderStatus(id, status) {
+      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === id ? { ...r, status } : r));
+      renderAll();
+    }
+
+    function openAssignModal(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      const avail = loadList(K_RIDERS).filter(r => r.status === 'Available');
+      if (!o) return;
+      selectedOrderId = orderId;
+      document.getElementById('assignOrderInfo').innerHTML = `
+        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — ${esc(o.customer)}</p>
+        <p style="margin:4px 0;">Item: ${esc(o.item)}</p>
+      `;
+      const sel = document.getElementById('assignRiderSelect');
+      sel.innerHTML = avail.length
+        ? avail.map(r => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.location)})</option>`).join('')
+        : `<option value="">Walang Available rider</option>`;
+      document.getElementById('assignModal').classList.add('active');
+    }
+
+    function saveAssignedRider() {
+      const riderId = document.getElementById('assignRiderSelect').value;
+      const rider = loadList(K_RIDERS).find(r => r.id === riderId);
+      if (!selectedOrderId || !rider) { alert('Pumili muna ng Available rider.'); return; }
+      saveList(K_ORDERS, loadList(K_ORDERS).map(o =>
+        o.id === selectedOrderId
+          ? { ...o, riderId: rider.id, riderName: rider.name, status: 'Assigned to Rider' }
+          : o
+      ));
+      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === rider.id ? { ...r, status: 'Busy' } : r));
+      localStorage.setItem(K_ACTIVE_RIDER, rider.id);
+      selectedOrderId = null;
+      closeModal('assignModal');
+      renderAll();
+    }
+
+    function openDfModal(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      if (!o) return;
+      selectedOrderId = orderId;
+      document.getElementById('dfOrderInfo').innerHTML = `
+        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — Rider: <strong>${esc(o.riderName)}</strong></p>
+        <p style="margin:4px 0;">Purchase Amount: <strong>₱${Number(o.purchase || 0).toFixed(2)}</strong></p>
+      `;
+      document.getElementById('dfInput').value = Number(o.df || 0) > 0 ? Number(o.df) : '';
+      previewTotalDue();
+      document.getElementById('dfModal').classList.add('active');
+      setTimeout(() => document.getElementById('dfInput').focus(), 40);
+    }
+
+    function previewTotalDue() {
+      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
+      const p = Number(o ? o.purchase || 0 : 0);
+      const df = Math.max(0, Number(document.getElementById('dfInput').value || 0));
+      document.getElementById('previewDue').textContent = `₱${(p + df).toFixed(2)}`;
+    }
+
+    function saveDfAndTotal() {
+      if (!selectedOrderId) return;
+      const df = Math.max(0, Number(document.getElementById('dfInput').value || 0));
+      saveList(K_ORDERS, loadList(K_ORDERS).map(o => {
+        if (o.id !== selectedOrderId) return o;
+        const totalDue = Number(o.purchase || 0) + df;
+        return { ...o, df, totalDue, dueSent: true, status: 'Total Due Sent' };
+      }));
+      selectedOrderId = null;
+      closeModal('dfModal');
+      renderAll();
+    }
+
+    function getActiveRider() {
+      const riders = loadList(K_RIDERS);
+      if (!riders.length) return null;
+      const saved = unlockedRiderId || localStorage.getItem(K_ACTIVE_RIDER);
+      return riders.find(r => r.id === saved) || riders[0];
+    }
+
+    function openRiderPassModal() {
+      const active = getActiveRider();
+      openRiderAuth('rider', active ? active.id : '', true);
+    }
+
+    function promptRiderSwitch() {
+      const chosenId = document.getElementById('riderSelect').value;
+      if (!chosenId) return;
+      if (unlockedRiderId === chosenId) {
+        renderAll();
+        return;
+      }
+      openRiderAuth('rider', chosenId, false);
+    }
+
+    function saveRiderLoc() {
+      const active = getActiveRider();
+      if (!active) return;
+      const loc = document.getElementById('riderLocInput').value.trim() || 'No location';
+      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === active.id ? { ...r, location: loc } : r));
+      renderAll();
+    }
+
+    function markRiderAvailable() {
+      const active = getActiveRider();
+      if (!active) return;
+      saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === active.id ? { ...r, status: 'Available' } : r));
+      renderAll();
+    }
+
+    function acceptRiderOrder(orderId) {
+      saveList(K_ORDERS, loadList(K_ORDERS).map(o =>
+        o.id === orderId ? { ...o, riderAccepted: true, status: 'Accepted — Buying Items' } : o
+      ));
+      renderAll();
+    }
+
+    function openPurchaseModal(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      if (!o) return;
+      selectedOrderId = orderId;
+      document.getElementById('purchaseOrderInfo').innerHTML = `
+        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — ${esc(o.customer)}</p>
+        <p style="margin:4px 0;">Item: ${esc(o.item)}</p>
+      `;
+      const inp = document.getElementById('purchaseInput');
+      inp.value = Number(o.purchase || 0) > 0 ? Number(o.purchase) : '';
+      document.getElementById('purchaseModal').classList.add('active');
+      setTimeout(() => { inp.focus(); inp.select(); }, 40);
+    }
+
+    function savePurchaseAmount() {
+      if (!selectedOrderId) return;
+      const amt = Number(document.getElementById('purchaseInput').value);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        alert('Ilagay ang Purchase Amount na mas mataas sa 0.');
+        return;
+      }
+      saveList(K_ORDERS, loadList(K_ORDERS).map(o =>
+        o.id === selectedOrderId
+          ? { ...o, purchase: amt, purchaseSent: true, dueSent: false, status: 'Purchase Sent — Waiting DF' }
+          : o
+      ));
+      selectedOrderId = null;
+      closeModal('purchaseModal');
+      renderAll();
+    }
+
+    function openCashModal(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      if (!o) return;
+      selectedOrderId = orderId;
+      const due = Number(o.totalDue || (Number(o.purchase || 0) + Number(o.df || 0)));
+      document.getElementById('cashOrderInfo').innerHTML = `
+        <p style="margin:0 0 6px;"><strong>Order #${esc(o.id)}</strong> — ${esc(o.customer)}</p>
+        <p style="margin:4px 0;">Total Due: <strong>₱${due.toFixed(2)}</strong></p>
+      `;
+      document.getElementById('cashInput').value = due.toFixed(2);
+      previewSukli();
+      document.getElementById('cashModal').classList.add('active');
+      setTimeout(() => document.getElementById('cashInput').focus(), 40);
+    }
+
+    function previewSukli() {
+      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
+      const due = Number(o ? (o.totalDue || (Number(o.purchase || 0) + Number(o.df || 0))) : 0);
+      const cash = Math.max(0, Number(document.getElementById('cashInput').value || 0));
+      document.getElementById('previewSukli').textContent = `₱${Math.max(0, cash - due).toFixed(2)}`;
+    }
+
+    function completePayment() {
+      if (!selectedOrderId) return;
+      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
+      if (!o) return;
+      const due = Number(o.totalDue || (Number(o.purchase || 0) + Number(o.df || 0)));
+      const cash = Math.max(0, Number(document.getElementById('cashInput').value || 0));
+      if (cash < due) {
+        alert(`Kulang ang cash. Kailangan: ₱${due.toFixed(2)}`);
+        return;
+      }
+      const sukli = cash - due;
+      saveList(K_ORDERS, loadList(K_ORDERS).map(item =>
+        item.id === selectedOrderId
+          ? { ...item, totalDue: due, cash, sukli, paid: true, status: 'Done Paid' }
+          : item
+      ));
+      if (o.riderId) {
+        saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === o.riderId ? { ...r, status: 'Available' } : r));
+      }
+      selectedOrderId = null;
+      closeModal('cashModal');
+      renderAll();
+    }
+
+    function openReceipt(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById('receiptBody').innerHTML = `
+        <div style="font-weight:800; margin-bottom:6px;">UNO PABILI &amp; DELIVERY</div>
+        <div>Order: <strong>#${esc(o.id)}</strong></div>
+        <div>Customer: ${esc(o.customer)}</div>
+        <div>Rider: ${esc(o.riderName || '—')}</div>
+        <div>Item: ${esc(o.item)}</div>
+        <hr style="border:none; border-top:1px dashed #9ca3af; margin:8px 0;" />
+        <div>Purchase: ₱${Number(o.purchase || 0).toFixed(2)}</div>
+        <div>DF: ₱${Number(o.df || 0).toFixed(2)}</div>
+        <div style="font-weight:800;">Total Due: ₱${Number(o.totalDue || 0).toFixed(2)}</div>
+        <div>Cash: ₱${Number(o.cash || 0).toFixed(2)} | Sukli: ₱${Number(o.sukli || 0).toFixed(2)}</div>
+        <div>Status: ${esc(o.status)}</div>
+      `;
+      document.getElementById('receiptModal').classList.add('active');
+    }
+
+    function printReceipt() {
+      const el = document.getElementById('receiptModal');
+      el.classList.add('printing');
+      window.print();
+      setTimeout(() => el.classList.remove('printing'), 200);
+    }
+
+    function exportCsv() {
+      const orders = loadList(K_ORDERS);
+      const rows = [['OrderID', 'Customer', 'Item', 'Rider', 'Status', 'Purchase', 'DF', 'TotalDue', 'Cash', 'Sukli']];
+      orders.forEach(o => {
+        rows.push([
+          o.id, o.customer, o.item, o.riderName || '', o.status,
+          Number(o.purchase || 0).toFixed(2), Number(o.df || 0).toFixed(2),
+          Number(o.totalDue || 0).toFixed(2), Number(o.cash || 0).toFixed(2), Number(o.sukli || 0).toFixed(2)
+        ]);
+      });
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `UNO_Orders_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      if (!confirm('I-reset ang lahat ng orders, riders, at messages? (Mananatili ang Admin password)')) return;
+      [K_ORDERS, K_RIDERS, K_MSGS, K_ACTIVE_RIDER].forEach(k => localStorage.removeItem(k));
+      adminUnlocked = false;
+      unlockedRiderId = '';
+      activeTab = 'customer';
+      applyTabVisuals();
+      renderAll();
+    }
+
+    function renderChats() {
+      const msgs = loadList(K_MSGS);
+      const html = msgs.length
+        ? msgs.map(m => `
+            <div class="msg-item">
+              <div class="msg-meta">${esc(m.fromRole)} → ${esc(m.toRole)} • ${esc(m.time)}</div>
+              ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+              ${m.locUrl ? `<a class="loc-link" href="${esc(m.locUrl)}" target="_blank" rel="noopener noreferrer">Open Google Maps</a>` : ''}
+              ${m.photo ? `<img class="msg-img" src="${m.photo.dataUrl}" alt="${esc(m.photo.name)}" />` : ''}
+            </div>
+          `).join('')
+        : `<div style="color:#6b7280; font-size:12px;">Wala pang mensahe.</div>`;
+
+      if (document.activeElement !== document.getElementById('custText')) document.getElementById('custChat').innerHTML = html;
+      if (document.activeElement !== document.getElementById('adminText')) document.getElementById('adminChat').innerHTML = html;
+      if (document.activeElement !== document.getElementById('riderText')) document.getElementById('riderChat').innerHTML = html;
+    }
+
+    function renderCustomerView(orders) {
+      document.getElementById('custOrders').innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="order-card">
+              <div class="order-top">
+                <strong>#${esc(o.id)}</strong>
+                <span class="badge ${o.paid ? 'badge-ok' : ''}">${esc(o.status)}</span>
+              </div>
+              <div><strong>Item:</strong> ${esc(o.item)}</div>
+              <div><strong>Rider:</strong> ${esc(o.riderName || 'Pending')}</div>
+              ${o.dueSent ? `
+                <div class="bill-box">
+                  Purchase: ₱${Number(o.purchase || 0).toFixed(2)} | DF: ₱${Number(o.df || 0).toFixed(2)}
+                  <div style="font-weight:800; color:#9e0b22; margin-top:4px;">Total Due: ₱${Number(o.totalDue || 0).toFixed(2)}</div>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')
+        : `<p style="color:#6b7280; font-size:13px;">Wala pang order.</p>`;
+    }
+
+    function renderAdminView(orders, riders) {
+      let sumP = 0, sumDf = 0, sumDue = 0;
+      orders.forEach(o => {
+        sumP += Number(o.purchase || 0);
+        sumDf += Number(o.df || 0);
+        sumDue += Number(o.totalDue || 0);
+      });
+      document.getElementById('adminStats').innerHTML = `
+        <div class="stat-card"><div class="stat-k">Orders</div><div class="stat-v">${orders.length}</div></div>
+        <div class="stat-card"><div class="stat-k">Purchase</div><div class="stat-v">₱${sumP.toFixed(2)}</div></div>
+        <div class="stat-card"><div class="stat-k">DF</div><div class="stat-v">₱${sumDf.toFixed(2)}</div></div>
+        <div class="stat-card"><div class="stat-k">Total Due</div><div class="stat-v">₱${sumDue.toFixed(2)}</div></div>
+      `;
+
+      document.getElementById('adminRidersTable').innerHTML = riders.length
+        ? riders.map(r => `
+            <tr>
+              <td><strong>${esc(r.id)}</strong></td>
+              <td>${esc(r.name)}</td>
+              <td><span class="badge ${r.status === 'Available' ? 'badge-ok' : 'badge-warn'}">${esc(r.status)}</span></td>
+              <td>${esc(r.location)}</td>
+              <td><code>${esc(r.password || 'rider123')}</code></td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-success" ${r.status === 'Available' ? 'disabled' : ''} onclick="setRiderStatus('${esc(r.id)}', 'Available')">Available</button>
+                <button type="button" class="btn-off" ${r.status === 'Off' ? 'disabled' : ''} onclick="setRiderStatus('${esc(r.id)}', 'Off')">Off</button>
+                <button type="button" class="btn-secondary" onclick="changeRiderPassword('${esc(r.id)}')">Pass</button>
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" style="text-align:center; color:#6b7280;">Mag-add muna ng Rider.</td></tr>`;
+
+      document.getElementById('adminOrdersTable').innerHTML = orders.length
+        ? orders.map(o => {
+            let act = `<span style="color:#6b7280;">In Progress</span>`;
+            if (!o.riderId) act = `<button type="button" class="btn-success" onclick="openAssignModal('${esc(o.id)}')">Assign Rider</button>`;
+            else if (o.purchaseSent && !o.dueSent) act = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Input DF</button>`;
+            else if (o.paid) act = `<span class="badge badge-ok">Done Paid</span>`;
+            return `
+              <tr>
+                <td><strong>#${esc(o.id)}</strong></td>
+                <td>${esc(o.customer)}</td>
+                <td>${esc(o.item)}</td>
+                <td><span class="badge ${o.paid ? 'badge-ok' : ''}">${esc(o.status)}</span></td>
+                <td>${esc(o.riderName || '—')}</td>
+                <td>₱${Number(o.purchase || 0).toFixed(2)}</td>
+                <td>₱${Number(o.df || 0).toFixed(2)}</td>
+                <td><strong>₱${Number(o.totalDue || 0).toFixed(2)}</strong></td>
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${act}
+                  <button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="9" style="text-align:center; color:#6b7280;">Wala pang order.</td></tr>`;
+    }
+
+    function renderRiderView(orders, riders) {
+      const active = getActiveRider();
+      const sel = document.getElementById('riderSelect');
+      const locInput = document.getElementById('riderLocInput');
+
+      sel.innerHTML = riders.length
+        ? riders.map(r => `<option value="${esc(r.id)}" ${active && active.id === r.id ? 'selected' : ''}>${esc(r.name)} (${esc(r.status)})</option>`).join('')
+        : `<option value="">Walang Rider</option>`;
+
+      if (active && document.activeElement !== locInput) {
+        locInput.value = active.location && active.location !== 'No location yet' ? active.location : '';
+      }
+
+      const mine = orders.filter(o => active && o.riderId === active.id);
+      document.getElementById('riderOrdersTable').innerHTML = mine.length
+        ? mine.map(o => {
+            let act = `<span class="badge badge-warn">Waiting DF</span>`;
+            if (o.paid) act = `<span class="badge badge-ok">Done Paid (Sukli ₱${Number(o.sukli || 0).toFixed(2)})</span>`;
+            else if (!o.riderAccepted) act = `<button type="button" class="btn-success" onclick="acceptRiderOrder('${esc(o.id)}')">Accept</button>`;
+            else if (!o.purchaseSent) act = `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Purchase Amt</button>`;
+            else if (o.dueSent) act = `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Cash &amp; Sukli</button>`;
+            return `
+              <tr>
+                <td><strong>#${esc(o.id)}</strong></td>
+                <td>${esc(o.customer)}</td>
+                <td><div><strong>${esc(o.item)}</strong></div><div style="font-size:12px; color:#6b7280;">${esc(o.pickup)} → ${esc(o.delivery)}</div></td>
+                <td><span class="badge ${o.paid ? 'badge-ok' : ''}">${esc(o.status)}</span></td>
+                <td>₱${Number(o.purchase || 0).toFixed(2)}</td>
+                <td><strong>₱${Number(o.totalDue || 0).toFixed(2)}</strong></td>
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${act}
+                  <button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="7" style="text-align:center; color:#6b7280;">Wala pang naka-assign na order.</td></tr>`;
+    }
+
+    function renderAll() {
+      if (hasOpenModal()) return;
+      const orders = loadList(K_ORDERS);
+      const riders = loadList(K_RIDERS);
+      renderCustomerView(orders);
+      renderAdminView(orders, riders);
+      renderRiderView(orders, riders);
+      renderChats();
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    setInterval(renderAll, 2000);
+    applyTabVisuals();
+    renderAll();
   </script>
 </body>
 </html>
