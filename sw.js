@@ -1,7 +1,10 @@
-const CACHE_NAME = 'uno-pabili-v1';
+const CACHE_NAME = 'uno-pabili-v2';
 const ASSETS = [
   './',
   './index.html',
+  './customer.html',
+  './rider.html',
+  './admin.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -29,18 +32,16 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
-          }
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+      )
   );
 });
