@@ -93,6 +93,25 @@
     .bill-box { margin-top: 8px; background: var(--uno-red-soft); border: 1px solid var(--uno-border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
     .loc-chip { display: inline-block; margin-top: 6px; background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700; }
     .loc-chip a { color: #0369a1; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      background: var(--uno-red-soft); color: var(--uno-red-dark);
+      border: 1px solid var(--uno-border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .file-chip:hover { background: #ffe4e6; }
+    .file-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.7);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
+    }
+    .file-modal-backdrop.open { display: flex; }
+    .file-modal-card {
+      background: #ffffff; border-radius: 12px; max-width: 720px; width: 100%;
+      max-height: 88vh; overflow: auto; padding: 16px; border: 1px solid var(--line);
+    }
+    .file-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .file-modal-preview img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+    .file-modal-preview iframe { width: 100%; height: 65vh; border: 1px solid var(--line); border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -128,6 +147,10 @@
           <label for="custDelivery">Delivery Address / Saan Idedeliver</label>
           <input id="custDelivery" type="text" placeholder="Ilagay ang kumpletong address" />
         </div>
+        <div class="form-group">
+          <label for="custOrderFile">Order File (Optional — Image / PDF)</label>
+          <input id="custOrderFile" type="file" accept="image/*,application/pdf" />
+        </div>
         <button type="button" class="btn-primary" onclick="createCustomerOrder()">Send Order to Admin</button>
       </section>
 
@@ -158,10 +181,24 @@
     </section>
   </main>
 
+  <div class="file-modal-backdrop" id="filePreviewModal" onclick="if(event.target===this)closeFilePreview()">
+    <div class="file-modal-card">
+      <div class="file-modal-head">
+        <strong id="filePreviewTitle" style="font-size:14px; word-break:break-all;">Order File</strong>
+        <div style="display:flex; gap:8px; flex-shrink:0;">
+          <a id="fileOpenNewTab" class="btn-secondary" style="text-decoration:none; padding:6px 10px; font-size:12px;" target="_blank" rel="noopener noreferrer">Open Tab</a>
+          <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="closeFilePreview()">Close</button>
+        </div>
+      </div>
+      <div class="file-modal-preview" id="filePreviewBody"></div>
+    </div>
+  </div>
+
   <script>
     const ORDERS_KEY = 'uno_orders';
     const MESSAGES_KEY = 'uno_messages';
     const PROFILE_KEY = 'uno_customer_profile';
+    const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
     function getOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (e) { return []; } }
     function saveOrders(o) { localStorage.setItem(ORDERS_KEY, JSON.stringify(o)); }
@@ -186,18 +223,46 @@
       } catch (e) {}
     }
 
-    function createCustomerOrder() {
+    function readSelectedFile(inputEl) {
+      return new Promise((resolve, reject) => {
+        const file = inputEl && inputEl.files && inputEl.files[0];
+        if (!file) return resolve(null);
+        if (file.size > MAX_FILE_BYTES) {
+          return reject(new Error('Masyadong malaki ang file (max 2 MB).'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          dataUrl: String(reader.result || '')
+        });
+        reader.onerror = () => reject(new Error('Hindi mabasa ang napiling file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function createCustomerOrder() {
       const customer = document.getElementById('custName').value.trim() || 'Customer';
       const item = document.getElementById('custItem').value.trim();
       const pickup = document.getElementById('custPickup').value.trim();
       const delivery = document.getElementById('custDelivery').value.trim();
+      const fileInput = document.getElementById('custOrderFile');
       if (!item || !pickup || !delivery) { alert('Kumpletuhin muna ang Item, Pickup, at Delivery Address.'); return; }
-      saveProfileFields();
 
+      let attachment = null;
+      try {
+        attachment = await readSelectedFile(fileInput);
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+
+      saveProfileFields();
       const orders = getOrders();
       orders.unshift({
         id: `UNO-${Math.floor(1000 + Math.random() * 9000)}`,
         customer, item, pickup, delivery,
+        attachment,
         status: 'Sent to Admin',
         assignedRider: null,
         purchaseAmount: 0,
@@ -207,11 +272,44 @@
         transactionDonePaid: false,
         createdAt: Date.now()
       });
-      saveOrders(orders);
+      try {
+        saveOrders(orders);
+      } catch (e) {
+        alert('Puno na ang storage para sa attachment. Subukan ang mas maliit na file.');
+        return;
+      }
       document.getElementById('custItem').value = '';
       document.getElementById('custPickup').value = '';
+      if (fileInput) fileInput.value = '';
       renderOrders();
       alert('Naipadala na ang order kay Admin.');
+    }
+
+    function openOrderFilePreview(orderId) {
+      const order = getOrders().find(o => o.id === orderId);
+      if (!order || !order.attachment || !order.attachment.dataUrl) {
+        alert('Walang naka-attach na file data sa order na ito.');
+        return;
+      }
+      const { name, type, dataUrl } = order.attachment;
+      document.getElementById('filePreviewTitle').textContent = `Order File: ${name || 'Attachment'}`;
+      const openTabLink = document.getElementById('fileOpenNewTab');
+      openTabLink.href = dataUrl;
+
+      const body = document.getElementById('filePreviewBody');
+      if (type.startsWith('image/')) {
+        body.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="${escapeHtml(name || 'Order File')}" />`;
+      } else if (type === 'application/pdf') {
+        body.innerHTML = `<iframe src="${escapeHtml(dataUrl)}" title="${escapeHtml(name || 'PDF Preview')}"></iframe>`;
+      } else {
+        body.innerHTML = `<p style="font-size:13px; color:#374151;">I-click ang <strong>Open Tab</strong> sa itaas upang buksan ang <strong>${escapeHtml(name || 'file')}</strong>.</p>`;
+      }
+      document.getElementById('filePreviewModal').classList.add('open');
+    }
+
+    function closeFilePreview() {
+      document.getElementById('filePreviewModal').classList.remove('open');
+      document.getElementById('filePreviewBody').innerHTML = '';
     }
 
     function addMsg(toRole, text, locationData) {
@@ -288,7 +386,10 @@
         const purchase = Number(o.purchaseAmount || 0);
         const df = Number(o.dfAmount || 0);
         const due = Number(o.totalAmountDue || (purchase + df));
-        return `<div class="order-card"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><strong>#${escapeHtml(o.id)}</strong><span class="badge ${o.transactionDonePaid ? 'badge-done' : ''}">${escapeHtml(o.status)}</span></div><div style="font-size:13px;"><strong>Item:</strong> ${escapeHtml(o.item)}</div><div style="font-size:13px;"><strong>Assigned Rider:</strong> ${escapeHtml(o.assignedRider || 'Naghihintay ng assignment')}</div>${o.totalDueSent ? `<div class="bill-box"><div><strong>Purchase:</strong> ₱${purchase.toFixed(2)} | <strong>DF:</strong> ₱${df.toFixed(2)}</div><div style="margin-top:4px; font-size:15px; font-weight:800; color:#9e0b22;">Total Amount Due: ₱${due.toFixed(2)}</div></div>` : ''}</div>`;
+        const fileChipHtml = o.attachment && o.attachment.name
+          ? `<button type="button" class="file-chip" onclick="openOrderFilePreview('${escapeHtml(o.id)}')">📎 Order File: ${escapeHtml(o.attachment.name)} (Preview)</button>`
+          : '';
+        return `<div class="order-card"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><strong>#${escapeHtml(o.id)}</strong><span class="badge ${o.transactionDonePaid ? 'badge-done' : ''}">${escapeHtml(o.status)}</span></div><div style="font-size:13px;"><strong>Item:</strong> ${escapeHtml(o.item)}</div><div style="font-size:13px;"><strong>Assigned Rider:</strong> ${escapeHtml(o.assignedRider || 'Naghihintay ng assignment')}</div>${fileChipHtml}${o.totalDueSent ? `<div class="bill-box"><div><strong>Purchase:</strong> ₱${purchase.toFixed(2)} | <strong>DF:</strong> ₱${df.toFixed(2)}</div><div style="margin-top:4px; font-size:15px; font-weight:800; color:#9e0b22;">Total Amount Due: ₱${due.toFixed(2)}</div></div>` : ''}</div>`;
       }).join('');
     }
 
