@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.vercel.uno_pabili_app.twa",
+      "package_name": "com.malabriga.unopabili",
       "sha256_cert_fingerprints": [
-        "75:B9:AC:F8:02:B2:E8:F9:09:56:1E:8E:39:B5:BE:52:25:25:57:35:1C:17:78:E0:65:33:07:08:58:79:7B:A5"
+        "44:23:B5:A0:53:3C:8F:C6:7C:F6:8C:B3:21:92:E1:55:D8:62:C6:86:C7:D7:51:56:97:32:A3:F3:24:75:7E:69"
       ]
     }
   }
