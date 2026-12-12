@@ -337,28 +337,28 @@
           <div class="form-group">
             <label for="custName">Customer Name</label>
             <div class="field-row">
-              <input id="custName" type="text" placeholder="Buong pangalan" />
+              <input id="custName" type="text" placeholder="Buong pangalan" oninput="saveDraftInputs()" />
               <button type="button" class="voice-btn" onclick="startVoiceInput('custName', this)">🎤 Voice</button>
             </div>
           </div>
           <div class="form-group">
             <label for="custItem">Item / Bibilhin</label>
             <div class="field-row">
-              <textarea id="custItem" rows="2" placeholder="Mga bibilhin at dami"></textarea>
+              <textarea id="custItem" rows="2" placeholder="Mga bibilhin at dami" oninput="saveDraftInputs()"></textarea>
               <button type="button" class="voice-btn" onclick="startVoiceInput('custItem', this)">🎤 Voice</button>
             </div>
           </div>
           <div class="form-group">
             <label for="custPickup">Pickup / Saan Bibilhin</label>
             <div class="field-row">
-              <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" />
+              <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" oninput="saveDraftInputs()" />
               <button type="button" class="voice-btn" onclick="startVoiceInput('custPickup', this)">🎤 Voice</button>
             </div>
           </div>
           <div class="form-group">
             <label for="custDelivery">Delivery Address / Landmark</label>
             <div class="field-row">
-              <input id="custDelivery" type="text" placeholder="Kumpletong address o landmark" />
+              <input id="custDelivery" type="text" placeholder="Kumpletong address o landmark" oninput="saveDraftInputs()" />
               <button type="button" class="voice-btn" onclick="startVoiceInput('custDelivery', this)">🎤 Voice</button>
             </div>
           </div>
@@ -368,6 +368,7 @@
               <input id="custOrderFileInput" type="file" style="display:none;" onchange="onCustOrderFilePick(event)" />
             </label>
             <button type="button" class="btn-primary" onclick="openOrderConfirm()">Send Order to Admin</button>
+            <button type="button" class="btn-secondary" onclick="clearOrderFormDraft()">Clear Form</button>
           </div>
           <div id="custOrderFileNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
@@ -516,7 +517,24 @@
     <div class="uno-popup-cta" id="unoPopupCta" style="display:none;">I-click para mag-transact</div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0rgpFe3BCuWyoVSjH2wREoOleu_kqtgI",
+      authDomain: "uno-pabili.firebaseapp.com",
+      databaseURL: "https://uno-pabili-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "uno-pabili",
+      storageBucket: "uno-pabili.firebasestorage.app",
+      messagingSenderId: "377251630886",
+      appId: "1:377251630886:web:e8bb0181f547dd8b4fbbe7",
+      measurementId: "G-2K2Z69F5X8"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
     const K_ORDERS = 'uno_auth_orders_v1';
     const K_RIDERS = 'uno_auth_riders_v1';
     const K_MSGS = 'uno_auth_msgs_v1';
@@ -530,6 +548,73 @@
     let custChatFile = null;
     let updateOrderFile = null;
     let popupAction = null;
+
+    function buildReceiptText(o) {
+      const proofNames = [];
+      if (o.purchaseProof && o.purchaseProof.name) proofNames.push(`Purchase Proof: ${o.purchaseProof.name}`);
+      if (o.dfProof && o.dfProof.name) proofNames.push(`DF Proof: ${o.dfProof.name}`);
+      const lines = [
+        'UNO PABILI & DELIVERY SERVICES',
+        '--------------------------------',
+        `Order ID : ${o.id}`,
+        `Customer : ${o.customer}`,
+        `Status   : ${o.status}`,
+        `Rider    : ${o.riderName || 'Unassigned'}`,
+        `Item     : ${o.item}`,
+        `Pickup   : ${o.pickup}`,
+        `Delivery : ${o.delivery}`,
+        '--------------------------------',
+        `Purchase : ${peso(o.purchase)}`,
+        `DF       : ${peso(o.df)}`,
+        `Total Due: ${peso(o.totalDue)}`,
+        `Cash     : ${peso(o.cashGiven)}`,
+        `Sukli    : ${peso(o.sukli)}`
+      ];
+      if (proofNames.length) {
+        lines.push('--------------------------------');
+        lines.push(...proofNames);
+      }
+      return lines.join('\n');
+    }
+
+    const K_DRAFT = 'uno_auth_cust_draft_v1';
+    function saveDraftInputs() {
+      try {
+        const draft = {
+          custName: (document.getElementById('custName') || {}).value || '',
+          custItem: (document.getElementById('custItem') || {}).value || '',
+          custPickup: (document.getElementById('custPickup') || {}).value || '',
+          custDelivery: (document.getElementById('custDelivery') || {}).value || ''
+        };
+        localStorage.setItem(K_DRAFT, JSON.stringify(draft));
+      } catch (e) {}
+    }
+    function loadDraftInputs() {
+      try {
+        const raw = localStorage.getItem(K_DRAFT);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (!draft || typeof draft !== 'object') return;
+        ['custName', 'custItem', 'custPickup', 'custDelivery'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && typeof draft[id] === 'string' && !el.value) el.value = draft[id];
+        });
+      } catch (e) {}
+    }
+    function clearOrderFormDraft() {
+      ['custName', 'custItem', 'custPickup', 'custDelivery'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      custOrderFile = null;
+      const fi = document.getElementById('custOrderFileInput');
+      const fn = document.getElementById('custOrderFileNote');
+      if (fi) fi.value = '';
+      if (fn) fn.textContent = '';
+      localStorage.removeItem(K_DRAFT);
+      showUnoPopup('Na-clear na ang order form para sa bagong customer.', 2800, null, 'FORM CLEARED', true);
+    }
+
     let audioCtx = null;
 
     function isBellMuted() { return localStorage.getItem(K_BELL_MUTED) === '1'; }
@@ -595,6 +680,7 @@
         el.value = val;
         el.dispatchEvent(new Event('input', { bubbles: true }));
         if (typeof onDone === 'function') onDone();
+        saveDraftInputs();
         showUnoPopup(`Voice captured: "${raw}"`, 3000, null, 'VOICE COMMAND');
       };
       rec.onerror = () => showUnoPopup('Hindi malinaw ang voice command. Subukan ulit o i-type.', 3500, null, 'VOICE COMMAND');
@@ -640,7 +726,15 @@
     function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function peso(n) { return '₱' + Number(n || 0).toFixed(2); }
     function loadList(key) { try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
-    function saveList(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function syncToFirebase(key, val) {
+      try {
+        db.ref('uno_pabili_v1/' + key).set(val).catch(() => {});
+      } catch (e) {}
+    }
+    function saveList(key, val, skipFirebaseSync) {
+      localStorage.setItem(key, JSON.stringify(val));
+      if (!skipFirebaseSync) syncToFirebase(key, val);
+    }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     function queueRoleAlert(role, riderId, msg, orderId, actionLabel) {
       const alerts = loadList(K_ALERTS);
@@ -805,23 +899,7 @@
     function openReceipt(orderId) {
       const o = loadList(K_ORDERS).find(x => x.id === orderId);
       if (!o) return;
-      document.getElementById('receiptBody').textContent = [
-        'UNO PABILI & DELIVERY SERVICES',
-        '--------------------------------',
-        `Order ID : ${o.id}`,
-        `Customer : ${o.customer}`,
-        `Status   : ${o.status}`,
-        `Rider    : ${o.riderName || 'Unassigned'}`,
-        `Item     : ${o.item}`,
-        `Pickup   : ${o.pickup}`,
-        `Delivery : ${o.delivery}`,
-        '--------------------------------',
-        `Purchase : ${peso(o.purchase)}`,
-        `DF       : ${peso(o.df)}`,
-        `Total Due: ${peso(o.totalDue)}`,
-        `Cash     : ${peso(o.cashGiven)}`,
-        `Sukli    : ${peso(o.sukli)}`
-      ].join('\n');
+      document.getElementById('receiptBody').textContent = buildReceiptText(o);
       document.getElementById('receiptModal').classList.add('active');
     }
     function printReceipt() {
@@ -942,7 +1020,25 @@
       }).join('');
     }
 
+    function attachFirebaseListeners() {
+      [K_ORDERS, K_RIDERS, K_MSGS, K_ALERTS].forEach((key) => {
+        db.ref('uno_pabili_v1/' + key).on('value', (snap) => {
+          const val = snap.val();
+          if (!Array.isArray(val)) return;
+          const currentJson = localStorage.getItem(key) || '[]';
+          const nextJson = JSON.stringify(val);
+          if (currentJson === nextJson) return;
+          saveList(key, val, true);
+          if (key === K_ORDERS) renderCustOrders();
+          if (key === K_MSGS) renderCustChat();
+          if (key === K_ALERTS) flushRoleAlerts('customer');
+        });
+      });
+    }
+
     updateBellBtn();
+    loadDraftInputs();
+    attachFirebaseListeners();
     renderCustChat();
     renderCustOrders();
     flushRoleAlerts('customer');
