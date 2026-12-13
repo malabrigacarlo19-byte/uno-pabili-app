@@ -1,1053 +1,760 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#c8102e" />
-  <title>UNO Pabili &amp; Delivery — Customer Portal</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>UNO PABILI & DELIVERY SERVICES — Customer Portal</title>
   <style>
-    :root {
-      --red: #c8102e;
-      --red-dark: #9e0b22;
-      --red-soft: #fff1f2;
-      --border: #fecdd3;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --ok-bg: #ecfdf5;
-      --ok-text: #065f46;
-      --warn-bg: #fffbeb;
-      --warn-text: #92400e;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef1f5;
+      color: #111827;
+      padding: 16px 12px 36px;
     }
-    .wrap { max-width: 1160px; margin: 12px auto 0; padding: 0 14px; }
-    .banner {
-      background: linear-gradient(180deg, #e11d2a 0%, #c8102e 60%, #990719 100%);
+    .page-shell {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .top-pill-banner {
+      background: linear-gradient(90deg, #b91c1c 0%, #dc2626 55%, #b91c1c 100%);
       color: #ffffff;
-      border-radius: 16px;
-      padding: 14px 18px;
+      border-radius: 999px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 6px 18px rgba(153, 7, 25, 0.22);
-    }
-    .banner-brand { display: flex; align-items: center; gap: 12px; }
-    .wordmark { font-size: 32px; font-weight: 900; font-style: italic; line-height: 1; }
-    .subtitle { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .role-pill {
-      background: var(--red-dark);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .container { max-width: 1160px; margin: 16px auto; padding: 0 14px 40px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
       margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(153, 27, 27, 0.22);
     }
-    .panel-title { margin: 0; font-size: 16px; font-weight: 800; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
-    .form-group input, .form-group textarea, .form-group select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #ffffff;
+    .top-pill-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .field-row { display: flex; gap: 6px; align-items: center; }
-    .field-row input, .field-row textarea { flex: 1; min-width: 0; }
-    .voice-btn {
-      background: #fff1f2;
-      color: #9e0b22;
-      border: 1px solid #fecdd3;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
+    .top-pill-uno {
+      font-weight: 900;
+      font-style: italic;
+      font-size: 26px;
+      letter-spacing: 0.6px;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .top-pill-sub {
       font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .voice-btn:hover { background: #ffe4e6; }
-    .voice-btn.listening { background: #c8102e; color: #ffffff; border-color: #c8102e; }
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 8px 12px;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--red); color: #ffffff; border: none; }
-    .btn-primary:hover:not(:disabled) { background: var(--red-dark); }
-    .btn-secondary { background: #ffffff; color: var(--text); border: 1px solid #d1d5db; }
-    .btn-success { background: #047857; color: #ffffff; border: none; }
-    .btn-off { background: #4b5563; color: #ffffff; border: none; }
-    .btn-info { background: #0369a1; color: #ffffff; border: none; }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--red-soft);
-      color: var(--red);
-      border: 1px solid var(--border);
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f3d0; }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: #fcd34d; }
-    .order-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      background: #ffffff;
-    }
-    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .order-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .update-note {
-      margin-top: 8px;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      color: #0c4a6e;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .bill-box {
-      margin-top: 8px;
-      background: var(--red-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
       font-size: 13px;
-    }
-    .chat-box {
-      max-height: 240px;
-      overflow-y: auto;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-      background: #f9fafb;
-      margin-bottom: 10px;
-    }
-    .msg-item {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-    .msg-meta { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .msg-img { max-width: 170px; max-height: 150px; border-radius: 8px; margin-top: 6px; display: block; }
-    .file-pill {
-      display: inline-block;
-      margin-top: 6px;
-      background: #f3f4f6;
-      color: #111827;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .loc-link {
-      display: inline-block;
-      margin-top: 6px;
-      background: #f0f9ff;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.56);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-    .modal-bg.active { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      background: #ffffff;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-    }
-    .modal-head { background: var(--red); color: #ffffff; padding: 12px 16px; font-weight: 800; font-size: 14px; }
-    .modal-body { padding: 16px; font-size: 13px; }
-    .modal-foot { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-    .step-box {
-      margin-top: 10px;
-      background: var(--red-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .step-box label { display: block; font-weight: 700; color: var(--red-dark); margin-bottom: 6px; }
-    .step-box input, .step-box select, .step-box textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #ffffff;
-    }
-    .receipt {
-      border: 1px dashed #374151;
-      border-radius: 8px;
-      padding: 12px;
-      background: #fffdf9;
-      font-family: monospace, sans-serif;
-      font-size: 13px;
-      white-space: pre-line;
-    }
-    #unoPopup {
-      display: none;
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10000;
-      background: #990719;
-      color: #ffffff;
-      border: 2px solid #fecdd3;
-      padding: 14px 18px;
-      border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
-      font-weight: 700;
-      font-size: 13px;
-      width: min(92vw, 460px);
-      line-height: 1.5;
-      cursor: pointer;
-    }
-    #unoPopup:hover { background: #b91c1c; }
-    #unoPopup .uno-popup-title {
-      font-size: 11px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      color: #fecdd3;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      line-height: 1.1;
     }
-    #unoPopup .uno-popup-cta {
-      display: inline-block;
-      margin-top: 8px;
+    .top-pill-right {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      opacity: 0.98;
+    }
+    .outer-frame {
+      border: 2px solid #111827;
+      border-radius: 6px;
+      padding: 18px 20px 26px;
       background: #ffffff;
-      color: #990719;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
-    #unoPopup .uno-popup-close {
+    .inner-frame {
+      border: 1.5px solid #1f2937;
+      border-radius: 4px;
+      padding: 16px 18px 22px;
+      background: #ffffff;
+    }
+    .info-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .info-line label {
+      white-space: nowrap;
+      color: #111827;
+      font-weight: bold;
+    }
+    .info-line input {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px dashed #6b7280;
+      outline: none;
+      font-size: 15px;
+      padding: 3px 6px;
+      color: #111827;
       background: transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .info-line input:focus {
+      border-bottom: 1.5px solid #991b1b;
+      background: #fef2f2;
+    }
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+    .crimson-btn {
+      background: #991b1b;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 6px;
-      padding: 2px 7px;
+      border: 1px solid #991b1b;
+      border-radius: 5px;
+      padding: 5px 11px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.2;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .crimson-btn:hover {
+      background: #7f1d1d;
+      border-color: #7f1d1d;
+    }
+    .secondary-btn {
+      background: #ffffff;
+      color: #991b1b;
+      border: 1px solid #991b1b;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+      line-height: 1.2;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .secondary-btn:hover {
+      background: #fef2f2;
+    }
+    .line-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 32px;
+      border-radius: 3px;
+      padding: 1px 4px;
+      transition: background-color 0.12s ease;
+    }
+    .line-item:hover {
+      background: #f9fafb;
+    }
+    .line-left {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      gap: 12px;
+    }
+    .line-num {
+      width: 24px;
+      text-align: left;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .line-text {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      padding: 4px 8px;
+      color: #111827;
+      background: transparent;
+      border-radius: 2px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .line-text::placeholder {
+      color: #6b7280;
+    }
+    .line-text:focus {
+      background: #fffbeb;
+      box-shadow: inset 0 -2px 0 #d97706;
+    }
+    .after-fifteen-section {
+      margin-top: 12px;
+    }
+    .place-block {
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .place-label {
+      margin-bottom: 4px;
+      font-weight: bold;
+      color: #111827;
+    }
+    .place-underline-wrap {
+      display: flex;
+      align-items: baseline;
+      padding-left: 8px;
+      padding-right: 16px;
+    }
+    .place-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid #4b5563;
+      outline: none;
+      font-size: 15px;
+      padding: 2px 4px;
+      color: #111827;
+      background: transparent;
+    }
+    .place-input:focus {
+      border-bottom-color: #991b1b;
+      background: #fef2f2;
+    }
+    .send-to-admin-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .send-order-btn {
+      padding: 7px 14px;
+      font-size: 14px;
+    }
+    .active-order-strip {
+      margin-top: 14px;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid #991b1b;
+      border-radius: 4px;
+      background: #fffafa;
+      padding: 9px 12px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .order-badge {
+      display: inline-block;
+      background: #991b1b;
+      color: #ffffff;
       font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .chat-section {
+      margin-top: 18px;
+      font-size: 15px;
+    }
+    .chat-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .chat-top-label {
+      font-weight: 600;
+      color: #111827;
+    }
+    .chat-target-select {
+      font-size: 14px;
+      padding: 4px 10px;
+      border: 1px solid #6b7280;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #111827;
       cursor: pointer;
     }
-    @media print {
-      body * { visibility: hidden; }
-      .printing, .printing * { visibility: visible; }
-      .printing { position: static !important; background: #ffffff !important; display: block !important; }
-      .printing .modal-foot { display: none !important; }
+    .chat-box-panel {
+      border: 1.5px solid #9ca3af;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 10px;
+    }
+    .chat-log {
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      background: #ffffff;
+      padding: 8px 10px;
+      height: 128px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .chat-send-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .chat-msg-input {
+      flex: 1;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+      outline: none;
+      font-size: 14px;
+      padding: 6px 8px;
+      background: #ffffff;
+      color: #111827;
+    }
+    .chat-msg-input:focus {
+      border-color: #991b1b;
+    }
+    .status-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #4b5563;
+      min-height: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="banner">
-      <div class="banner-brand">
-        <span class="wordmark">UNO</span>
-        <span class="subtitle">Pabili &amp; Delivery Services</span>
+  <div class="page-shell">
+    <div class="top-pill-banner">
+      <div class="top-pill-left">
+        <span class="top-pill-uno">UNO</span>
+        <span class="top-pill-sub">PABILI &amp; DELIVERY SERVICES</span>
       </div>
-      <span id="statusHint" style="font-size:12px; font-weight:700;">Customer Portal</span>
+      <div class="top-pill-right">Customer Portal</div>
     </div>
 
-    <div class="topbar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="btn-secondary" id="bellToggleBtn" onclick="toggleBellSound()">🔔 Bell: ON</button>
-        <span class="role-pill">Customer</span>
-      </div>
-    </div>
-  </div>
-
-  <main class="container">
-    <section id="view-customer">
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Add Order</h2>
-            <button type="button" class="btn-success" onclick="focusNewOrderForm()">+ Add Order</button>
-          </div>
-          <div class="form-group">
-            <label for="custName">Customer Name</label>
-            <div class="field-row">
-              <input id="custName" type="text" placeholder="Buong pangalan" oninput="saveDraftInputs()" />
-              <button type="button" class="voice-btn" onclick="startVoiceInput('custName', this)">🎤 Voice</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="custItem">Item / Bibilhin</label>
-            <div class="field-row">
-              <textarea id="custItem" rows="2" placeholder="Mga bibilhin at dami" oninput="saveDraftInputs()"></textarea>
-              <button type="button" class="voice-btn" onclick="startVoiceInput('custItem', this)">🎤 Voice</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="custPickup">Pickup / Saan Bibilhin</label>
-            <div class="field-row">
-              <input id="custPickup" type="text" placeholder="Hal. Public Market o Tindahan" oninput="saveDraftInputs()" />
-              <button type="button" class="voice-btn" onclick="startVoiceInput('custPickup', this)">🎤 Voice</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="custDelivery">Delivery Address / Landmark</label>
-            <div class="field-row">
-              <input id="custDelivery" type="text" placeholder="Kumpletong address o landmark" oninput="saveDraftInputs()" />
-              <button type="button" class="voice-btn" onclick="startVoiceInput('custDelivery', this)">🎤 Voice</button>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <label class="btn-secondary" style="margin:0; cursor:pointer;">
-              Upload File
-              <input id="custOrderFileInput" type="file" style="display:none;" onchange="onCustOrderFilePick(event)" />
-            </label>
-            <button type="button" class="btn-primary" onclick="openOrderConfirm()">Send Order to Admin</button>
-            <button type="button" class="btn-secondary" onclick="clearOrderFormDraft()">Clear Form</button>
-          </div>
-          <div id="custOrderFileNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
+    <div class="outer-frame">
+      <div class="inner-frame">
+        <div class="info-line">
+          <label for="custName">Customer name</label>
+          <input type="text" id="custName" placeholder="" oninput="saveCustomerData()" />
         </div>
 
-        <div class="panel">
-          <div class="panel-head"><h2 class="panel-title">Messages, Upload Files &amp; Location</h2></div>
-          <div class="form-group">
-            <label for="custTo">Ipadala kay:</label>
-            <select id="custTo">
-              <option value="Rider">Rider</option>
-              <option value="Admin">Admin</option>
+        <div class="info-line">
+          <label for="custContact">Contact Number:</label>
+          <input type="text" id="custContact" placeholder="" oninput="saveCustomerData()" />
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="crimson-btn" onclick="runVoiceCommand()">voice command</button>
+          <button type="button" class="crimson-btn" onclick="shareLocation()">Share location</button>
+          <label class="crimson-btn">
+            Upload files
+            <input type="file" id="fileInput" multiple style="display:none;" onchange="handleFilePick(event)" />
+          </label>
+        </div>
+
+        <div id="linesContainer"></div>
+
+        <div class="after-fifteen-section">
+          <div class="place-block">
+            <div class="place-label">Saan Bibilhin</div>
+            <div class="place-underline-wrap">
+              <input type="text" class="place-input" id="pickupPlace" value="Palenke" />
+            </div>
+          </div>
+
+          <div class="place-block">
+            <div class="place-label">Saan Idedeliver</div>
+            <div class="place-underline-wrap">
+              <input type="text" class="place-input" id="deliveryPlace" value="" oninput="saveCustomerData()" />
+            </div>
+          </div>
+
+          <div class="send-to-admin-row">
+            <button type="button" class="crimson-btn send-order-btn" onclick="sendOrderToAdmin()">Send to Admin</button>
+            <button type="button" class="secondary-btn" onclick="cycleDemoRiderStatus()">Test Rider Assign / Status</button>
+          </div>
+        </div>
+
+        <div id="activeOrderStrip" class="active-order-strip">
+          <div id="activeOrderSummary">Wala pang naipadalang order sa session na ito.</div>
+          <div id="activeOrderMeta" style="color:#4b5563;"></div>
+        </div>
+
+        <div class="chat-section">
+          <div class="chat-top-row">
+            <span class="chat-top-label">Chat box for admin rider</span>
+            <select id="chatTargetSelect" class="chat-target-select" onchange="updateChatTarget()">
+              <option value="admin">Admin</option>
             </select>
           </div>
-          <div class="chat-box" id="custChat"></div>
-          <div class="form-group">
-            <label for="custText">Mensahe / Landmark</label>
-            <div class="field-row">
-              <input id="custText" type="text" placeholder="Mag-type o mag-voice ng mensahe..." />
-              <button type="button" class="voice-btn" onclick="startVoiceInput('custText', this)">🎤 Voice</button>
+
+          <div class="chat-box-panel">
+            <div id="chatLog" class="chat-log"></div>
+
+            <div class="chat-send-row">
+              <input type="text" id="chatMessageInput" class="chat-msg-input" placeholder="" onkeydown="if(event.key==='Enter') sendChatMsg()" />
+              <button type="button" class="crimson-btn" onclick="sendChatMsg()">Send</button>
             </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn-info" onclick="sendCustLocation()">Send Location</button>
-            <label class="btn-secondary" style="margin:0; cursor:pointer;">
-              Upload File
-              <input id="custChatFileInput" type="file" style="display:none;" onchange="onCustChatFilePick(event)" />
-            </label>
-            <label class="btn-secondary" style="margin:0; cursor:pointer;">
-              Attach Photo
-              <input id="custPhoto" type="file" accept="image/*" style="display:none;" onchange="onCustPhoto(event)" />
-            </label>
-            <button type="button" class="btn-primary" onclick="sendCustMsg()">Send Message</button>
-          </div>
-          <div id="custPhotoNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
-      </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">My Orders</h2>
-          <button type="button" class="btn-success" onclick="focusNewOrderForm()">+ Add Order</button>
-        </div>
-        <div id="custOrders"></div>
-      </div>
-    </section>
-  </main>
-
-  <div class="modal-bg" id="confirmOrderModal">
-    <div class="modal-card">
-      <div class="modal-head">CONFIRM ORDER</div>
-      <div class="modal-body" id="confirmOrderBody"></div>
-      <div class="modal-foot">
-        <button type="button" class="btn-secondary" onclick="closeModal('confirmOrderModal')">Cancel</button>
-        <button type="button" class="btn-primary" onclick="createOrder()">Send Order</button>
+        <div id="statusNote" class="status-note"></div>
       </div>
     </div>
   </div>
 
-  <div class="modal-bg" id="editOrderModal">
-    <div class="modal-card">
-      <div class="modal-head">EDIT ORDER</div>
-      <div class="modal-body">
-        <div id="editOrderIdLabel" style="font-weight:800; margin-bottom:8px;"></div>
-        <div class="step-box">
-          <label for="editOrderItem">Item / Bibilhin</label>
-          <div class="field-row">
-            <textarea id="editOrderItem" rows="2"></textarea>
-            <button type="button" class="voice-btn" onclick="startVoiceInput('editOrderItem', this)">🎤 Voice</button>
-          </div>
-        </div>
-        <div class="step-box">
-          <label for="editOrderPickup">Pickup / Saan Bibilhin</label>
-          <div class="field-row">
-            <input id="editOrderPickup" type="text" />
-            <button type="button" class="voice-btn" onclick="startVoiceInput('editOrderPickup', this)">🎤 Voice</button>
-          </div>
-        </div>
-        <div class="step-box">
-          <label for="editOrderDelivery">Delivery Address / Landmark</label>
-          <div class="field-row">
-            <input id="editOrderDelivery" type="text" />
-            <button type="button" class="voice-btn" onclick="startVoiceInput('editOrderDelivery', this)">🎤 Voice</button>
-          </div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn-secondary" onclick="closeModal('editOrderModal')">Cancel</button>
-        <button type="button" class="btn-primary" onclick="saveEditedOrder()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="updateOrderModal">
-    <div class="modal-card">
-      <div class="modal-head">UPDATE ORDER</div>
-      <div class="modal-body">
-        <div id="updateOrderInfo" style="margin-bottom:8px;"></div>
-        <div class="step-box">
-          <label for="updateOrderNote">Karagdagang Tagubilin / Update sa Order</label>
-          <div class="field-row">
-            <textarea id="updateOrderNote" rows="2" placeholder="Hal. Pakidagdag 1 suka, nasa gate na ako..."></textarea>
-            <button type="button" class="voice-btn" onclick="startVoiceInput('updateOrderNote', this)">🎤 Voice</button>
-          </div>
-        </div>
-        <div class="step-box">
-          <label for="updateOrderAddItem">Dagdag Item (Opsyonal)</label>
-          <div class="field-row">
-            <input id="updateOrderAddItem" type="text" placeholder="Hal. + 2 pcs pandesal" />
-            <button type="button" class="voice-btn" onclick="startVoiceInput('updateOrderAddItem', this)">🎤 Voice</button>
-          </div>
-        </div>
-        <div class="step-box">
-          <label>Upload File sa Order Update (Opsyonal)</label>
-          <label class="btn-secondary" style="margin:0; cursor:pointer;">
-            Upload File
-            <input id="updateOrderFileInput" type="file" style="display:none;" onchange="onUpdateOrderFilePick(event)" />
-          </label>
-          <div id="updateOrderFileNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn-secondary" onclick="closeModal('updateOrderModal')">Cancel</button>
-        <button type="button" class="btn-info" onclick="saveOrderUpdate()">Send Update</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="receiptModal">
-    <div class="modal-card">
-      <div class="modal-head">ORDER RECEIPT</div>
-      <div class="modal-body"><div class="receipt" id="receiptBody"></div></div>
-      <div class="modal-foot">
-        <button type="button" class="btn-secondary" onclick="closeModal('receiptModal')">Close</button>
-        <button type="button" class="btn-primary" onclick="printReceipt()">Print</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRESERVED POPUP MESSAGE SYSTEM -->
-  <div id="unoPopup" role="alert" aria-live="polite" onclick="handlePopupClick(event)">
-    <div class="uno-popup-title">
-      <span id="unoPopupHeader">UNO TRANSACTION POPUP</span>
-      <button type="button" class="uno-popup-close" onclick="event.stopPropagation(); hideUnoPopup();">X</button>
-    </div>
-    <div id="unoPopupBody"></div>
-    <div class="uno-popup-cta" id="unoPopupCta" style="display:none;">I-click para mag-transact</div>
-  </div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyC0rgpFe3BCuWyoVSjH2wREoOleu_kqtgI",
-      authDomain: "uno-pabili.firebaseapp.com",
-      databaseURL: "https://uno-pabili-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "uno-pabili",
-      storageBucket: "uno-pabili.firebasestorage.app",
-      messagingSenderId: "377251630886",
-      appId: "1:377251630886:web:e8bb0181f547dd8b4fbbe7",
-      measurementId: "G-2K2Z69F5X8"
+    const STORAGE_KEY_USER = "uno_exact_user_v1";
+    const STORAGE_KEY_ORDERS = "uno_exact_orders_v1";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const DEMO_RIDERS = ["Kuya Jun (Rider)", "Kuya Marco (Rider)"];
+    const STATUS_STEPS = ["Pending Admin", "Rider Assigned", "On the Way", "Delivered"];
+
+    // Standby configuration for UNO-LIVE-01 deployment window (Dec 14, 2026, 9:34 PM PHT)
+    const USE_LIVE_FIREBASE = false;
+    const FIREBASE_CHANNEL = "UNO-LIVE-01";
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const db = firebase.database();
 
-    const K_ORDERS = 'uno_auth_orders_v1';
-    const K_RIDERS = 'uno_auth_riders_v1';
-    const K_MSGS = 'uno_auth_msgs_v1';
-    const K_ALERTS = 'uno_auth_alerts_v1';
-    const K_BELL_MUTED = 'uno_auth_bell_muted_v1';
+    let activeTarget = "Admin";
+    let attachedFileNames = [];
+    let currentOrderId = null;
+    let demoStepIndex = 0;
 
-    let pendingDraft = null;
-    let selectedOrderId = null;
-    let attachedPhoto = null;
-    let custOrderFile = null;
-    let custChatFile = null;
-    let updateOrderFile = null;
-    let popupAction = null;
-
-    function buildReceiptText(o) {
-      const proofNames = [];
-      if (o.purchaseProof && o.purchaseProof.name) proofNames.push(`Purchase Proof: ${o.purchaseProof.name}`);
-      if (o.dfProof && o.dfProof.name) proofNames.push(`DF Proof: ${o.dfProof.name}`);
-      const lines = [
-        'UNO PABILI & DELIVERY SERVICES',
-        '--------------------------------',
-        `Order ID : ${o.id}`,
-        `Customer : ${o.customer}`,
-        `Status   : ${o.status}`,
-        `Rider    : ${o.riderName || 'Unassigned'}`,
-        `Item     : ${o.item}`,
-        `Pickup   : ${o.pickup}`,
-        `Delivery : ${o.delivery}`,
-        '--------------------------------',
-        `Purchase : ${peso(o.purchase)}`,
-        `DF       : ${peso(o.df)}`,
-        `Total Due: ${peso(o.totalDue)}`,
-        `Cash     : ${peso(o.cashGiven)}`,
-        `Sukli    : ${peso(o.sukli)}`
-      ];
-      if (proofNames.length) {
-        lines.push('--------------------------------');
-        lines.push(...proofNames);
+    function syncOrderToFirebase(orderRecord) {
+      if (!USE_LIVE_FIREBASE || !FIREBASE_CONFIG.databaseURL) {
+        return Promise.resolve({ synced: false, channel: FIREBASE_CHANNEL, mode: "local_standby" });
       }
-      return lines.join('\n');
+      const endpoint = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "") + "/" + FIREBASE_CHANNEL + "/orders/" + orderRecord.id + ".json";
+      return fetch(endpoint, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderRecord)
+      }).then(function (res) {
+        return { synced: res.ok, channel: FIREBASE_CHANNEL, mode: "live_firebase" };
+      }).catch(function () {
+        return { synced: false, channel: FIREBASE_CHANNEL, mode: "firebase_error" };
+      });
     }
 
-    const K_DRAFT = 'uno_auth_cust_draft_v1';
-    function saveDraftInputs() {
-      try {
-        const draft = {
-          custName: (document.getElementById('custName') || {}).value || '',
-          custItem: (document.getElementById('custItem') || {}).value || '',
-          custPickup: (document.getElementById('custPickup') || {}).value || '',
-          custDelivery: (document.getElementById('custDelivery') || {}).value || ''
-        };
-        localStorage.setItem(K_DRAFT, JSON.stringify(draft));
-      } catch (e) {}
+    function syncChatToFirebase(chatPayload) {
+      if (!USE_LIVE_FIREBASE || !FIREBASE_CONFIG.databaseURL) {
+        return Promise.resolve({ synced: false, channel: FIREBASE_CHANNEL, mode: "local_standby" });
+      }
+      const endpoint = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "") + "/" + FIREBASE_CHANNEL + "/chats.json";
+      return fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(chatPayload)
+      }).then(function (res) {
+        return { synced: res.ok, channel: FIREBASE_CHANNEL, mode: "live_firebase" };
+      }).catch(function () {
+        return { synced: false, channel: FIREBASE_CHANNEL, mode: "firebase_error" };
+      });
     }
-    function loadDraftInputs() {
+
+    function pruneWeeklyOrders() {
+      let list = [];
       try {
-        const raw = localStorage.getItem(K_DRAFT);
+        const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
+        if (raw) list = JSON.parse(raw);
+      } catch (e) {}
+      const now = Date.now();
+      const filtered = (list || []).filter(function (item) {
+        return item && item.createdAtMs && (now - item.createdAtMs) < SEVEN_DAYS_MS;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(filtered));
+      } catch (e) {}
+      return filtered;
+    }
+
+    function loadCustomerData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USER);
         if (!raw) return;
-        const draft = JSON.parse(raw);
-        if (!draft || typeof draft !== 'object') return;
-        ['custName', 'custItem', 'custPickup', 'custDelivery'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el && typeof draft[id] === 'string' && !el.value) el.value = draft[id];
-        });
+        const data = JSON.parse(raw);
+        if (data.name) document.getElementById("custName").value = data.name;
+        if (data.contact) document.getElementById("custContact").value = data.contact;
+        if (data.delivery) document.getElementById("deliveryPlace").value = data.delivery;
       } catch (e) {}
     }
-    function clearOrderFormDraft() {
-      ['custName', 'custItem', 'custPickup', 'custDelivery'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      custOrderFile = null;
-      const fi = document.getElementById('custOrderFileInput');
-      const fn = document.getElementById('custOrderFileNote');
-      if (fi) fi.value = '';
-      if (fn) fn.textContent = '';
-      localStorage.removeItem(K_DRAFT);
-      showUnoPopup('Na-clear na ang order form para sa bagong customer.', 2800, null, 'FORM CLEARED', true);
-    }
 
-    let audioCtx = null;
-
-    function isBellMuted() { return localStorage.getItem(K_BELL_MUTED) === '1'; }
-    function updateBellBtn() {
-      const btn = document.getElementById('bellToggleBtn');
-      if (!btn) return;
-      const muted = isBellMuted();
-      btn.textContent = muted ? '🔕 Bell: OFF' : '🔔 Bell: ON';
-      btn.className = muted ? 'btn-off' : 'btn-secondary';
-    }
-    function toggleBellSound() {
-      const nextMuted = !isBellMuted();
-      localStorage.setItem(K_BELL_MUTED, nextMuted ? '1' : '0');
-      updateBellBtn();
-      if (!nextMuted) {
-        playBellSound();
-        showUnoPopup('Naka-ON na ang Bell sound alert sa bawat transaction.', 2600, null, 'BELL ALERT');
-      } else {
-        showUnoPopup('Naka-OFF muna ang Bell sound alert.', 2600, null, 'BELL ALERT');
-      }
-    }
-    function playBellSound() {
-      if (isBellMuted()) return;
+    function saveCustomerData() {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        [880, 1174.66].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.14);
-          osc.stop(now + idx * 0.14 + 0.48);
-        });
+        const data = {
+          name: document.getElementById("custName").value.trim(),
+          contact: document.getElementById("custContact").value.trim(),
+          delivery: document.getElementById("deliveryPlace").value.trim()
+        };
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(data));
       } catch (e) {}
     }
-    function startVoiceInput(inputId, btnEl, numericOnly, onDone) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showUnoPopup('Hindi suportado ng browser na ito ang Voice Command. I-type na lang.', 4000, null, 'VOICE COMMAND');
-        return;
-      }
-      const el = document.getElementById(inputId);
-      if (!el) return;
-      const rec = new SpeechRec();
-      rec.lang = 'fil-PH';
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      if (btnEl) { btnEl.classList.add('listening'); btnEl.textContent = '🔴 Nakikinig...'; }
-      showUnoPopup('Magsalita na para mapunan ang field...', 3500, null, 'VOICE COMMAND');
-      rec.onresult = (event) => {
-        const raw = (event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
-        let val = raw.trim();
-        if (numericOnly) val = val.replace(/[^0-9.]/g, '') || '';
-        el.value = val;
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        if (typeof onDone === 'function') onDone();
-        saveDraftInputs();
-        showUnoPopup(`Voice captured: "${raw}"`, 3000, null, 'VOICE COMMAND');
-      };
-      rec.onerror = () => showUnoPopup('Hindi malinaw ang voice command. Subukan ulit o i-type.', 3500, null, 'VOICE COMMAND');
-      rec.onend = () => { if (btnEl) { btnEl.classList.remove('listening'); btnEl.textContent = '🎤 Voice'; } };
-      try { rec.start(); } catch (e) { if (btnEl) { btnEl.classList.remove('listening'); btnEl.textContent = '🎤 Voice'; } }
-    }
-    function hideUnoPopup() {
-      const box = document.getElementById('unoPopup');
-      if (box) box.style.display = 'none';
-      popupAction = null;
-    }
-    function showUnoPopup(msg, durationMs, actionSpec, headerText, silentBell) {
-      const box = document.getElementById('unoPopup');
-      const body = document.getElementById('unoPopupBody');
-      const cta = document.getElementById('unoPopupCta');
-      const hdr = document.getElementById('unoPopupHeader');
-      if (!box || !body || !msg) return;
-      if (hdr) hdr.textContent = headerText || '🔔 UNO TRANSACTION ALERT';
-      body.textContent = msg;
-      popupAction = actionSpec || null;
-      if (cta) {
-        if (popupAction && popupAction.label) {
-          cta.textContent = popupAction.label;
-          cta.style.display = 'inline-block';
-        } else {
-          cta.style.display = 'none';
+
+    function buildLines() {
+      const container = document.getElementById("linesContainer");
+      container.innerHTML = "";
+      for (let i = 1; i <= 15; i++) {
+        const row = document.createElement("div");
+        row.className = "line-item";
+
+        const left = document.createElement("div");
+        left.className = "line-left";
+
+        const num = document.createElement("span");
+        num.className = "line-num";
+        num.textContent = i;
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "line-text";
+        inp.setAttribute("data-line", i);
+        if (i === 1) {
+          inp.placeholder = "Ex: Chicken 1kg, Pork 1kg, Chicken 1kg";
         }
+        inp.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            const next = container.querySelector('[data-line="' + (i + 1) + '"]');
+            if (next) next.focus();
+          }
+        });
+
+        left.appendChild(num);
+        left.appendChild(inp);
+        row.appendChild(left);
+        container.appendChild(row);
       }
-      box.style.display = 'block';
-      if (!silentBell) playBellSound();
-      clearTimeout(window._unoPopupTimer);
-      window._unoPopupTimer = setTimeout(() => hideUnoPopup(), durationMs || (popupAction ? 7500 : 4500));
-    }
-    function handlePopupClick(e) {
-      if (e.target && e.target.classList.contains('uno-popup-close')) return;
-      const act = popupAction;
-      hideUnoPopup();
-      if (!act) return;
-      if (typeof act.onClick === 'function') act.onClick();
-      else if (act.orderId) openReceipt(act.orderId);
     }
 
-    function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function peso(n) { return '₱' + Number(n || 0).toFixed(2); }
-    function loadList(key) { try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
-    function syncToFirebase(key, val) {
-      try {
-        db.ref('uno_pabili_v1/' + key).set(val).catch(() => {});
-      } catch (e) {}
-    }
-    function saveList(key, val, skipFirebaseSync) {
-      localStorage.setItem(key, JSON.stringify(val));
-      if (!skipFirebaseSync) syncToFirebase(key, val);
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-    function queueRoleAlert(role, riderId, msg, orderId, actionLabel) {
-      const alerts = loadList(K_ALERTS);
-      alerts.push({ id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), role, riderId: riderId || '', orderId: orderId || '', actionLabel: actionLabel || '', msg, seen: false });
-      saveList(K_ALERTS, alerts);
-    }
-    function flushRoleAlerts(role) {
-      const alerts = loadList(K_ALERTS);
-      const matched = alerts.filter(a => !a.seen && a.role === role);
-      if (!matched.length) return false;
-      const last = matched[matched.length - 1];
-      const combined = matched.map(a => `• ${a.msg}`).join('\n');
-      saveList(K_ALERTS, alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a));
-      showUnoPopup(combined, Math.min(9500, 4200 + matched.length * 1500), last.orderId ? { orderId: last.orderId, label: last.actionLabel || `Tingnan ang Resibo (${last.orderId})` } : null);
-      return true;
-    }
-
-    function focusNewOrderForm() {
-      document.getElementById('custName').focus();
-      document.getElementById('custName').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    function readFileDataUrl(file, cb) {
-      const reader = new FileReader();
-      reader.onload = () => cb({ name: file.name, type: file.type, dataUrl: reader.result });
-      reader.readAsDataURL(file);
-    }
-    function onCustOrderFilePick(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) { custOrderFile = null; document.getElementById('custOrderFileNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { custOrderFile = res; document.getElementById('custOrderFileNote').textContent = `Order File: ${res.name}`; });
-    }
-    function onCustChatFilePick(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) { custChatFile = null; document.getElementById('custPhotoNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { custChatFile = res; document.getElementById('custPhotoNote').textContent = `File attached: ${res.name}`; });
-    }
-    function onCustPhoto(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) { attachedPhoto = null; document.getElementById('custPhotoNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { attachedPhoto = res; document.getElementById('custPhotoNote').textContent = `Photo attached: ${res.name}`; });
-    }
-    function onUpdateOrderFilePick(e) {
-      const f = e.target.files && e.target.files[0];
-      if (!f) { updateOrderFile = null; document.getElementById('updateOrderFileNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { updateOrderFile = res; document.getElementById('updateOrderFileNote').textContent = `Update File: ${res.name}`; });
-    }
-
-    function openOrderConfirm() {
-      const name = document.getElementById('custName').value.trim();
-      const item = document.getElementById('custItem').value.trim();
-      const pickup = document.getElementById('custPickup').value.trim();
-      const delivery = document.getElementById('custDelivery').value.trim();
-      if (!name || !item || !pickup || !delivery) {
-        showUnoPopup('Pakikumpleto ang Customer Name, Item, Pickup, at Delivery Address.');
+    function renderOrderStrip(order) {
+      const summaryEl = document.getElementById("activeOrderSummary");
+      const metaEl = document.getElementById("activeOrderMeta");
+      if (!order) {
+        summaryEl.textContent = "Wala pang naipadalang order sa session na ito.";
+        metaEl.textContent = "";
         return;
       }
-      pendingDraft = { name, item, pickup, delivery, orderFile: custOrderFile };
-      document.getElementById('confirmOrderBody').innerHTML = `
-        <div><strong>Customer:</strong> ${esc(name)}</div>
-        <div><strong>Item:</strong> ${esc(item)}</div>
-        <div><strong>Pickup:</strong> ${esc(pickup)}</div>
-        <div><strong>Delivery:</strong> ${esc(delivery)}</div>
-        ${custOrderFile ? `<div style="margin-top:6px;"><strong>Attachment:</strong> ${esc(custOrderFile.name)}</div>` : ''}
-      `;
-      document.getElementById('confirmOrderModal').classList.add('active');
+      summaryEl.innerHTML =
+        "<strong>Order " + order.id + "</strong>" +
+        "<span class='order-badge'>" + order.status + "</span>" +
+        " — " + order.items.join(", ");
+      metaEl.textContent =
+        "Pickup: " + (order.pickup || "-") +
+        " | Delivery: " + (order.delivery || "-") +
+        (order.assignedRider ? " | Rider: " + order.assignedRider : "");
     }
 
-    function createOrder() {
-      if (!pendingDraft) return;
-      const orders = loadList(K_ORDERS);
-      const id = '#UNO-' + Math.floor(1000 + Math.random() * 9000);
-      orders.unshift({
-        id,
-        customer: pendingDraft.name,
-        item: pendingDraft.item,
-        pickup: pendingDraft.pickup,
-        delivery: pendingDraft.delivery,
-        orderFile: pendingDraft.orderFile || null,
-        status: 'Pending Rider',
-        riderId: '',
-        riderName: '',
-        purchase: 0,
-        df: 0,
-        totalDue: 0,
-        cashGiven: 0,
-        sukli: 0,
-        updates: [],
-        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      saveList(K_ORDERS, orders);
-      pendingDraft = null;
-      custOrderFile = null;
-      document.getElementById('custOrderFileInput').value = '';
-      document.getElementById('custOrderFileNote').textContent = '';
-      document.getElementById('custItem').value = '';
-      document.getElementById('custPickup').value = '';
-      closeModal('confirmOrderModal');
-      renderCustOrders();
-      queueRoleAlert('admin', '', `Bagong order ${id} mula kay ${orders[0].customer}: ${orders[0].item}`, id, `I-click para mag-Assign ng Rider (${id})`);
-      showUnoPopup(`Naipadala na sa Admin ang order ${id}.`, 4500, null, 'ORDER SENT');
-    }
+    function syncRiderTarget(assignedRiderName) {
+      const sel = document.getElementById("chatTargetSelect");
+      const prevSelection = sel.value;
+      sel.innerHTML = "";
 
-    function openEditOrder(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o || o.status !== 'Pending Rider') return;
-      selectedOrderId = orderId;
-      document.getElementById('editOrderIdLabel').textContent = `Order ${o.id} — ${o.customer}`;
-      document.getElementById('editOrderItem').value = o.item;
-      document.getElementById('editOrderPickup').value = o.pickup;
-      document.getElementById('editOrderDelivery').value = o.delivery;
-      document.getElementById('editOrderModal').classList.add('active');
-    }
-    function saveEditedOrder() {
-      const item = document.getElementById('editOrderItem').value.trim();
-      const pickup = document.getElementById('editOrderPickup').value.trim();
-      const delivery = document.getElementById('editOrderDelivery').value.trim();
-      if (!item || !pickup || !delivery) { showUnoPopup('Pakikumpleto ang lahat ng fields.'); return; }
-      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? { ...o, item, pickup, delivery } : o);
-      saveList(K_ORDERS, orders);
-      closeModal('editOrderModal');
-      renderCustOrders();
-      showUnoPopup(`Na-update ang order ${selectedOrderId}.`, 3500, null, 'ORDER UPDATED');
-    }
+      const adminOpt = document.createElement("option");
+      adminOpt.value = "admin";
+      adminOpt.textContent = "Admin";
+      sel.appendChild(adminOpt);
 
-    function openUpdateOrder(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      selectedOrderId = orderId;
-      updateOrderFile = null;
-      document.getElementById('updateOrderFileInput').value = '';
-      document.getElementById('updateOrderFileNote').textContent = '';
-      document.getElementById('updateOrderInfo').innerHTML = `<strong>${esc(o.id)}</strong> • Status: <span class="badge">${esc(o.status)}</span>`;
-      document.getElementById('updateOrderNote').value = '';
-      document.getElementById('updateOrderAddItem').value = '';
-      document.getElementById('updateOrderModal').classList.add('active');
-    }
-    function saveOrderUpdate() {
-      const note = document.getElementById('updateOrderNote').value.trim();
-      const addItem = document.getElementById('updateOrderAddItem').value.trim();
-      if (!note && !addItem && !updateOrderFile) {
-        showUnoPopup('Maglagay ng update note, dagdag item, o file.');
-        return;
-      }
-      const orders = loadList(K_ORDERS).map(o => {
-        if (o.id !== selectedOrderId) return o;
-        const nextItem = addItem ? `${o.item}, ${addItem}` : o.item;
-        const updates = Array.isArray(o.updates) ? o.updates.slice() : [];
-        updates.push({
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          note: note || (addItem ? `Dagdag: ${addItem}` : 'May bagong file'),
-          file: updateOrderFile || null
-        });
-        return { ...o, item: nextItem, updates };
-      });
-      saveList(K_ORDERS, orders);
-      closeModal('updateOrderModal');
-      renderCustOrders();
-      queueRoleAlert('admin', '', `May update sa order ${selectedOrderId}.`, selectedOrderId, `Tingnan ang ${selectedOrderId}`);
-      showUnoPopup(`Naipadala ang update para sa ${selectedOrderId}.`, 3800, null, 'ORDER UPDATE');
-    }
-
-    function openReceipt(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      document.getElementById('receiptBody').textContent = buildReceiptText(o);
-      document.getElementById('receiptModal').classList.add('active');
-    }
-    function printReceipt() {
-      const modal = document.getElementById('receiptModal');
-      modal.classList.add('printing');
-      window.print();
-      setTimeout(() => modal.classList.remove('printing'), 400);
-    }
-
-    function sendCustMsg() {
-      const to = document.getElementById('custTo').value;
-      const text = document.getElementById('custText').value.trim();
-      const sender = document.getElementById('custName').value.trim() || 'Customer';
-      if (!text && !attachedPhoto && !custChatFile) return;
-      const msgs = loadList(K_MSGS);
-      msgs.push({
-        id: 'M-' + Date.now(),
-        from: `${sender} (Customer)`,
-        to,
-        text,
-        photo: attachedPhoto,
-        file: custChatFile,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      saveList(K_MSGS, msgs);
-      document.getElementById('custText').value = '';
-      attachedPhoto = null;
-      custChatFile = null;
-      document.getElementById('custPhoto').value = '';
-      document.getElementById('custChatFileInput').value = '';
-      document.getElementById('custPhotoNote').textContent = '';
-      renderCustChat();
-      queueRoleAlert(to.toLowerCase(), '', `Mensahe mula kay ${sender}: ${text || '[Attachment]'}`);
-      showUnoPopup(`Naipadala sa ${to} ang mensahe.`, 3000, null, 'MESSAGE SENT', true);
-    }
-
-    function sendCustLocation() {
-      const to = document.getElementById('custTo').value;
-      const sender = document.getElementById('custName').value.trim() || 'Customer';
-      const customNote = document.getElementById('custText').value.trim();
-      const pushLoc = (lat, lng, label) => {
-        const msgs = loadList(K_MSGS);
-        msgs.push({
-          id: 'M-' + Date.now(),
-          from: `${sender} (Customer)`,
-          to,
-          text: customNote || `Location Pin: ${label}`,
-          locUrl: `https://maps.google.com/?q=${lat},${lng}`,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
-        saveList(K_MSGS, msgs);
-        document.getElementById('custText').value = '';
-        renderCustChat();
-        showUnoPopup('Naipadala ang Location Pin.', 3200, null, 'LOCATION SENT');
-      };
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          pos => pushLoc(pos.coords.latitude.toFixed(5), pos.coords.longitude.toFixed(5), `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
-          () => pushLoc('13.75390', '121.06270', 'Wawa Calapan City (13.75390, 121.06270)')
-        );
+      if (assignedRiderName && assignedRiderName.trim()) {
+        const riderOpt = document.createElement("option");
+        riderOpt.value = "rider:" + assignedRiderName.trim();
+        riderOpt.textContent = "Rider: " + assignedRiderName.trim();
+        sel.appendChild(riderOpt);
+        sel.value = "rider:" + assignedRiderName.trim();
+      } else if (prevSelection && prevSelection.indexOf("rider:") === 0) {
+        sel.value = "admin";
       } else {
-        pushLoc('13.75390', '121.06270', 'Wawa Calapan City (13.75390, 121.06270)');
+        sel.value = "admin";
+      }
+      updateChatTarget();
+    }
+
+    function updateChatTarget() {
+      const val = document.getElementById("chatTargetSelect").value;
+      if (val && val.indexOf("rider:") === 0) {
+        activeTarget = "Rider (" + val.slice(6) + ")";
+      } else {
+        activeTarget = "Admin";
       }
     }
 
-    function renderCustChat() {
-      const box = document.getElementById('custChat');
-      const msgs = loadList(K_MSGS);
-      if (!msgs.length) { box.innerHTML = '<div class="msg-meta">Wala pang mensahe.</div>'; return; }
-      box.innerHTML = msgs.map(m => `
-        <div class="msg-item">
-          <div class="msg-meta">${esc(m.from)} → ${esc(m.to)} • ${esc(m.time)}</div>
-          ${m.text ? `<div>${esc(m.text)}</div>` : ''}
-          ${m.photo && m.photo.dataUrl ? `<img class="msg-img" src="${m.photo.dataUrl}" alt="${esc(m.photo.name || 'Photo')}" />` : ''}
-          ${m.file && m.file.name ? `<span class="file-pill">📎 ${esc(m.file.name)}</span>` : ''}
-          ${m.locUrl ? `<a class="loc-link" href="${esc(m.locUrl)}" target="_blank" rel="noopener">📍 Open Google Maps</a>` : ''}
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
+    function appendChat(sender, msg) {
+      const log = document.getElementById("chatLog");
+      const row = document.createElement("div");
+      row.style.marginBottom = "4px";
+      row.innerHTML = "<strong>" + sender + ":</strong> " + msg;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
     }
 
-    function renderCustOrders() {
-      const box = document.getElementById('custOrders');
-      const orders = loadList(K_ORDERS);
-      if (!orders.length) { box.innerHTML = '<div class="msg-meta">Wala pang order.</div>'; return; }
-      box.innerHTML = orders.map(o => {
-        const canEdit = o.status === 'Pending Rider';
-        const showBill = Number(o.totalDue || 0) > 0 || o.status === 'For Payment' || o.status === 'Done Paid';
-        const badgeCls = o.status === 'Done Paid' ? 'badge badge-ok' : (o.status === 'For Payment' ? 'badge badge-warn' : 'badge');
-        const updatesHtml = Array.isArray(o.updates) && o.updates.length
-          ? o.updates.map(u => `<div class="update-note">[${esc(u.time)}] ${esc(u.note)}${u.file ? ` • 📎 ${esc(u.file.name)}` : ''}</div>`).join('')
-          : '';
-        return `
-          <div class="order-card">
-            <div class="order-top">
-              <strong>${esc(o.id)}</strong>
-              <span class="${badgeCls}">${esc(o.status)}</span>
-            </div>
-            <div><strong>Item:</strong> ${esc(o.item)}</div>
-            <div><strong>Pickup:</strong> ${esc(o.pickup)} → <strong>Delivery:</strong> ${esc(o.delivery)}</div>
-            <div><strong>Assigned Rider:</strong> ${esc(o.riderName || 'Naghihintay ng assignment')}</div>
-            ${o.orderFile ? `<div style="margin-top:6px;"><span class="file-pill">📎 Order File: ${esc(o.orderFile.name)}</span></div>` : ''}
-            ${updatesHtml}
-            ${showBill ? `
-              <div class="bill-box">
-                <div><strong>Purchase:</strong> ${peso(o.purchase)} | <strong>DF:</strong> ${peso(o.df)}</div>
-                <div><strong>Total Amount Due:</strong> <span style="color:#9e0b22; font-weight:900;">${peso(o.totalDue)}</span></div>
-                ${o.status === 'Done Paid' ? `<div><strong>Cash:</strong> ${peso(o.cashGiven)} | <strong>Sukli:</strong> ${peso(o.sukli)}</div>` : ''}
-              </div>
-            ` : ''}
-            <div class="order-actions">
-              <button type="button" class="btn-secondary" onclick="openEditOrder('${esc(o.id)}')" ${canEdit ? '' : 'disabled'}>Edit Order</button>
-              <button type="button" class="btn-info" onclick="openUpdateOrder('${esc(o.id)}')">Update Order</button>
-              <button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+    function sendChatMsg() {
+      const inp = document.getElementById("chatMessageInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      const orderPrefix = currentOrderId ? "[" + currentOrderId + "] " : "";
+      appendChat("Customer → " + activeTarget, orderPrefix + text);
+      syncChatToFirebase({
+        orderId: currentOrderId,
+        target: activeTarget,
+        sender: document.getElementById("custName").value.trim() || "Customer",
+        message: text,
+        createdAtMs: Date.now()
+      });
+      inp.value = "";
     }
 
-    function attachFirebaseListeners() {
-      [K_ORDERS, K_RIDERS, K_MSGS, K_ALERTS].forEach((key) => {
-        db.ref('uno_pabili_v1/' + key).on('value', (snap) => {
-          const val = snap.val();
-          if (!Array.isArray(val)) return;
-          const currentJson = localStorage.getItem(key) || '[]';
-          const nextJson = JSON.stringify(val);
-          if (currentJson === nextJson) return;
-          saveList(key, val, true);
-          if (key === K_ORDERS) renderCustOrders();
-          if (key === K_MSGS) renderCustChat();
-          if (key === K_ALERTS) flushRoleAlerts('customer');
+    function runVoiceCommand() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        document.getElementById("statusNote").textContent = "Hindi suportado ang voice command sa browser na ito.";
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "fil-PH";
+      rec.onresult = function (ev) {
+        const spoken = ev.results[0][0].transcript;
+        const inputs = Array.from(document.querySelectorAll(".line-text"));
+        const emptyLine = inputs.find(function (el) { return !el.value.trim(); });
+        if (emptyLine) {
+          emptyLine.value = spoken;
+          emptyLine.focus();
+        }
+      };
+      rec.start();
+    }
+
+    function shareLocation() {
+      if (!navigator.geolocation) {
+        document.getElementById("statusNote").textContent = "Hindi available ang GPS.";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const url = "https://maps.google.com/?q=" + lat + "," + lng;
+        document.getElementById("deliveryPlace").value = url;
+        saveCustomerData();
+        appendChat("Customer → " + activeTarget, url);
+        syncChatToFirebase({
+          orderId: currentOrderId,
+          target: activeTarget,
+          sender: document.getElementById("custName").value.trim() || "Customer",
+          message: url,
+          createdAtMs: Date.now()
         });
       });
     }
 
-    updateBellBtn();
-    loadDraftInputs();
-    attachFirebaseListeners();
-    renderCustChat();
-    renderCustOrders();
-    flushRoleAlerts('customer');
-    window.addEventListener('storage', (e) => {
-      if (e.key === K_ORDERS) renderCustOrders();
-      if (e.key === K_MSGS) renderCustChat();
-      if (e.key === K_ALERTS) flushRoleAlerts('customer');
-      if (e.key === K_BELL_MUTED) updateBellBtn();
-    });
+    function handleFilePick(ev) {
+      const names = Array.from(ev.target.files || []).map(function (f) { return f.name; });
+      if (names.length) {
+        attachedFileNames = names;
+        document.getElementById("statusNote").textContent = "Files: " + names.join(", ");
+      }
+    }
+
+    function sendOrderToAdmin() {
+      const items = Array.from(document.querySelectorAll(".line-text"))
+        .map(function (el) { return el.value.trim(); })
+        .filter(Boolean);
+      const name = document.getElementById("custName").value.trim();
+      const contact = document.getElementById("custContact").value.trim();
+      const pickup = document.getElementById("pickupPlace").value.trim();
+      const delivery = document.getElementById("deliveryPlace").value.trim();
+
+      if (!items.length) {
+        document.getElementById("statusNote").textContent = "Maglagay ng item bago ipadala.";
+        return;
+      }
+
+      saveCustomerData();
+      const orders = pruneWeeklyOrders();
+      const newOrder = {
+        id: "UNO-" + Math.floor(1000 + Math.random() * 9000),
+        name: name || "Customer",
+        contact: contact || "",
+        items: items,
+        pickup: pickup || "",
+        delivery: delivery || "",
+        files: attachedFileNames.slice(),
+        status: "Pending Admin",
+        assignedRider: "",
+        createdAtMs: Date.now()
+      };
+      orders.unshift(newOrder);
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      } catch (e) {}
+
+      currentOrderId = newOrder.id;
+      demoStepIndex = 0;
+      attachedFileNames = [];
+      syncRiderTarget("");
+      renderOrderStrip(newOrder);
+      appendChat("System", "Order " + newOrder.id + " sent to Admin (" + items.join(" | ") + ")");
+      syncOrderToFirebase(newOrder);
+      document.getElementById("statusNote").textContent =
+        "Naipadala ang order " + newOrder.id + " (Local standby — UNO-LIVE-01 ready for Dec 14, 9:34 PM PHT).";
+    }
+
+    function cycleDemoRiderStatus() {
+      const orders = pruneWeeklyOrders();
+      if (!orders.length) {
+        document.getElementById("statusNote").textContent = "Magpadala muna ng order para ma-test ang rider flow.";
+        return;
+      }
+      const targetOrder = currentOrderId
+        ? orders.find(function (o) { return o.id === currentOrderId; }) || orders[0]
+        : orders[0];
+      currentOrderId = targetOrder.id;
+
+      demoStepIndex = (demoStepIndex + 1) % STATUS_STEPS.length;
+      const nextStatus = STATUS_STEPS[demoStepIndex];
+      targetOrder.status = nextStatus;
+
+      if (nextStatus === "Pending Admin") {
+        targetOrder.assignedRider = "";
+        syncRiderTarget("");
+      } else {
+        if (!targetOrder.assignedRider) {
+          targetOrder.assignedRider = DEMO_RIDERS[Math.floor(Math.random() * DEMO_RIDERS.length)];
+        }
+        syncRiderTarget(targetOrder.assignedRider);
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+      } catch (e) {}
+
+      renderOrderStrip(targetOrder);
+      syncOrderToFirebase(targetOrder);
+      appendChat(
+        "System",
+        "[" + targetOrder.id + "] Status: " + nextStatus +
+        (targetOrder.assignedRider ? " — Rider: " + targetOrder.assignedRider : "")
+      );
+      document.getElementById("statusNote").textContent = "Updated status: " + nextStatus;
+    }
+
+    const initialOrders = pruneWeeklyOrders();
+    loadCustomerData();
+    buildLines();
+    if (initialOrders.length > 0) {
+      currentOrderId = initialOrders[0].id;
+      syncRiderTarget(initialOrders[0].assignedRider || "");
+      renderOrderStrip(initialOrders[0]);
+    } else {
+      syncRiderTarget("");
+      renderOrderStrip(null);
+    }
   </script>
 </body>
 </html>

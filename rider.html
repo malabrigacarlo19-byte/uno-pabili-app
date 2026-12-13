@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c8102e" />
-  <title>UNO Pabili &amp; Delivery — Rider Portal</title>
+  <title>UNO Pabili &amp; Delivery — Admin Portal</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -218,6 +218,16 @@
       font-weight: 700;
       text-decoration: none;
     }
+    .queue-hint {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red-dark);
+    }
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -331,201 +341,246 @@
         <span class="wordmark">UNO</span>
         <span class="subtitle">Pabili &amp; Delivery Services</span>
       </div>
-      <span id="statusHint" style="font-size:12px; font-weight:700;">Rider Portal</span>
+      <span id="statusHint" style="font-size:12px; font-weight:700;">Admin Portal</span>
     </div>
 
     <div class="topbar">
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn-secondary" id="bellToggleBtn" onclick="toggleBellSound()">🔔 Bell: ON</button>
-        <button type="button" class="btn-secondary" id="lockBtn" onclick="lockRiderPortal()">Lock Rider</button>
-        <span class="role-pill" id="rolePill">Rider</span>
+        <button type="button" class="btn-secondary" id="lockBtn" onclick="lockAdminPortal()">Lock Admin</button>
+        <button type="button" class="btn-secondary" onclick="exportCsv()">Export CSV</button>
+        <button type="button" class="btn-secondary" onclick="resetAll()">Reset Data</button>
+        <span class="role-pill" id="rolePill">Admin</span>
       </div>
     </div>
   </div>
 
-  <main class="container" id="riderMainContent" style="display:none;">
+  <main class="container" id="adminMainContent" style="display:none;">
     <div class="panel">
       <div class="panel-head">
-        <h2 class="panel-title">Active Rider</h2>
-        <button type="button" class="btn-secondary" onclick="openRiderAuth('', true)">Switch / Login Rider</button>
+        <h2 class="panel-title">Admin Password Security</h2>
+        <span class="badge badge-ok">Default: admin123</span>
       </div>
       <div class="inline-bar" style="margin-bottom:0;">
         <div>
-          <label for="riderSelect">Logged-in Rider</label>
-          <select id="riderSelect" onchange="promptRiderSwitch()"></select>
-        </div>
-        <div>
-          <label for="riderLocInput">Current Location</label>
+          <label for="newAdminPass">Bagong Admin Password</label>
           <div class="field-row">
-            <input id="riderLocInput" type="text" placeholder="Lokasyon ng Rider" />
-            <button type="button" class="voice-btn" onclick="startVoiceInput('riderLocInput', this)">🎤 Voice</button>
+            <input id="newAdminPass" type="password" placeholder="Ilagay ang bagong password" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('newAdminPass', this)">🎤 Voice</button>
           </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-primary" onclick="saveRiderLoc()">Save Location</button>
-          <button type="button" class="btn-success" onclick="markRiderAvailable()">Set Available</button>
+        <div>
+          <button type="button" class="btn-primary" onclick="changeAdminPassword()">Save Admin Password</button>
         </div>
       </div>
     </div>
 
     <div class="panel">
       <div class="panel-head">
-        <h2 class="panel-title">Date Range Report (DF Remit 20% &amp; Rider 80%)</h2>
-        <span class="badge" id="riderDateFilterBadge">All Dates</span>
+        <h2 class="panel-title">Date Range Report</h2>
+        <span class="badge" id="dateFilterBadge">All Dates</span>
       </div>
       <div class="inline-bar">
         <div>
-          <label for="riderFromDate">From Date</label>
-          <input id="riderFromDate" type="date" onchange="renderAll()" />
+          <label for="reportFromDate">From Date</label>
+          <input id="reportFromDate" type="date" onchange="renderAll()" />
         </div>
         <div>
-          <label for="riderToDate">To Date</label>
-          <input id="riderToDate" type="date" onchange="renderAll()" />
+          <label for="reportToDate">To Date</label>
+          <input id="reportToDate" type="date" onchange="renderAll()" />
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="clearRiderDateFilter()">All Dates</button>
+          <button type="button" class="btn-secondary" onclick="clearDateFilter()">All Dates</button>
         </div>
       </div>
-      <div class="summary-strip" id="riderDfStats"></div>
+      <div class="summary-strip" id="adminStats"></div>
     </div>
 
     <div class="panel">
-      <div class="panel-head"><h2 class="panel-title">Assigned Orders</h2></div>
+      <div class="panel-head"><h2 class="panel-title">All Riders Monitoring (Customer Purchase, Total DF &amp; 20% / 80% Split)</h2></div>
+      <div class="inline-bar">
+        <div>
+          <label for="newRiderName">Rider Name</label>
+          <div class="field-row">
+            <input id="newRiderName" type="text" placeholder="Pangalan ng Rider" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('newRiderName', this)">🎤 Voice</button>
+          </div>
+        </div>
+        <div>
+          <label for="newRiderLoc">Location</label>
+          <div class="field-row">
+            <input id="newRiderLoc" type="text" placeholder="Lokasyon" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('newRiderLoc', this)">🎤 Voice</button>
+          </div>
+        </div>
+        <div>
+          <label for="newRiderPass">Rider Password</label>
+          <div class="field-row">
+            <input id="newRiderPass" type="text" placeholder="Default: rider123" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('newRiderPass', this)">🎤 Voice</button>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn-success" onclick="addRider()">+ Add Rider</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Rider</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th>Customer Purchase</th>
+              <th>Total DF</th>
+              <th>Remit to Admin (20%)</th>
+              <th>Rider Share (80%)</th>
+              <th>Password</th>
+              <th>Duty</th>
+            </tr>
+          </thead>
+          <tbody id="adminRidersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 class="panel-title">Orders Queue</h2><button type="button" class="btn-success" onclick="quickAddAdminOrder()">+ Add Order</button></div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Order</th>
               <th>Customer</th>
-              <th>Details</th>
+              <th>Item</th>
               <th>Status</th>
+              <th>Rider</th>
               <th>Purchase</th>
               <th>DF</th>
               <th>Total Due</th>
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="riderOrdersTable"></tbody>
+          <tbody id="adminOrdersTable"></tbody>
         </table>
       </div>
     </div>
 
     <div class="panel">
-      <div class="panel-head"><h2 class="panel-title">Rider Messages, Upload Files &amp; Capture</h2></div>
+      <div class="panel-head"><h2 class="panel-title">Admin Messages, Upload Files &amp; Capture</h2></div>
       <div class="form-group" style="max-width:240px;">
-        <label for="riderTo">Ipadala kay:</label>
-        <select id="riderTo">
-          <option value="Admin">Admin</option>
+        <label for="adminTo">Ipadala kay:</label>
+        <select id="adminTo">
           <option value="Customer">Customer</option>
+          <option value="Rider">Rider</option>
         </select>
       </div>
-      <div class="chat-box" id="riderChat"></div>
+      <div class="chat-box" id="adminChat"></div>
       <div class="form-group">
         <div class="field-row">
-          <input id="riderText" type="text" placeholder="Mag-type o mag-voice ng mensahe..." />
-          <button type="button" class="voice-btn" onclick="startVoiceInput('riderText', this)">🎤 Voice</button>
+          <input id="adminText" type="text" placeholder="Mag-type o mag-voice ng mensahe..." />
+          <button type="button" class="voice-btn" onclick="startVoiceInput('adminText', this)">🎤 Voice</button>
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <label class="btn-secondary" style="margin:0; cursor:pointer;">
           Upload File
-          <input id="riderFileInput" type="file" style="display:none;" onchange="onRoleFilePick(event)" />
+          <input id="adminFileInput" type="file" style="display:none;" onchange="onRoleFilePick(event)" />
         </label>
         <label class="btn-info" style="margin:0; cursor:pointer;">
           Capture
-          <input id="riderCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onRoleFilePick(event)" />
+          <input id="adminCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onRoleFilePick(event)" />
         </label>
-        <button type="button" class="btn-primary" onclick="sendRiderMsg()">Send Message</button>
+        <button type="button" class="btn-primary" onclick="sendAdminMsg()">Send Message</button>
       </div>
-      <div id="riderAttachNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
+      <div id="adminAttachNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
     </div>
   </main>
 
   <div class="modal-bg" id="authModal">
     <div class="modal-card">
-      <div class="modal-head">RIDER PASSWORD LOCK</div>
+      <div class="modal-head">ADMIN PASSWORD LOCK</div>
       <div class="modal-body">
-        <div style="margin-bottom:8px;">Ilagay ang Rider password para mabuksan ang Rider portal at makita ang mga order at billing.</div>
-        <div class="step-box" id="authRiderPickBox" style="display:none; margin-bottom:10px;">
-          <label for="riderSearchInput">Search Rider ID / Name</label>
-          <input
-            id="riderSearchInput"
-            type="text"
-            placeholder="I-type ang R-1, R-2, o pangalan..."
-            oninput="populateAuthRiderOptions(document.getElementById('authRiderSelect').value)"
-            style="margin-bottom:8px;"
-          />
-          <label for="authRiderSelect">Pumili ng Rider</label>
-          <select id="authRiderSelect"></select>
-        </div>
+        <div style="margin-bottom:8px;">Ilagay ang Admin password para mabuksan ang Admin portal at makita ang mga bagong order.</div>
         <div class="step-box">
           <label for="authPassInput">Password</label>
           <div class="field-row">
-            <input id="authPassInput" type="password" placeholder="Ilagay o i-voice ang password..." onkeydown="if(event.key==='Enter') verifyRiderAuth()" />
+            <input id="authPassInput" type="password" placeholder="Ilagay o i-voice ang password..." onkeydown="if(event.key==='Enter') verifyAdminAuth()" />
             <button type="button" class="voice-btn" onclick="startVoiceInput('authPassInput', this)">🎤 Voice</button>
           </div>
           <div id="authError" style="color:#b91c1c; font-weight:700; font-size:12px; margin-top:6px;"></div>
         </div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn-primary" onclick="verifyRiderAuth()">Unlock</button>
+        <button type="button" class="btn-primary" onclick="verifyAdminAuth()">Unlock</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-bg" id="purchaseModal">
+  <div class="modal-bg" id="assignModal">
     <div class="modal-card">
-      <div class="modal-head">RIDER: INPUT PURCHASE AMOUNT</div>
+      <div class="modal-head">ASSIGN RIDER</div>
       <div class="modal-body">
-        <div id="purchaseOrderInfo"></div>
+        <div id="assignOrderInfo"></div>
+        <div id="assignNextBanner" class="queue-hint"></div>
         <div class="step-box">
-          <label for="purchaseInput">Purchase Amount (₱)</label>
+          <label for="assignRiderSearch">Search Rider ID (Type R or R-1, R-2...)</label>
           <div class="field-row">
-            <input id="purchaseInput" type="number" min="0.01" step="0.01" placeholder="0.00" />
-            <button type="button" class="voice-btn" onclick="startVoiceInput('purchaseInput', this, true)">🎤 Voice</button>
+            <input
+              id="assignRiderSearch"
+              type="text"
+              placeholder="I-type ang R o ID (hal. R-1, R-2)..."
+              oninput="handleAssignSearchInput()"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveAssignedRider(); }"
+            />
+            <button type="button" class="btn-secondary" onclick="triggerQuickRCycle()">R Next</button>
+          </div>
+          <label for="assignRiderSelect" style="margin-top:10px;">Available Rider (Paikot na Pila)</label>
+          <select id="assignRiderSelect"></select>
+          <div id="assignCyclePreview" class="queue-hint"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeModal('assignModal')">Close</button>
+        <button type="button" class="btn-success" onclick="saveAssignedRider()">Assign Rider</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="dfModal">
+    <div class="modal-card">
+      <div class="modal-head">ADMIN: SET DF &amp; SEND TO RIDER &amp; CUSTOMER</div>
+      <div class="modal-body">
+        <div id="dfOrderInfo"></div>
+        <div class="step-box">
+          <label for="dfInput">Delivery Fee / DF (₱)</label>
+          <div class="field-row">
+            <input id="dfInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewTotalDue()" />
+            <button type="button" class="voice-btn" onclick="startVoiceInput('dfInput', this, true, previewTotalDue)">🎤 Voice</button>
+          </div>
+          <div style="margin-top:10px; font-weight:800; color:#9e0b22;">
+            Total Due: <span id="previewDue">₱0.00</span>
           </div>
         </div>
         <div class="step-box">
-          <label>Resibo / Proof of Purchase (Upload File o Capture)</label>
+          <label>DF / Billing Attachment (Upload File o Capture)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <label class="btn-secondary" style="margin:0; cursor:pointer;">
               Upload File
-              <input id="purchaseFileInput" type="file" style="display:none;" onchange="onModalProofPick(event)" />
+              <input id="dfFileInput" type="file" style="display:none;" onchange="onModalProofPick(event)" />
             </label>
             <label class="btn-info" style="margin:0; cursor:pointer;">
               Capture
-              <input id="purchaseCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onModalProofPick(event)" />
+              <input id="dfCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="onModalProofPick(event)" />
             </label>
           </div>
-          <div id="purchaseProofNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
+          <div id="dfProofNote" style="font-size:12px; color:#065f46; font-weight:700; margin-top:6px;"></div>
         </div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn-secondary" onclick="closeModal('purchaseModal')">Cancel</button>
-        <button type="button" class="btn-primary" onclick="savePurchaseAmount()">Send Purchase to Admin</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="cashModal">
-    <div class="modal-card">
-      <div class="modal-head">COMPLETE PAYMENT &amp; SUKLI</div>
-      <div class="modal-body">
-        <div id="cashOrderInfo"></div>
-        <div class="step-box">
-          <label for="cashInput">Cash Given (₱)</label>
-          <div class="field-row">
-            <input id="cashInput" type="number" min="0" step="0.01" placeholder="0.00" oninput="previewSukli()" />
-            <button type="button" class="voice-btn" onclick="startVoiceInput('cashInput', this, true, previewSukli)">🎤 Voice</button>
-          </div>
-          <div style="margin-top:10px; font-weight:800; color:#065f46;">
-            Sukli: <span id="previewSukli">₱0.00</span>
-          </div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn-secondary" onclick="closeModal('cashModal')">Cancel</button>
-        <button type="button" class="btn-success" onclick="completePayment()">Mark Done Paid</button>
+        <button type="button" class="btn-secondary" onclick="closeModal('dfModal')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveDfAndTotal()">Send to Rider &amp; Customer</button>
       </div>
     </div>
   </div>
@@ -541,7 +596,6 @@
     </div>
   </div>
 
-  <!-- PRESERVED POPUP MESSAGE SYSTEM -->
   <div id="unoPopup" role="alert" aria-live="polite" onclick="handlePopupClick(event)">
     <div class="uno-popup-title">
       <span id="unoPopupHeader">UNO TRANSACTION POPUP</span>
@@ -564,6 +618,7 @@
       appId: "1:377251630886:web:e8bb0181f547dd8b4fbbe7",
       measurementId: "G-2K2Z69F5X8"
     };
+    const USE_LIVE_FIREBASE = false;
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
@@ -572,13 +627,15 @@
     const K_ORDERS = 'uno_auth_orders_v1';
     const K_RIDERS = 'uno_auth_riders_v1';
     const K_MSGS = 'uno_auth_msgs_v1';
+    const K_ADMIN_PASS = 'uno_auth_admin_pass_v1';
     const K_ACTIVE_RIDER = 'uno_auth_active_rider_v1';
     const K_ALERTS = 'uno_auth_alerts_v1';
     const K_BELL_MUTED = 'uno_auth_bell_muted_v1';
+    const K_QUEUE_PTR = 'uno_auth_queue_ptr_v1';
 
-    let unlockedRiderId = '';
+    let adminUnlocked = false;
     let selectedOrderId = null;
-    let riderAttachment = null;
+    let adminAttachment = null;
     let modalProofAttachment = null;
     let popupAction = null;
 
@@ -611,6 +668,7 @@
     }
 
     let audioCtx = null;
+    let rCycleOffset = 0;
 
     function isBellMuted() { return localStorage.getItem(K_BELL_MUTED) === '1'; }
     function updateBellBtn() {
@@ -711,8 +769,8 @@
     function openTransactionForOrder(orderId) {
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       if (!order) return;
-      if (order.status === 'Assigned') openPurchaseModal(order.id);
-      else if (order.status === 'For Payment') openCashModal(order.id);
+      if (order.status === 'Pending Rider') openAssignModal(order.id);
+      else if (order.status === 'For DF Computation' || order.status === 'For Payment' || order.status === 'Assigned') openDfModal(order.id);
       else if (order.status === 'Done Paid') openReceipt(order.id);
     }
     function handlePopupClick(e) {
@@ -730,6 +788,7 @@
     function peso(n) { return '₱' + round2(n).toFixed(2); }
     function loadList(key) { try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
     function syncToFirebase(key, val) {
+      if (!USE_LIVE_FIREBASE) return;
       try {
         db.ref('uno_pabili_v1/' + key).set(val).catch(() => {});
       } catch (e) {}
@@ -738,6 +797,7 @@
       localStorage.setItem(key, JSON.stringify(val));
       if (!skipFirebaseSync) syncToFirebase(key, val);
     }
+    function getAdminPass() { return localStorage.getItem(K_ADMIN_PASS) || 'admin123'; }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
     function toLocalDateKey(val) {
@@ -756,15 +816,15 @@
     }
 
     function getOrderDateKey(o) {
-      return toLocalDateKey(o.paidAt || o.updatedAt || o.createdAt || o.date || Date.now());
+      return toLocalDateKey(o.paidAt || o.updatedAt || o.createdAtMs || o.createdAt || o.date || Date.now());
     }
 
-    function getFilteredRiderOrders(orders) {
-      const fromEl = document.getElementById('riderFromDate');
-      const toEl = document.getElementById('riderToDate');
+    function getFilteredOrders(orders) {
+      const fromEl = document.getElementById('reportFromDate');
+      const toEl = document.getElementById('reportToDate');
       const fromVal = fromEl ? fromEl.value : '';
       const toVal = toEl ? toEl.value : '';
-      const badge = document.getElementById('riderDateFilterBadge');
+      const badge = document.getElementById('dateFilterBadge');
       if (badge) {
         if (fromVal && toVal) badge.textContent = `${fromVal} → ${toVal}`;
         else if (fromVal) badge.textContent = `From ${fromVal}`;
@@ -779,9 +839,9 @@
       });
     }
 
-    function clearRiderDateFilter() {
-      const fromEl = document.getElementById('riderFromDate');
-      const toEl = document.getElementById('riderToDate');
+    function clearDateFilter() {
+      const fromEl = document.getElementById('reportFromDate');
+      const toEl = document.getElementById('reportToDate');
       if (fromEl) fromEl.value = '';
       if (toEl) toEl.value = '';
       renderAll();
@@ -792,15 +852,64 @@
       alerts.push({ id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), role, riderId: riderId || '', orderId: orderId || '', actionLabel: actionLabel || '', msg, seen: false });
       saveList(K_ALERTS, alerts);
     }
-    function flushRoleAlerts(role, riderId) {
+    function flushRoleAlerts(role) {
       const alerts = loadList(K_ALERTS);
-      const matched = alerts.filter(a => !a.seen && a.role === role && (!riderId || !a.riderId || a.riderId === riderId));
+      const matched = alerts.filter(a => !a.seen && a.role === role);
       if (!matched.length) return false;
       const last = matched[matched.length - 1];
       const combined = matched.map(a => `• ${a.msg}`).join('\n');
       saveList(K_ALERTS, alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a));
       showUnoPopup(combined, 10000, last.orderId ? { orderId: last.orderId, label: last.actionLabel || `I-click para mag-transact (${last.orderId})` } : null);
       return true;
+    }
+
+    function getQueuePointer(riders) {
+      if (!riders.length) return 0;
+      const raw = parseInt(localStorage.getItem(K_QUEUE_PTR) || '0', 10);
+      if (isNaN(raw) || raw < 0) return 0;
+      return raw % riders.length;
+    }
+    function setQueuePointer(idx, riders) {
+      if (!riders.length) { localStorage.setItem(K_QUEUE_PTR, '0'); return; }
+      const norm = ((idx % riders.length) + riders.length) % riders.length;
+      localStorage.setItem(K_QUEUE_PTR, String(norm));
+    }
+    function getRotatedAvailableRiders(riders, extraOffset) {
+      if (!riders.length) return [];
+      const basePtr = getQueuePointer(riders);
+      const offset = Number(extraOffset || 0);
+      const ordered = [];
+      for (let i = 0; i < riders.length; i++) {
+        const idx = (basePtr + i) % riders.length;
+        if (riders[idx].status === 'Available') ordered.push(riders[idx]);
+      }
+      if (!ordered.length || !offset) return ordered;
+      const shift = ((offset % ordered.length) + ordered.length) % ordered.length;
+      return ordered.slice(shift).concat(ordered.slice(0, shift));
+    }
+    function advanceQueuePastRider(assignedRiderId, riders) {
+      if (!riders.length) return;
+      const foundIdx = riders.findIndex(r => r.id === assignedRiderId);
+      if (foundIdx === -1) return;
+      for (let step = 1; step <= riders.length; step++) {
+        const candidateIdx = (foundIdx + step) % riders.length;
+        if (riders[candidateIdx].status !== 'Off Duty') {
+          setQueuePointer(candidateIdx, riders);
+          return;
+        }
+      }
+      setQueuePointer((foundIdx + 1) % riders.length, riders);
+    }
+    function getNextRiderId(riders) {
+      let maxNum = 0;
+      riders.forEach(r => {
+        const m = String(r.id || '').match(/^R-(\d+)$/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return 'R-' + (maxNum + 1);
     }
 
     function seedDefaults() {
@@ -810,207 +919,304 @@
       if (!localStorage.getItem(K_ORDERS)) saveList(K_ORDERS, []);
       if (!localStorage.getItem(K_MSGS)) saveList(K_MSGS, []);
       if (!localStorage.getItem(K_ALERTS)) saveList(K_ALERTS, []);
+      if (!localStorage.getItem(K_QUEUE_PTR)) localStorage.setItem(K_QUEUE_PTR, '0');
       if (!localStorage.getItem(K_ACTIVE_RIDER)) {
         const riders = loadList(K_RIDERS);
         if (riders.length) localStorage.setItem(K_ACTIVE_RIDER, riders[0].id);
       }
     }
 
-    function getActiveRider() {
-      const riders = loadList(K_RIDERS);
-      if (!riders.length) return null;
-      if (unlockedRiderId) {
-        const found = riders.find(r => r.id === unlockedRiderId);
-        if (found) return found;
-      }
-      const savedId = localStorage.getItem(K_ACTIVE_RIDER);
-      return riders.find(r => r.id === savedId) || riders[0];
+    function applyAdminLockState() {
+      document.getElementById('adminMainContent').style.display = adminUnlocked ? 'block' : 'none';
+      document.getElementById('rolePill').textContent = adminUnlocked ? 'Admin (Unlocked)' : 'Admin (Locked)';
     }
-
-    function isOrderForRider(order, rider) {
-      if (!order || !rider) return false;
-      if (order.riderId && String(order.riderId) === String(rider.id)) return true;
-      if (!order.riderId && order.riderName && rider.name && String(order.riderName).trim().toLowerCase() === String(rider.name).trim().toLowerCase()) return true;
-      return false;
-    }
-
-    function applyRiderLockState() {
-      const isUnlocked = Boolean(unlockedRiderId);
-      document.getElementById('riderMainContent').style.display = isUnlocked ? 'block' : 'none';
-      const active = getActiveRider();
-      document.getElementById('rolePill').textContent = isUnlocked && active ? `Rider: ${active.id} - ${active.name}` : 'Rider (Locked)';
-    }
-
-    function populateAuthRiderOptions(preselectId) {
-      const riders = loadList(K_RIDERS);
-      const sel = document.getElementById('authRiderSelect');
-      const searchEl = document.getElementById('riderSearchInput');
-      if (!sel) return;
-      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
-      const filtered = !q
-        ? riders
-        : riders.filter(r =>
-            String(r.id || '').toLowerCase().includes(q) ||
-            String(r.name || '').toLowerCase().includes(q) ||
-            String(r.location || '').toLowerCase().includes(q)
-          );
-      const list = filtered.length ? filtered : riders;
-      const targetId = preselectId || (list[0] ? list[0].id : '');
-      sel.innerHTML = list.map(r => `<option value="${esc(r.id)}" ${r.id === targetId ? 'selected' : ''}>${esc(r.id)} — ${esc(r.name)} (${esc(r.status)})</option>`).join('');
-      if (targetId && list.some(r => r.id === targetId)) sel.value = targetId;
-    }
-
-    function openRiderAuth(preselectId, showPicker) {
-      const riders = loadList(K_RIDERS);
-      if (!riders.length) { showUnoPopup('Walang nakarehistrong Rider.', 10000); return; }
-      unlockedRiderId = '';
-      applyRiderLockState();
-      const pickBox = document.getElementById('authRiderPickBox');
-      const searchEl = document.getElementById('riderSearchInput');
-      pickBox.style.display = showPicker ? 'block' : 'none';
-      if (searchEl) searchEl.value = '';
-      populateAuthRiderOptions(preselectId);
+    function openAdminAuth() {
+      adminUnlocked = false;
+      applyAdminLockState();
       document.getElementById('authError').textContent = '';
       const inp = document.getElementById('authPassInput');
       inp.value = '';
       document.getElementById('authModal').classList.add('active');
       setTimeout(() => inp.focus(), 40);
     }
-
-    function promptRiderSwitch() {
-      const selId = document.getElementById('riderSelect').value;
-      if (!selId) return;
-      if (unlockedRiderId === selId) {
-        localStorage.setItem(K_ACTIVE_RIDER, selId);
-        renderAll();
-        flushRoleAlerts('rider', selId);
-        return;
-      }
-      openRiderAuth(selId, false);
-    }
-
-    function verifyRiderAuth() {
-      const riderId = document.getElementById('authRiderSelect').value;
+    function verifyAdminAuth() {
       const pass = document.getElementById('authPassInput').value;
-      const rider = loadList(K_RIDERS).find(r => r.id === riderId);
-      if (!rider) { document.getElementById('authError').textContent = 'Pumili ng Rider.'; return; }
-      if (pass !== (rider.password || 'rider123')) {
-        document.getElementById('authError').textContent = `Maling password para kay ${rider.name}.`;
+      if (pass !== getAdminPass()) {
+        document.getElementById('authError').textContent = 'Maling Admin password.';
         return;
       }
-      unlockedRiderId = rider.id;
-      localStorage.setItem(K_ACTIVE_RIDER, rider.id);
+      adminUnlocked = true;
       closeModal('authModal');
-      applyRiderLockState();
+      applyAdminLockState();
       renderAll();
-      const hadAlerts = flushRoleAlerts('rider', rider.id);
+      const hadAlerts = flushRoleAlerts('admin');
       if (!hadAlerts) {
-        const assigned = loadList(K_ORDERS).filter(o => isOrderForRider(o, rider) && o.status !== 'Done Paid');
-        if (assigned.length) {
-          const top = assigned[0];
-          const summary = assigned.map(o => `${o.id}: Purchase ${peso(o.purchase)}, DF ${peso(o.df)}, Due ${peso(o.totalDue)}`).join(' | ');
+        const pendingOrders = loadList(K_ORDERS).filter(o => o.status === 'Pending Rider' || o.status === 'For DF Computation');
+        if (pendingOrders.length) {
+          const top = pendingOrders[0];
           showUnoPopup(
-            `Rider ${rider.id} - ${rider.name} Unlocked: ${summary}`,
+            `Admin Unlocked: ${pendingOrders.map(o => `${o.id} (${o.status})`).join(', ')}`,
             10000,
-            { orderId: top.id, label: top.status === 'For Payment' ? `I-click para maningil / Sukli (${top.id})` : `Accept Order / Mag-input ng Purchase (${top.id})` }
+            { orderId: top.id, label: top.status === 'Pending Rider' ? `I-click para mag-Assign ng Rider (${top.id})` : `I-click para mag-Set ng DF (${top.id})` }
           );
         } else {
-          showUnoPopup(`Naka-login si ${rider.id} - ${rider.name}.`, 10000, null, 'RIDER UNLOCKED', true);
+          showUnoPopup('Admin Unlocked.', 10000, null, 'ADMIN UNLOCKED', true);
         }
       }
     }
-
-    function lockRiderPortal() {
-      const current = getActiveRider();
-      openRiderAuth(current ? current.id : '', false);
-      showUnoPopup('Naka-lock na ang Rider portal.', 10000, null, 'PORTAL LOCK', true);
+    function lockAdminPortal() {
+      openAdminAuth();
+      showUnoPopup('Naka-lock na ang Admin portal.', 10000, null, 'PORTAL LOCK', true);
     }
 
-    function saveRiderLoc() {
-      const r = getActiveRider();
+    function changeAdminPassword() {
+      const nextPass = document.getElementById('newAdminPass').value.trim();
+      if (nextPass.length < 4) { showUnoPopup('Dapat hindi bababa sa 4 characters ang Admin password.', 10000); return; }
+      localStorage.setItem(K_ADMIN_PASS, nextPass);
+      document.getElementById('newAdminPass').value = '';
+      showUnoPopup('Na-save na ang bagong Admin password.', 10000, null, 'SECURITY ALERT');
+    }
+
+    function changeRiderPassword(riderId) {
+      const riders = loadList(K_RIDERS);
+      const r = riders.find(x => x.id === riderId);
       if (!r) return;
-      const loc = document.getElementById('riderLocInput').value.trim();
-      if (!loc) { showUnoPopup('Ilagay ang lokasyon.', 10000); return; }
-      saveList(K_RIDERS, loadList(K_RIDERS).map(x => x.id === r.id ? { ...x, location: loc } : x));
+      const nextPass = prompt(`Bagong password para kay ${r.name}:`, r.password || 'rider123');
+      if (nextPass === null) return;
+      const clean = nextPass.trim();
+      if (!clean) { showUnoPopup('Hindi puwedeng blangko ang password.', 10000); return; }
+      saveList(K_RIDERS, riders.map(x => x.id === riderId ? { ...x, password: clean } : x));
       renderAll();
-      showUnoPopup(`Na-save ang lokasyon ni ${r.name}: ${loc}`, 10000, null, 'LOCATION UPDATED');
+      showUnoPopup(`Na-update ang password ni ${r.name}.`, 10000, null, 'SECURITY ALERT');
     }
 
-    function markRiderAvailable() {
-      const r = getActiveRider();
-      if (!r) return;
-      saveList(K_RIDERS, loadList(K_RIDERS).map(x => x.id === r.id ? { ...x, status: 'Available' } : x));
+    function addRider() {
+      const name = document.getElementById('newRiderName').value.trim();
+      const loc = document.getElementById('newRiderLoc').value.trim() || 'Wawa';
+      const pass = document.getElementById('newRiderPass').value.trim() || 'rider123';
+      if (!name) { showUnoPopup('Ilagay ang pangalan ng Rider.', 10000); return; }
+      const riders = loadList(K_RIDERS);
+      const nextId = getNextRiderId(riders);
+      riders.push({ id: nextId, name, status: 'Available', location: loc, password: pass });
+      saveList(K_RIDERS, riders);
+      document.getElementById('newRiderName').value = '';
+      document.getElementById('newRiderLoc').value = '';
+      document.getElementById('newRiderPass').value = '';
       renderAll();
-      showUnoPopup(`Available na ulit si ${r.name}.`, 10000, null, 'RIDER STATUS');
+      showUnoPopup(`Nadagdag si ${name} (${nextId}).`, 10000, null, 'RIDER ADDED');
     }
 
-    function openPurchaseModal(orderId) {
+    function toggleRiderDuty(riderId) {
+      const riders = loadList(K_RIDERS);
+      const target = riders.find(r => r.id === riderId);
+      if (!target) return;
+      const nextStatus = target.status === 'Off Duty' ? 'Available' : 'Off Duty';
+      saveList(K_RIDERS, riders.map(r => r.id === riderId ? { ...r, status: nextStatus } : r));
+      renderAll();
+    }
+
+    function refreshAssignRiderOptions() {
+      const searchEl = document.getElementById('assignRiderSearch');
+      const sel = document.getElementById('assignRiderSelect');
+      const nextBanner = document.getElementById('assignNextBanner');
+      const cyclePreview = document.getElementById('assignCyclePreview');
+      if (!sel) return;
+
+      const riders = loadList(K_RIDERS);
+      const rotated = getRotatedAvailableRiders(riders, rCycleOffset);
+      const rawQuery = (searchEl ? searchEl.value : '').trim();
+      const q = rawQuery.toLowerCase();
+
+      if (nextBanner) {
+        if (!rotated.length) {
+          nextBanner.textContent = 'Walang Available rider sa pila (lahat ay Off Duty o Busy).';
+        } else {
+          const head = rotated[0];
+          nextBanner.textContent = `Next in Queue: ${head.id} - ${head.name} (${head.location || '-'})`;
+        }
+      }
+
+      if (!rotated.length) {
+        sel.innerHTML = '<option value="">Walang Available Rider</option>';
+        if (cyclePreview) cyclePreview.textContent = '';
+        return;
+      }
+
+      let matches = rotated;
+      if (q && q !== 'r') {
+        const numericMatch = q.match(/^r?-?(\d+)$/);
+        if (numericMatch) {
+          const targetId = 'r-' + parseInt(numericMatch[1], 10);
+          const exactOrPrefix = rotated.filter(r =>
+            String(r.id || '').toLowerCase() === targetId ||
+            String(r.id || '').toLowerCase().startsWith(q)
+          );
+          matches = exactOrPrefix.length ? exactOrPrefix : rotated.filter(r =>
+            String(r.id || '').toLowerCase().includes(q) ||
+            String(r.name || '').toLowerCase().includes(q) ||
+            String(r.location || '').toLowerCase().includes(q)
+          );
+        } else {
+          matches = rotated.filter(r =>
+            String(r.id || '').toLowerCase().includes(q) ||
+            String(r.name || '').toLowerCase().includes(q) ||
+            String(r.location || '').toLowerCase().includes(q)
+          );
+        }
+      }
+
+      if (!matches.length) {
+        sel.innerHTML = '<option value="">Walang tugmang Available Rider sa search</option>';
+        if (cyclePreview) cyclePreview.textContent = `Paikot na Available: ${rotated.slice(0, 6).map(r => r.id).join(' → ')}`;
+        return;
+      }
+
+      sel.innerHTML = matches.map((r, idx) =>
+        `<option value="${esc(r.id)}">${idx === 0 ? '★ ' : ''}${esc(r.id)} — ${esc(r.name)} (${esc(r.location || '-')})</option>`
+      ).join('');
+      sel.selectedIndex = 0;
+
+      if (cyclePreview) {
+        cyclePreview.textContent = `Paikot na pila: ${matches.slice(0, 6).map(r => r.id).join(' → ')}`;
+      }
+    }
+
+    function handleAssignSearchInput() {
+      const searchEl = document.getElementById('assignRiderSearch');
+      const val = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      if (val === 'r' && rCycleOffset === 0) {
+        rCycleOffset = 0;
+      }
+      refreshAssignRiderOptions();
+    }
+
+    function triggerQuickRCycle() {
+      const searchEl = document.getElementById('assignRiderSearch');
+      const riders = loadList(K_RIDERS);
+      const rotated = getRotatedAvailableRiders(riders, 0);
+      if (!rotated.length) {
+        refreshAssignRiderOptions();
+        return;
+      }
+      if (searchEl) {
+        const cur = searchEl.value.trim().toLowerCase();
+        if (cur && cur !== 'r') {
+          searchEl.value = 'R';
+          rCycleOffset = 0;
+        } else {
+          rCycleOffset = (rCycleOffset + 1) % rotated.length;
+          if (!searchEl.value.trim()) searchEl.value = 'R';
+        }
+      }
+      refreshAssignRiderOptions();
+      if (searchEl) searchEl.focus();
+    }
+
+    function quickAddAdminOrder() {
+      const custInput = prompt('Customer Name:');
+      if (!custInput || !custInput.trim()) return;
+      const itemInput = prompt('Item / Bibilhin:');
+      if (!itemInput || !itemInput.trim()) return;
+      const pickupInput = prompt('Pickup / Saan Bibilhin:', 'Calapan Public Market');
+      const deliveryInput = prompt('Delivery Address / Landmark:', 'Calapan City');
+      const orders = loadList(K_ORDERS);
+      const id = '#UNO-' + Math.floor(1000 + Math.random() * 9000);
+      orders.unshift({
+        id,
+        customer: custInput.trim(),
+        item: itemInput.trim(),
+        pickup: (pickupInput || 'Calapan Public Market').trim(),
+        delivery: (deliveryInput || 'Calapan City').trim(),
+        orderFile: null,
+        status: 'Pending Rider',
+        riderId: '',
+        riderName: '',
+        purchase: 0,
+        df: 0,
+        totalDue: 0,
+        cashGiven: 0,
+        sukli: 0,
+        updates: [],
+        createdAtMs: Date.now(),
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      saveList(K_ORDERS, orders);
+      renderAll();
+      showUnoPopup(`Nadagdag ang order ${id} sa queue.`, 4500, { orderId: id, label: `I-click para mag-Assign ng Rider (${id})` }, 'NEW ORDER');
+    }
+
+    function openAssignModal(orderId) {
+      const o = loadList(K_ORDERS).find(x => x.id === orderId);
+      if (!o) return;
+      selectedOrderId = orderId;
+      rCycleOffset = 0;
+      document.getElementById('assignOrderInfo').innerHTML = `<strong>${esc(o.id)}</strong> • ${esc(o.customer)} — ${esc(o.item)}`;
+      const searchEl = document.getElementById('assignRiderSearch');
+      if (searchEl) searchEl.value = '';
+      refreshAssignRiderOptions();
+      document.getElementById('assignModal').classList.add('active');
+      setTimeout(() => { if (searchEl) searchEl.focus(); }, 40);
+    }
+
+    function saveAssignedRider() {
+      const riderId = document.getElementById('assignRiderSelect').value;
+      if (!riderId) { showUnoPopup('Pumili ng Available Rider.', 10000); return; }
+      const riders = loadList(K_RIDERS);
+      const rider = riders.find(r => r.id === riderId);
+      if (!rider) return;
+      const nowIso = new Date().toISOString();
+      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? { ...o, status: 'Assigned', riderId: rider.id, riderName: rider.name, assignedAt: o.assignedAt || nowIso } : o);
+      saveList(K_ORDERS, orders);
+      const updatedRiders = riders.map(r => r.id === rider.id ? { ...r, status: 'Busy' } : r);
+      saveList(K_RIDERS, updatedRiders);
+      advanceQueuePastRider(rider.id, updatedRiders);
+      rCycleOffset = 0;
+      closeModal('assignModal');
+      renderAll();
+      queueRoleAlert('rider', rider.id, `Na-assign sa iyo ang order ${selectedOrderId}.`, selectedOrderId, `Accept Order / Mag-input ng Purchase (${selectedOrderId})`);
+      showUnoPopup(`Na-assign ang ${selectedOrderId} kay ${rider.id} (${rider.name}).`, 10000, null, 'RIDER ASSIGNED');
+    }
+
+    function openDfModal(orderId) {
       const o = loadList(K_ORDERS).find(x => x.id === orderId);
       if (!o) return;
       selectedOrderId = orderId;
       modalProofAttachment = null;
-      document.getElementById('purchaseFileInput').value = '';
-      document.getElementById('purchaseCameraInput').value = '';
-      document.getElementById('purchaseProofNote').textContent = '';
-      document.getElementById('purchaseOrderInfo').innerHTML = `<strong>${esc(o.id)}</strong> • ${esc(o.customer)} — ${esc(o.item)}`;
-      document.getElementById('purchaseInput').value = num(o.purchase) > 0 ? round2(o.purchase) : '';
-      document.getElementById('purchaseModal').classList.add('active');
+      document.getElementById('dfFileInput').value = '';
+      document.getElementById('dfCameraInput').value = '';
+      document.getElementById('dfProofNote').textContent = '';
+      const p = round2(o.purchase);
+      document.getElementById('dfOrderInfo').innerHTML = `<strong>${esc(o.id)}</strong> • Purchase: <strong>${peso(p)}</strong>`;
+      document.getElementById('dfInput').value = num(o.df) > 0 ? round2(o.df) : '';
+      previewTotalDue();
+      document.getElementById('dfModal').classList.add('active');
     }
 
-    function savePurchaseAmount() {
-      const amt = round2(document.getElementById('purchaseInput').value);
-      if (!Number.isFinite(amt) || amt <= 0) { showUnoPopup('Ilagay ang tamang Purchase Amount.', 10000); return; }
+    function previewTotalDue() {
+      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
+      const purchase = round2(o && o.purchase);
+      const df = round2(document.getElementById('dfInput').value);
+      document.getElementById('previewDue').textContent = peso(purchase + df);
+    }
+
+    function saveDfAndTotal() {
+      const df = round2(document.getElementById('dfInput').value);
+      if (!Number.isFinite(df) || df < 0) { showUnoPopup('Ilagay ang valid na DF.', 10000); return; }
       const orders = loadList(K_ORDERS).map(o => {
         if (o.id !== selectedOrderId) return o;
-        const df = round2(o.df);
-        return { ...o, purchase: amt, totalDue: round2(amt + df), status: 'For DF Computation', purchaseProof: modalProofAttachment || o.purchaseProof || null };
+        const purchase = round2(o.purchase);
+        const totalDue = round2(purchase + df);
+        return { ...o, df, totalDue, status: 'For Payment', dfProof: modalProofAttachment || o.dfProof || null };
       });
+      const updated = orders.find(x => x.id === selectedOrderId);
       saveList(K_ORDERS, orders);
-      closeModal('purchaseModal');
+      closeModal('dfModal');
       renderAll();
-      queueRoleAlert('admin', '', `Na-input ng Rider ang Purchase ${peso(amt)} para sa ${selectedOrderId}.`, selectedOrderId, `I-click para mag-Set ng DF (${selectedOrderId})`);
-      showUnoPopup(`Naipadala sa Admin ang Purchase na ${peso(amt)} para sa ${selectedOrderId}.`, 10000, null, 'PURCHASE SENT');
-    }
-
-    function openCashModal(orderId) {
-      const o = loadList(K_ORDERS).find(x => x.id === orderId);
-      if (!o) return;
-      selectedOrderId = orderId;
-      document.getElementById('cashOrderInfo').innerHTML = `<strong>${esc(o.id)}</strong> • Total Due: <strong>${peso(o.totalDue)}</strong>`;
-      document.getElementById('cashInput').value = '';
-      previewSukli();
-      document.getElementById('cashModal').classList.add('active');
-    }
-
-    function previewSukli() {
-      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
-      const due = round2(o && o.totalDue);
-      const cash = round2(document.getElementById('cashInput').value);
-      const sukli = Math.max(0, round2(cash - due));
-      document.getElementById('previewSukli').textContent = peso(sukli);
-    }
-
-    function completePayment() {
-      const o = loadList(K_ORDERS).find(x => x.id === selectedOrderId);
-      if (!o) return;
-      const due = round2(o.totalDue);
-      const cash = round2(document.getElementById('cashInput').value);
-      if (!Number.isFinite(cash) || cash < due) {
-        showUnoPopup(`Kulang ang cash. Kailangan ng hindi bababa sa ${peso(due)}.`, 10000);
-        return;
+      if (updated) {
+        queueRoleAlert('rider', updated.riderId || '', `For Payment na ang ${updated.id} (${peso(updated.totalDue)}).`, updated.id, `I-click para maningil / Sukli (${updated.id})`);
+        queueRoleAlert('customer', '', `May billing na ang order ${updated.id}: Total Due ${peso(updated.totalDue)}.`, updated.id, `Tingnan ang Resibo (${updated.id})`);
       }
-      const sukli = round2(cash - due);
-      const paidIso = new Date().toISOString();
-      const orders = loadList(K_ORDERS).map(x => x.id === selectedOrderId ? { ...x, status: 'Done Paid', cashGiven: cash, sukli, paidAt: paidIso } : x);
-      saveList(K_ORDERS, orders);
-      if (o.riderId) {
-        saveList(K_RIDERS, loadList(K_RIDERS).map(r => r.id === o.riderId ? { ...r, status: 'Available' } : r));
-      }
-      closeModal('cashModal');
-      renderAll();
-      queueRoleAlert('admin', '', `Done Paid na ang ${o.id} (Total ${peso(due)}, Sukli ${peso(sukli)}).`, o.id, `Tingnan ang Resibo (${o.id})`);
-      queueRoleAlert('customer', '', `Bayad na ang order ${o.id}. Sukli: ${peso(sukli)}.`, o.id, `Tingnan ang Resibo (${o.id})`);
-      showUnoPopup(`Done Paid ang ${o.id}. Sukli: ${peso(sukli)}.`, 10000, null, 'PAYMENT COMPLETE');
+      showUnoPopup(`Na-set na ang DF para sa ${selectedOrderId}.`, 10000, null, 'DF SAVED');
     }
 
     function openReceipt(orderId) {
@@ -1033,43 +1239,42 @@
     }
     function onRoleFilePick(e) {
       const f = e.target.files && e.target.files[0];
-      if (!f) { riderAttachment = null; document.getElementById('riderAttachNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { riderAttachment = res; document.getElementById('riderAttachNote').textContent = `Attached: ${res.name}`; });
+      if (!f) { adminAttachment = null; document.getElementById('adminAttachNote').textContent = ''; return; }
+      readFileDataUrl(f, (res) => { adminAttachment = res; document.getElementById('adminAttachNote').textContent = `Attached: ${res.name}`; });
     }
     function onModalProofPick(e) {
       const f = e.target.files && e.target.files[0];
-      if (!f) { modalProofAttachment = null; document.getElementById('purchaseProofNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { modalProofAttachment = res; document.getElementById('purchaseProofNote').textContent = `Proof attached: ${res.name}`; });
+      if (!f) { modalProofAttachment = null; document.getElementById('dfProofNote').textContent = ''; return; }
+      readFileDataUrl(f, (res) => { modalProofAttachment = res; document.getElementById('dfProofNote').textContent = `Proof attached: ${res.name}`; });
     }
 
-    function sendRiderMsg() {
-      const r = getActiveRider();
-      const to = document.getElementById('riderTo').value;
-      const text = document.getElementById('riderText').value.trim();
-      if (!text && !riderAttachment) return;
+    function sendAdminMsg() {
+      const to = document.getElementById('adminTo').value;
+      const text = document.getElementById('adminText').value.trim();
+      if (!text && !adminAttachment) return;
       const msgs = loadList(K_MSGS);
       msgs.push({
         id: 'M-' + Date.now(),
-        from: `${r ? r.name : 'Rider'} (Rider)`,
+        from: 'Admin',
         to,
         text,
-        photo: riderAttachment && riderAttachment.type && riderAttachment.type.startsWith('image/') ? riderAttachment : null,
-        file: riderAttachment,
+        photo: adminAttachment && adminAttachment.type && adminAttachment.type.startsWith('image/') ? adminAttachment : null,
+        file: adminAttachment,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       saveList(K_MSGS, msgs);
-      document.getElementById('riderText').value = '';
-      riderAttachment = null;
-      document.getElementById('riderFileInput').value = '';
-      document.getElementById('riderCameraInput').value = '';
-      document.getElementById('riderAttachNote').textContent = '';
-      renderRiderChat();
-      queueRoleAlert(to.toLowerCase(), '', `Mensahe mula kay ${r ? r.name : 'Rider'}: ${text || '[Attachment]'}`);
+      document.getElementById('adminText').value = '';
+      adminAttachment = null;
+      document.getElementById('adminFileInput').value = '';
+      document.getElementById('adminCameraInput').value = '';
+      document.getElementById('adminAttachNote').textContent = '';
+      renderAdminChat();
+      queueRoleAlert(to.toLowerCase(), '', `Mensahe mula sa Admin: ${text || '[Attachment]'}`);
       showUnoPopup(`Naipadala sa ${to} ang mensahe.`, 10000, null, 'MESSAGE SENT', true);
     }
 
-    function renderRiderChat() {
-      const box = document.getElementById('riderChat');
+    function renderAdminChat() {
+      const box = document.getElementById('adminChat');
       const msgs = loadList(K_MSGS);
       if (!msgs.length) { box.innerHTML = '<div class="msg-meta">Wala pang mensahe.</div>'; return; }
       box.innerHTML = msgs.map(m => `
@@ -1084,33 +1289,71 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function isOrderForRider(order, rider) {
+      if (!order || !rider) return false;
+      if (order.riderId && String(order.riderId) === String(rider.id)) return true;
+      if (!order.riderId && order.riderName && rider.name && String(order.riderName).trim().toLowerCase() === String(rider.name).trim().toLowerCase()) return true;
+      return false;
+    }
+
     function renderAll() {
-      const riders = loadList(K_RIDERS);
-      const active = getActiveRider();
-      const sel = document.getElementById('riderSelect');
-      sel.innerHTML = riders.map(r => `<option value="${esc(r.id)}" ${active && r.id === active.id ? 'selected' : ''}>${esc(r.id)} — ${esc(r.name)} (${esc(r.status)})</option>`).join('');
-      document.getElementById('riderLocInput').value = active ? (active.location || '') : '';
-
       const allOrders = loadList(K_ORDERS);
-      const filteredOrders = getFilteredRiderOrders(allOrders);
-      const myPaidOrders = filteredOrders.filter(o => o.status === 'Done Paid' && active && isOrderForRider(o, active));
-      const myPaidDf = round2(myPaidOrders.reduce((s, o) => s + num(o.df), 0));
-      const remit20 = round2(myPaidDf * 0.20);
-      const riderShare80 = round2(myPaidDf * 0.80);
+      const riders = loadList(K_RIDERS);
+      const orders = getFilteredOrders(allOrders);
 
-      document.getElementById('riderDfStats').innerHTML = `
-        <div class="stat-card"><div class="stat-k">Total DF (Paid)</div><div class="stat-v">${peso(myPaidDf)}</div><div class="stat-sub">${myPaidOrders.length} paid order(s)</div></div>
-        <div class="stat-card"><div class="stat-k">Remit to Admin (20%)</div><div class="stat-v">${peso(remit20)}</div><div class="stat-sub">DF × 20%</div></div>
-        <div class="stat-card"><div class="stat-k">Rider Share (80%)</div><div class="stat-v">${peso(riderShare80)}</div><div class="stat-sub">DF × 80%</div></div>
+      const paidOrders = orders.filter(o => o.status === 'Done Paid');
+      const allCustomerPurchaseTotal = round2(paidOrders.reduce((s, o) => s + num(o.purchase), 0));
+      const totalPaidDf = round2(paidOrders.reduce((s, o) => s + num(o.df), 0));
+      const remit20 = round2(totalPaidDf * 0.20);
+      const riderShare80 = round2(totalPaidDf * 0.80);
+      const totalSales = round2(paidOrders.reduce((s, o) => s + num(o.totalDue), 0));
+      const pendingCount = orders.filter(o => o.status !== 'Done Paid').length;
+      const availRiders = riders.filter(r => r.status === 'Available').length;
+
+      document.getElementById('adminStats').innerHTML = `
+        <div class="stat-card"><div class="stat-k">All Customer Purchase Total</div><div class="stat-v">${peso(allCustomerPurchaseTotal)}</div><div class="stat-sub">Done Paid in range</div></div>
+        <div class="stat-card"><div class="stat-k">Total DF</div><div class="stat-v">${peso(totalPaidDf)}</div><div class="stat-sub">DF × 20% = ${peso(remit20)}</div></div>
+        <div class="stat-card"><div class="stat-k">Remit to Admin (20%)</div><div class="stat-v">${peso(remit20)}</div><div class="stat-sub">DF × 0.20</div></div>
+        <div class="stat-card"><div class="stat-k">Rider Share (80%)</div><div class="stat-v">${peso(riderShare80)}</div><div class="stat-sub">DF × 0.80</div></div>
+        <div class="stat-card"><div class="stat-k">Paid Total</div><div class="stat-v">${peso(totalSales)}</div><div class="stat-sub">${orders.length} filtered orders</div></div>
+        <div class="stat-card"><div class="stat-k">Active / Unpaid</div><div class="stat-v">${pendingCount}</div><div class="stat-sub">Available riders: ${availRiders}</div></div>
       `;
 
-      const orders = filteredOrders.filter(o => active && isOrderForRider(o, active));
-      document.getElementById('riderOrdersTable').innerHTML = orders.length ? orders.map(o => {
+      document.getElementById('adminRidersTable').innerHTML = riders.length ? riders.map(r => {
+        const rPaidOrders = paidOrders.filter(o => isOrderForRider(o, r));
+        const riderCustPurchase = round2(rPaidOrders.reduce((s, o) => s + num(o.purchase), 0));
+        const riderTotalDf = round2(rPaidOrders.reduce((s, o) => s + num(o.df), 0));
+        const riderRemit20 = round2(riderTotalDf * 0.20);
+        const riderShare80 = round2(riderTotalDf * 0.80);
+        return `
+          <tr>
+            <td>${esc(r.id)}</td>
+            <td><strong>${esc(r.name)}</strong></td>
+            <td><span class="badge ${r.status === 'Available' ? 'badge-ok' : 'badge-warn'}">${esc(r.status)}</span></td>
+            <td>${esc(r.location || '-')}</td>
+            <td><strong>${peso(riderCustPurchase)}</strong></td>
+            <td><strong>${peso(riderTotalDf)}</strong></td>
+            <td><span class="badge badge-warn">${peso(riderRemit20)}</span></td>
+            <td><span class="badge badge-ok">${peso(riderShare80)}</span></td>
+            <td>
+              <span class="badge">${esc(r.password || 'rider123')}</span>
+              <button type="button" class="btn-secondary" style="margin-left:4px;" onclick="changeRiderPassword('${esc(r.id)}')">Change</button>
+            </td>
+            <td>
+              <button type="button" class="${r.status === 'Off Duty' ? 'btn-success' : 'btn-off'}" onclick="toggleRiderDuty('${esc(r.id)}')">
+                ${r.status === 'Off Duty' ? 'Set Available' : 'Off Duty'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="10">Walang rider.</td></tr>';
+
+      document.getElementById('adminOrdersTable').innerHTML = orders.length ? orders.map(o => {
         let actionBtn = '';
-        if (o.status === 'Assigned') {
-          actionBtn = `<button type="button" class="btn-primary" onclick="openPurchaseModal('${esc(o.id)}')">Input Purchase</button>`;
-        } else if (o.status === 'For Payment') {
-          actionBtn = `<button type="button" class="btn-success" onclick="openCashModal('${esc(o.id)}')">Cash / Sukli</button>`;
+        if (o.status === 'Pending Rider') {
+          actionBtn = `<button type="button" class="btn-success" onclick="openAssignModal('${esc(o.id)}')">Assign Rider</button>`;
+        } else if (o.status === 'For DF Computation' || o.status === 'Assigned' || o.status === 'For Payment') {
+          actionBtn = `<button type="button" class="btn-primary" onclick="openDfModal('${esc(o.id)}')">Set DF</button>`;
         } else if (o.status === 'Done Paid') {
           actionBtn = `<button type="button" class="btn-secondary" onclick="openReceipt('${esc(o.id)}')">Receipt</button>`;
         }
@@ -1118,20 +1361,54 @@
           <tr>
             <td><strong>${esc(o.id)}</strong></td>
             <td>${esc(o.customer)}</td>
-            <td>${esc(o.item)}<br><small>Pickup: ${esc(o.pickup)} → ${esc(o.delivery)}</small></td>
-            <td><span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : (o.status === 'For Payment' ? 'badge-warn' : '')}">${esc(o.status)}</span></td>
+            <td>${esc(o.item)}${o.orderFile ? `<br><span class="file-pill">📎 ${esc(o.orderFile.name)}</span>` : ''}</td>
+            <td><span class="badge ${o.status === 'Done Paid' ? 'badge-ok' : ''}">${esc(o.status)}</span></td>
+            <td>${esc(o.riderName || '-')}</td>
             <td>${peso(o.purchase)}</td>
             <td>${peso(o.df)}</td>
             <td><strong>${peso(o.totalDue)}</strong></td>
             <td>${actionBtn}</td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="8">Walang naka-assign na order sa napiling rider o date.</td></tr>';
+      }).join('') : '<tr><td colspan="9">Walang order sa napiling date / listahan.</td></tr>';
 
-      renderRiderChat();
+      renderAdminChat();
+    }
+
+    function exportCsv() {
+      const orders = getFilteredOrders(loadList(K_ORDERS));
+      const rows = [['Order ID', 'Date', 'Customer', 'Item', 'Status', 'Rider', 'Purchase', 'DF', 'Remit 20%', 'Rider Share 80%', 'Total Due', 'Cash Given', 'Sukli']];
+      orders.forEach(o => {
+        const dfVal = o.status === 'Done Paid' ? round2(o.df) : 0;
+        const r20 = round2(dfVal * 0.20);
+        const s80 = round2(dfVal * 0.80);
+        rows.push([o.id, getOrderDateKey(o), o.customer, o.item, o.status, o.riderName || '', round2(o.purchase), round2(o.df), r20.toFixed(2), s80.toFixed(2), round2(o.totalDue), round2(o.cashGiven), round2(o.sukli)]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'uno_orders.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      if (!confirm('I-reset ang Orders, Riders, Messages, at Alerts?')) return;
+      localStorage.removeItem(K_ORDERS);
+      localStorage.removeItem(K_RIDERS);
+      localStorage.removeItem(K_MSGS);
+      localStorage.removeItem(K_ALERTS);
+      localStorage.removeItem(K_ACTIVE_RIDER);
+      localStorage.removeItem(K_QUEUE_PTR);
+      seedDefaults();
+      renderAll();
+      showUnoPopup('Na-reset na ang data.', 10000, null, 'DATA RESET');
     }
 
     function attachFirebaseListeners() {
+      if (!USE_LIVE_FIREBASE) return;
       [K_ORDERS, K_RIDERS, K_MSGS, K_ALERTS].forEach((key) => {
         db.ref('uno_pabili_v1/' + key).on('value', (snap) => {
           const val = snap.val();
@@ -1140,8 +1417,8 @@
           const nextJson = JSON.stringify(val);
           if (currentJson === nextJson) return;
           saveList(key, val, true);
-          if (key === K_ALERTS && unlockedRiderId) flushRoleAlerts('rider', unlockedRiderId);
-          if (unlockedRiderId && [K_ORDERS, K_RIDERS, K_MSGS].includes(key)) renderAll();
+          if (key === K_ALERTS && adminUnlocked) flushRoleAlerts('admin');
+          if (adminUnlocked && [K_ORDERS, K_RIDERS, K_MSGS].includes(key)) renderAll();
         });
       });
     }
@@ -1149,11 +1426,10 @@
     seedDefaults();
     updateBellBtn();
     attachFirebaseListeners();
-    const initialRider = getActiveRider();
-    openRiderAuth(initialRider ? initialRider.id : '', false);
+    openAdminAuth();
     window.addEventListener('storage', (e) => {
-      if ([K_ORDERS, K_RIDERS, K_MSGS].includes(e.key) && unlockedRiderId) renderAll();
-      if (e.key === K_ALERTS && unlockedRiderId) flushRoleAlerts('rider', unlockedRiderId);
+      if ([K_ORDERS, K_RIDERS, K_MSGS].includes(e.key) && adminUnlocked) renderAll();
+      if (e.key === K_ALERTS && adminUnlocked) flushRoleAlerts('admin');
       if (e.key === K_BELL_MUTED) updateBellBtn();
     });
   </script>

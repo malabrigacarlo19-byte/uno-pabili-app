@@ -135,7 +135,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-top: 12px;
     }
     .stat-card {
       background: #f9fafb;
@@ -218,6 +218,16 @@
       font-weight: 700;
       text-decoration: none;
     }
+    .queue-hint {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red-dark);
+    }
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -257,12 +267,6 @@
       font-size: 14px;
       font-family: inherit;
       background: #ffffff;
-    }
-    .queue-hint {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--red-dark);
-      font-weight: 700;
     }
     .receipt {
       border: 1px dashed #374151;
@@ -592,7 +596,6 @@
     </div>
   </div>
 
-  <!-- PRESERVED POPUP MESSAGE SYSTEM -->
   <div id="unoPopup" role="alert" aria-live="polite" onclick="handlePopupClick(event)">
     <div class="uno-popup-title">
       <span id="unoPopupHeader">UNO TRANSACTION POPUP</span>
@@ -615,6 +618,7 @@
       appId: "1:377251630886:web:e8bb0181f547dd8b4fbbe7",
       measurementId: "G-2K2Z69F5X8"
     };
+    const USE_LIVE_FIREBASE = false;
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
@@ -784,6 +788,7 @@
     function peso(n) { return '₱' + round2(n).toFixed(2); }
     function loadList(key) { try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
     function syncToFirebase(key, val) {
+      if (!USE_LIVE_FIREBASE) return;
       try {
         db.ref('uno_pabili_v1/' + key).set(val).catch(() => {});
       } catch (e) {}
@@ -811,7 +816,7 @@
     }
 
     function getOrderDateKey(o) {
-      return toLocalDateKey(o.paidAt || o.updatedAt || o.createdAt || o.date || Date.now());
+      return toLocalDateKey(o.paidAt || o.updatedAt || o.createdAtMs || o.createdAt || o.date || Date.now());
     }
 
     function getFilteredOrders(orders) {
@@ -1132,6 +1137,7 @@
         cashGiven: 0,
         sukli: 0,
         updates: [],
+        createdAtMs: Date.now(),
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       saveList(K_ORDERS, orders);
@@ -1402,6 +1408,7 @@
     }
 
     function attachFirebaseListeners() {
+      if (!USE_LIVE_FIREBASE) return;
       [K_ORDERS, K_RIDERS, K_MSGS, K_ALERTS].forEach((key) => {
         db.ref('uno_pabili_v1/' + key).on('value', (snap) => {
           const val = snap.val();
