@@ -280,50 +280,51 @@
     #unoPopup {
       display: none;
       position: fixed;
-      top: 18px;
+      top: 22px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10000;
       background: #990719;
       color: #ffffff;
-      border: 2px solid #fecdd3;
-      padding: 14px 18px;
-      border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      border: 3px solid #fecdd3;
+      padding: 20px 22px;
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
       font-weight: 700;
-      font-size: 13px;
-      width: min(92vw, 460px);
-      line-height: 1.5;
+      font-size: 16px;
+      width: min(94vw, 560px);
+      line-height: 1.55;
+      white-space: pre-line;
       cursor: pointer;
     }
     #unoPopup:hover { background: #b91c1c; }
     #unoPopup .uno-popup-title {
-      font-size: 11px;
-      letter-spacing: 0.6px;
+      font-size: 13px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       color: #fecdd3;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     #unoPopup .uno-popup-cta {
       display: inline-block;
-      margin-top: 8px;
+      margin-top: 12px;
       background: #ffffff;
       color: #990719;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 800;
     }
     #unoPopup .uno-popup-close {
       background: transparent;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 13px;
       cursor: pointer;
     }
     @media print {
@@ -618,7 +619,8 @@
       appId: "1:377251630886:web:e8bb0181f547dd8b4fbbe7",
       measurementId: "G-2K2Z69F5X8"
     };
-    const USE_LIVE_FIREBASE = false;
+    const USE_LIVE_FIREBASE = true;
+    const POPUP_DURATION_30_MIN_MS = 30 * 60 * 1000;
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
     }
@@ -632,12 +634,14 @@
     const K_ALERTS = 'uno_auth_alerts_v1';
     const K_BELL_MUTED = 'uno_auth_bell_muted_v1';
     const K_QUEUE_PTR = 'uno_auth_queue_ptr_v1';
+    const K_SEEN_ADMIN_POPUP_ORDERS = 'uno_auth_seen_admin_popup_orders_v1';
 
     let adminUnlocked = false;
     let selectedOrderId = null;
     let adminAttachment = null;
     let modalProofAttachment = null;
     let popupAction = null;
+    const SHOWN_ALERT_KEYS = new Set();
 
     function buildReceiptText(o) {
       const proofNames = [];
@@ -684,9 +688,9 @@
       updateBellBtn();
       if (!nextMuted) {
         playBellSound();
-        showUnoPopup('Naka-ON na ang Bell sound alert sa bawat transaction.', 10000, null, 'BELL ALERT');
+        showUnoPopup('Naka-ON na ang Bell sound alert sa bawat transaction.', POPUP_DURATION_30_MIN_MS, null, 'BELL ALERT');
       } else {
-        showUnoPopup('Naka-OFF muna ang Bell sound alert.', 10000, null, 'BELL ALERT');
+        showUnoPopup('Naka-OFF muna ang Bell sound alert.', POPUP_DURATION_30_MIN_MS, null, 'BELL ALERT');
       }
     }
     function playBellSound() {
@@ -715,7 +719,7 @@
     function startVoiceInput(inputId, btnEl, numericOnly, onDone) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        showUnoPopup('Hindi suportado ng browser na ito ang Voice Command. I-type na lang.', 10000, null, 'VOICE COMMAND');
+        showUnoPopup('Hindi suportado ng browser na ito ang Voice Command. I-type na lang.', POPUP_DURATION_30_MIN_MS, null, 'VOICE COMMAND');
         return;
       }
       const el = document.getElementById(inputId);
@@ -725,7 +729,7 @@
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       if (btnEl) { btnEl.classList.add('listening'); btnEl.textContent = '🔴 Nakikinig...'; }
-      showUnoPopup('Magsalita na para mapunan ang field...', 10000, null, 'VOICE COMMAND');
+      showUnoPopup('Magsalita na para mapunan ang field...', POPUP_DURATION_30_MIN_MS, null, 'VOICE COMMAND');
       rec.onresult = (event) => {
         const raw = (event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript) || '';
         let val = raw.trim();
@@ -733,9 +737,9 @@
         el.value = val;
         el.dispatchEvent(new Event('input', { bubbles: true }));
         if (typeof onDone === 'function') onDone();
-        showUnoPopup(`Voice captured: "${raw}"`, 10000, null, 'VOICE COMMAND');
+        showUnoPopup(`Voice captured: "${raw}"`, POPUP_DURATION_30_MIN_MS, null, 'VOICE COMMAND');
       };
-      rec.onerror = () => showUnoPopup('Hindi malinaw ang voice command. Subukan ulit o i-type.', 10000, null, 'VOICE COMMAND');
+      rec.onerror = () => showUnoPopup('Hindi malinaw ang voice command. Subukan ulit o i-type.', POPUP_DURATION_30_MIN_MS, null, 'VOICE COMMAND');
       rec.onend = () => { if (btnEl) { btnEl.classList.remove('listening'); btnEl.textContent = '🎤 Voice'; } };
       try { rec.start(); } catch (e) { if (btnEl) { btnEl.classList.remove('listening'); btnEl.textContent = '🎤 Voice'; } }
     }
@@ -764,12 +768,12 @@
       box.style.display = 'block';
       if (!silentBell) playBellSound();
       clearTimeout(window._unoPopupTimer);
-      window._unoPopupTimer = setTimeout(() => hideUnoPopup(), durationMs || 10000);
+      window._unoPopupTimer = setTimeout(() => hideUnoPopup(), durationMs || POPUP_DURATION_30_MIN_MS);
     }
     function openTransactionForOrder(orderId) {
       const order = loadList(K_ORDERS).find(o => o.id === orderId);
       if (!order) return;
-      if (order.status === 'Pending Rider') openAssignModal(order.id);
+      if (!order.riderId || order.status === 'Pending Rider') openAssignModal(order.id);
       else if (order.status === 'For DF Computation' || order.status === 'For Payment' || order.status === 'Assigned') openDfModal(order.id);
       else if (order.status === 'Done Paid') openReceipt(order.id);
     }
@@ -782,21 +786,174 @@
       else if (act.orderId) openTransactionForOrder(act.orderId);
     }
 
+    function getSeenPopupOrderIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(K_SEEN_ADMIN_POPUP_ORDERS) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    function markPopupOrderSeen(orderId) {
+      if (!orderId) return;
+      const seen = getSeenPopupOrderIds();
+      if (!seen.includes(orderId)) {
+        seen.push(orderId);
+        localStorage.setItem(K_SEEN_ADMIN_POPUP_ORDERS, JSON.stringify(seen.slice(-300)));
+      }
+    }
+    function formatFullOrderPopupText(o) {
+      return [
+        `Order ID : ${o.id || '-'}`,
+        `Customer : ${o.customer || '-'}`,
+        `Bibilhin : ${o.item || '-'}`,
+        `Pickup   : ${o.pickup || '-'}`,
+        `Delivery : ${o.delivery || '-'}`,
+        `Status   : ${o.status || 'Pending Rider'}`
+      ].join('\n');
+    }
+    function checkNewCustomerOrdersForAdminPopup(forceExistingPending) {
+      if (!adminUnlocked) return false;
+      const orders = loadList(K_ORDERS);
+      if (!orders.length) return false;
+
+      const seen = getSeenPopupOrderIds();
+      const pendingUnseen = orders.filter(
+        o => o && o.status === 'Pending Rider' && !o.riderId && !seen.includes(o.id)
+      );
+
+      const target = pendingUnseen.length
+        ? pendingUnseen[0]
+        : (forceExistingPending ? orders.find(o => o && o.status === 'Pending Rider' && !o.riderId) : null);
+
+      if (!target) return false;
+
+      markPopupOrderSeen(target.id);
+      showUnoPopup(
+        formatFullOrderPopupText(target),
+        POPUP_DURATION_30_MIN_MS,
+        {
+          orderId: target.id,
+          onClick: () => openAssignModal(target.id),
+          label: `Assign Rider (${target.id})`
+        },
+        'BAGONG ORDER — ASSIGN AVAILABLE RIDER'
+      );
+      return true;
+    }
+
     function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function num(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
     function round2(n) { return Math.round(num(n) * 100) / 100; }
     function peso(n) { return '₱' + round2(n).toFixed(2); }
-    function loadList(key) { try { const d = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+
+    function getRecordTimestamp(item) {
+      if (!item || typeof item !== 'object') return 0;
+      const candidates = [item.paidAt, item.updatedAt, item.assignedAt, item.createdAtMs, item.createdAt];
+      for (const val of candidates) {
+        if (typeof val === 'number' && Number.isFinite(val)) return val;
+        if (typeof val === 'string' && val.trim()) {
+          const parsed = Date.parse(val);
+          if (!Number.isNaN(parsed)) return parsed;
+        }
+      }
+      return 0;
+    }
+
+    function normalizeIncomingOrders(list) {
+      if (!Array.isArray(list)) return { normalized: [], changed: false };
+      let changed = false;
+      const normalized = list.map((o, idx) => {
+        if (!o || typeof o !== 'object') return o;
+        const copy = { ...o };
+        if (!copy.id && copy.orderId) { copy.id = String(copy.orderId); changed = true; }
+        if (!copy.id) { copy.id = '#UNO-NEW-' + (idx + 1); changed = true; }
+        if (!copy.customer && (copy.customerName || copy.name)) {
+          copy.customer = copy.customerName || copy.name;
+          changed = true;
+        }
+        if (!copy.item && Array.isArray(copy.items)) {
+          copy.item = copy.items.filter(Boolean).join(', ');
+          changed = true;
+        }
+        if (!copy.item && copy.orderText) {
+          copy.item = copy.orderText;
+          changed = true;
+        }
+        if (!copy.pickup && copy.buyFrom) {
+          copy.pickup = copy.buyFrom;
+          changed = true;
+        }
+        if (!copy.delivery && copy.deliverTo) {
+          copy.delivery = copy.deliverTo;
+          changed = true;
+        }
+        if (!copy.status || copy.status === 'Pending Admin') {
+          copy.status = 'Pending Rider';
+          changed = true;
+        }
+        return copy;
+      });
+      return { normalized, changed };
+    }
+
+    function mergeArrayById(localArr, remoteArr) {
+      const map = new Map();
+      const putItem = (item, prefix, index) => {
+        if (!item || typeof item !== 'object') return;
+        const key = String(item.id || item.orderId || `${prefix}_${index}`);
+        const prev = map.get(key);
+        if (!prev) {
+          map.set(key, { ...item });
+          return;
+        }
+        const prevTs = getRecordTimestamp(prev);
+        const nextTs = getRecordTimestamp(item);
+        map.set(key, nextTs >= prevTs ? { ...prev, ...item } : { ...item, ...prev });
+      };
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach((item, i) => putItem(item, '__r', i));
+      (Array.isArray(localArr) ? localArr : []).forEach((item, i) => putItem(item, '__l', i));
+      return Array.from(map.values());
+    }
+
+    function loadList(key) {
+      try {
+        const d = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(d)) return [];
+        if (key === K_ORDERS) {
+          const { normalized, changed } = normalizeIncomingOrders(d);
+          if (changed) localStorage.setItem(K_ORDERS, JSON.stringify(normalized));
+          return normalized;
+        }
+        return d;
+      } catch (e) {
+        return [];
+      }
+    }
+
     function syncToFirebase(key, val) {
       if (!USE_LIVE_FIREBASE) return;
       try {
+        if (key === K_ORDERS || key === K_MSGS || key === K_ALERTS) {
+          db.ref('uno_pabili_v1/' + key).transaction((curr) => {
+            const merged = mergeArrayById(val, curr);
+            const norm = key === K_ORDERS ? normalizeIncomingOrders(merged).normalized : merged;
+            return norm.slice(-300);
+          }).catch(() => {});
+          return;
+        }
         db.ref('uno_pabili_v1/' + key).set(val).catch(() => {});
       } catch (e) {}
     }
+
     function saveList(key, val, skipFirebaseSync) {
-      localStorage.setItem(key, JSON.stringify(val));
-      if (!skipFirebaseSync) syncToFirebase(key, val);
+      const finalVal = key === K_ORDERS ? normalizeIncomingOrders(val).normalized : val;
+      try {
+        localStorage.setItem(key, JSON.stringify(finalVal));
+      } catch (e) {}
+      if (!skipFirebaseSync) syncToFirebase(key, finalVal);
     }
+
     function getAdminPass() { return localStorage.getItem(K_ADMIN_PASS) || 'admin123'; }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
@@ -816,7 +973,7 @@
     }
 
     function getOrderDateKey(o) {
-      return toLocalDateKey(o.paidAt || o.updatedAt || o.createdAtMs || o.createdAt || o.date || Date.now());
+      return toLocalDateKey(o.paidAt || o.updatedAt || o.assignedAt || o.createdAtMs || o.createdAt || o.date || Date.now());
     }
 
     function getFilteredOrders(orders) {
@@ -847,19 +1004,71 @@
       renderAll();
     }
 
-    function queueRoleAlert(role, riderId, msg, orderId, actionLabel) {
+    function queueRoleAlert(role, riderId, msg, orderId, actionLabel, orderSnapshot) {
+      const cleanMsg = String(msg || '').trim();
+      if (!cleanMsg) return;
+      const alertObj = {
+        id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        role,
+        riderId: riderId || '',
+        orderId: orderId || '',
+        actionLabel: actionLabel || '',
+        orderData: orderSnapshot || null,
+        msg: cleanMsg,
+        seen: false
+      };
       const alerts = loadList(K_ALERTS);
-      alerts.push({ id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), role, riderId: riderId || '', orderId: orderId || '', actionLabel: actionLabel || '', msg, seen: false });
-      saveList(K_ALERTS, alerts);
+      const duplicateLocal = alerts.some(a => a && !a.seen && a.role === role && (a.orderId || '') === (orderId || '') && a.msg === cleanMsg);
+      if (!duplicateLocal) {
+        alerts.push(alertObj);
+        saveList(K_ALERTS, alerts.slice(-300), true);
+      }
+      if (!USE_LIVE_FIREBASE) return;
+      try {
+        db.ref('uno_pabili_v1/' + K_ALERTS).transaction((curr) => {
+          const list = Array.isArray(curr) ? curr : [];
+          if (list.some(a => a && a.id === alertObj.id)) return list;
+          if (list.some(a => a && !a.seen && a.role === role && (a.orderId || '') === (orderId || '') && a.msg === cleanMsg)) return list;
+          return [...list, alertObj].slice(-300);
+        }).catch(() => {});
+      } catch (e) {}
     }
+
     function flushRoleAlerts(role) {
       const alerts = loadList(K_ALERTS);
-      const matched = alerts.filter(a => !a.seen && a.role === role);
+      const matched = alerts.filter(a => a && !a.seen && a.role === role && a.msg);
       if (!matched.length) return false;
+
+      const uniqueLines = [];
+      const seenLineKeys = new Set();
+      matched.forEach(a => {
+        const lineKey = `${a.orderId || ''}::${a.msg}`;
+        if (!seenLineKeys.has(lineKey) && !SHOWN_ALERT_KEYS.has(`${role}::${a.id || lineKey}`)) {
+          seenLineKeys.add(lineKey);
+          SHOWN_ALERT_KEYS.add(`${role}::${a.id || lineKey}`);
+          uniqueLines.push(`• ${a.msg}`);
+        }
+      });
+
       const last = matched[matched.length - 1];
-      const combined = matched.map(a => `• ${a.msg}`).join('\n');
-      saveList(K_ALERTS, alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a));
-      showUnoPopup(combined, 10000, last.orderId ? { orderId: last.orderId, label: last.actionLabel || `I-click para mag-transact (${last.orderId})` } : null);
+      const nextAlerts = alerts.map(a => matched.some(m => m.id === a.id) ? { ...a, seen: true } : a);
+      saveList(K_ALERTS, nextAlerts, true);
+      if (USE_LIVE_FIREBASE) {
+        try {
+          const matchedIds = new Set(matched.map(m => m.id));
+          db.ref('uno_pabili_v1/' + K_ALERTS).transaction((curr) => {
+            if (!Array.isArray(curr)) return curr;
+            return curr.map(a => (a && matchedIds.has(a.id)) ? { ...a, seen: true } : a);
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      if (!uniqueLines.length) return false;
+      showUnoPopup(
+        uniqueLines.join('\n'),
+        POPUP_DURATION_30_MIN_MS,
+        last.orderId ? { orderId: last.orderId, label: last.actionLabel || `I-click para mag-transact (${last.orderId})` } : null
+      );
       return true;
     }
 
@@ -949,6 +1158,8 @@
       closeModal('authModal');
       applyAdminLockState();
       renderAll();
+      const poppedNewOrder = checkNewCustomerOrdersForAdminPopup(true);
+      if (poppedNewOrder) return;
       const hadAlerts = flushRoleAlerts('admin');
       if (!hadAlerts) {
         const pendingOrders = loadList(K_ORDERS).filter(o => o.status === 'Pending Rider' || o.status === 'For DF Computation');
@@ -956,25 +1167,25 @@
           const top = pendingOrders[0];
           showUnoPopup(
             `Admin Unlocked: ${pendingOrders.map(o => `${o.id} (${o.status})`).join(', ')}`,
-            10000,
-            { orderId: top.id, label: top.status === 'Pending Rider' ? `I-click para mag-Assign ng Rider (${top.id})` : `I-click para mag-Set ng DF (${top.id})` }
+            POPUP_DURATION_30_MIN_MS,
+            { orderId: top.id, label: top.status === 'Pending Rider' ? `Assign Rider (${top.id})` : `Set DF (${top.id})` }
           );
         } else {
-          showUnoPopup('Admin Unlocked.', 10000, null, 'ADMIN UNLOCKED', true);
+          showUnoPopup('Admin Unlocked.', POPUP_DURATION_30_MIN_MS, null, 'ADMIN UNLOCKED', true);
         }
       }
     }
     function lockAdminPortal() {
       openAdminAuth();
-      showUnoPopup('Naka-lock na ang Admin portal.', 10000, null, 'PORTAL LOCK', true);
+      showUnoPopup('Naka-lock na ang Admin portal.', POPUP_DURATION_30_MIN_MS, null, 'PORTAL LOCK', true);
     }
 
     function changeAdminPassword() {
       const nextPass = document.getElementById('newAdminPass').value.trim();
-      if (nextPass.length < 4) { showUnoPopup('Dapat hindi bababa sa 4 characters ang Admin password.', 10000); return; }
+      if (nextPass.length < 4) { showUnoPopup('Dapat hindi bababa sa 4 characters ang Admin password.', POPUP_DURATION_30_MIN_MS); return; }
       localStorage.setItem(K_ADMIN_PASS, nextPass);
       document.getElementById('newAdminPass').value = '';
-      showUnoPopup('Na-save na ang bagong Admin password.', 10000, null, 'SECURITY ALERT');
+      showUnoPopup('Na-save na ang bagong Admin password.', POPUP_DURATION_30_MIN_MS, null, 'SECURITY ALERT');
     }
 
     function changeRiderPassword(riderId) {
@@ -984,17 +1195,17 @@
       const nextPass = prompt(`Bagong password para kay ${r.name}:`, r.password || 'rider123');
       if (nextPass === null) return;
       const clean = nextPass.trim();
-      if (!clean) { showUnoPopup('Hindi puwedeng blangko ang password.', 10000); return; }
+      if (!clean) { showUnoPopup('Hindi puwedeng blangko ang password.', POPUP_DURATION_30_MIN_MS); return; }
       saveList(K_RIDERS, riders.map(x => x.id === riderId ? { ...x, password: clean } : x));
       renderAll();
-      showUnoPopup(`Na-update ang password ni ${r.name}.`, 10000, null, 'SECURITY ALERT');
+      showUnoPopup(`Na-update ang password ni ${r.name}.`, POPUP_DURATION_30_MIN_MS, null, 'SECURITY ALERT');
     }
 
     function addRider() {
       const name = document.getElementById('newRiderName').value.trim();
       const loc = document.getElementById('newRiderLoc').value.trim() || 'Wawa';
       const pass = document.getElementById('newRiderPass').value.trim() || 'rider123';
-      if (!name) { showUnoPopup('Ilagay ang pangalan ng Rider.', 10000); return; }
+      if (!name) { showUnoPopup('Ilagay ang pangalan ng Rider.', POPUP_DURATION_30_MIN_MS); return; }
       const riders = loadList(K_RIDERS);
       const nextId = getNextRiderId(riders);
       riders.push({ id: nextId, name, status: 'Available', location: loc, password: pass });
@@ -1003,7 +1214,16 @@
       document.getElementById('newRiderLoc').value = '';
       document.getElementById('newRiderPass').value = '';
       renderAll();
-      showUnoPopup(`Nadagdag si ${name} (${nextId}).`, 10000, null, 'RIDER ADDED');
+      showUnoPopup(`Nadagdag si ${name} (${nextId}).`, POPUP_DURATION_30_MIN_MS, null, 'RIDER ADDED');
+    }
+
+    function setRiderAvailableAdmin(riderId) {
+      const riders = loadList(K_RIDERS);
+      const target = riders.find(r => r.id === riderId);
+      if (!target) return;
+      saveList(K_RIDERS, riders.map(r => r.id === riderId ? { ...r, status: 'Available' } : r));
+      renderAll();
+      showUnoPopup(`Available na ulit si ${target.name}.`, POPUP_DURATION_30_MIN_MS, null, 'RIDER STATUS');
     }
 
     function toggleRiderDuty(riderId) {
@@ -1121,6 +1341,7 @@
       const deliveryInput = prompt('Delivery Address / Landmark:', 'Calapan City');
       const orders = loadList(K_ORDERS);
       const id = '#UNO-' + Math.floor(1000 + Math.random() * 9000);
+      const nowIso = new Date().toISOString();
       orders.unshift({
         id,
         customer: custInput.trim(),
@@ -1138,11 +1359,12 @@
         sukli: 0,
         updates: [],
         createdAtMs: Date.now(),
+        updatedAt: nowIso,
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       saveList(K_ORDERS, orders);
       renderAll();
-      showUnoPopup(`Nadagdag ang order ${id} sa queue.`, 4500, { orderId: id, label: `I-click para mag-Assign ng Rider (${id})` }, 'NEW ORDER');
+      checkNewCustomerOrdersForAdminPopup(true);
     }
 
     function openAssignModal(orderId) {
@@ -1150,7 +1372,10 @@
       if (!o) return;
       selectedOrderId = orderId;
       rCycleOffset = 0;
-      document.getElementById('assignOrderInfo').innerHTML = `<strong>${esc(o.id)}</strong> • ${esc(o.customer)} — ${esc(o.item)}`;
+      document.getElementById('assignOrderInfo').innerHTML =
+        `<strong>${esc(o.id)}</strong> • ${esc(o.customer)}<br>` +
+        `<strong>Bibilhin:</strong> ${esc(o.item)}<br>` +
+        `<small>Pickup: ${esc(o.pickup || '-')} → Delivery: ${esc(o.delivery || '-')}</small>`;
       const searchEl = document.getElementById('assignRiderSearch');
       if (searchEl) searchEl.value = '';
       refreshAssignRiderOptions();
@@ -1160,12 +1385,18 @@
 
     function saveAssignedRider() {
       const riderId = document.getElementById('assignRiderSelect').value;
-      if (!riderId) { showUnoPopup('Pumili ng Available Rider.', 10000); return; }
+      if (!riderId) { showUnoPopup('Pumili muna ng Available Rider bago i-send ang order.', POPUP_DURATION_30_MIN_MS); return; }
       const riders = loadList(K_RIDERS);
       const rider = riders.find(r => r.id === riderId);
       if (!rider) return;
+      const allOrders = loadList(K_ORDERS);
+      const targetOrder = allOrders.find(o => o.id === selectedOrderId);
       const nowIso = new Date().toISOString();
-      const orders = loadList(K_ORDERS).map(o => o.id === selectedOrderId ? { ...o, status: 'Assigned', riderId: rider.id, riderName: rider.name, assignedAt: o.assignedAt || nowIso } : o);
+      const orders = allOrders.map(o => o.id === selectedOrderId
+        ? { ...o, status: 'Assigned', riderId: rider.id, riderName: rider.name, assignedAt: o.assignedAt || nowIso, updatedAt: nowIso }
+        : o
+      );
+      const updatedOrder = orders.find(o => o.id === selectedOrderId) || targetOrder;
       saveList(K_ORDERS, orders);
       const updatedRiders = riders.map(r => r.id === rider.id ? { ...r, status: 'Busy' } : r);
       saveList(K_RIDERS, updatedRiders);
@@ -1173,8 +1404,32 @@
       rCycleOffset = 0;
       closeModal('assignModal');
       renderAll();
-      queueRoleAlert('rider', rider.id, `Na-assign sa iyo ang order ${selectedOrderId}.`, selectedOrderId, `Accept Order / Mag-input ng Purchase (${selectedOrderId})`);
-      showUnoPopup(`Na-assign ang ${selectedOrderId} kay ${rider.id} (${rider.name}).`, 10000, null, 'RIDER ASSIGNED');
+
+      const riderPopupText = updatedOrder
+        ? [
+            `Order ID : ${updatedOrder.id || '-'}`,
+            `Customer : ${updatedOrder.customer || '-'}`,
+            `Bibilhin : ${updatedOrder.item || '-'}`,
+            `Pickup   : ${updatedOrder.pickup || '-'}`,
+            `Delivery : ${updatedOrder.delivery || '-'}`,
+            `Status   : Assigned`
+          ].join('\n')
+        : `Na-assign sa iyo ang order ${selectedOrderId}.`;
+
+      queueRoleAlert(
+        'rider',
+        rider.id,
+        riderPopupText,
+        selectedOrderId,
+        `Input Purchase (${selectedOrderId})`,
+        updatedOrder || null
+      );
+      showUnoPopup(
+        `Na-assign ang ${selectedOrderId} kay ${rider.id} (${rider.name}).\nBibilhin: ${updatedOrder && updatedOrder.item ? updatedOrder.item : '-'}`,
+        POPUP_DURATION_30_MIN_MS,
+        null,
+        'SENT TO RIDER'
+      );
     }
 
     function openDfModal(orderId) {
@@ -1201,12 +1456,13 @@
 
     function saveDfAndTotal() {
       const df = round2(document.getElementById('dfInput').value);
-      if (!Number.isFinite(df) || df < 0) { showUnoPopup('Ilagay ang valid na DF.', 10000); return; }
+      if (!Number.isFinite(df) || df < 0) { showUnoPopup('Ilagay ang valid na DF.', POPUP_DURATION_30_MIN_MS); return; }
+      const nowIso = new Date().toISOString();
       const orders = loadList(K_ORDERS).map(o => {
         if (o.id !== selectedOrderId) return o;
         const purchase = round2(o.purchase);
         const totalDue = round2(purchase + df);
-        return { ...o, df, totalDue, status: 'For Payment', dfProof: modalProofAttachment || o.dfProof || null };
+        return { ...o, df, totalDue, status: 'For Payment', updatedAt: nowIso, dfProof: modalProofAttachment || o.dfProof || null };
       });
       const updated = orders.find(x => x.id === selectedOrderId);
       saveList(K_ORDERS, orders);
@@ -1216,7 +1472,7 @@
         queueRoleAlert('rider', updated.riderId || '', `For Payment na ang ${updated.id} (${peso(updated.totalDue)}).`, updated.id, `I-click para maningil / Sukli (${updated.id})`);
         queueRoleAlert('customer', '', `May billing na ang order ${updated.id}: Total Due ${peso(updated.totalDue)}.`, updated.id, `Tingnan ang Resibo (${updated.id})`);
       }
-      showUnoPopup(`Na-set na ang DF para sa ${selectedOrderId}.`, 10000, null, 'DF SAVED');
+      showUnoPopup(`Na-set na ang DF para sa ${selectedOrderId}.`, POPUP_DURATION_30_MIN_MS, null, 'DF SAVED');
     }
 
     function openReceipt(orderId) {
@@ -1270,7 +1526,7 @@
       document.getElementById('adminAttachNote').textContent = '';
       renderAdminChat();
       queueRoleAlert(to.toLowerCase(), '', `Mensahe mula sa Admin: ${text || '[Attachment]'}`);
-      showUnoPopup(`Naipadala sa ${to} ang mensahe.`, 10000, null, 'MESSAGE SENT', true);
+      showUnoPopup(`Naipadala sa ${to} ang mensahe.`, POPUP_DURATION_30_MIN_MS, null, 'MESSAGE SENT', true);
     }
 
     function renderAdminChat() {
@@ -1343,6 +1599,7 @@
               <button type="button" class="${r.status === 'Off Duty' ? 'btn-success' : 'btn-off'}" onclick="toggleRiderDuty('${esc(r.id)}')">
                 ${r.status === 'Off Duty' ? 'Set Available' : 'Off Duty'}
               </button>
+              ${r.status === 'Busy' ? `<button type="button" class="btn-success" style="margin-left:4px;" onclick="setRiderAvailableAdmin('${esc(r.id)}')">Set Available</button>` : ''}${''}
             </td>
           </tr>
         `;
@@ -1396,15 +1653,17 @@
 
     function resetAll() {
       if (!confirm('I-reset ang Orders, Riders, Messages, at Alerts?')) return;
+      SHOWN_ALERT_KEYS.clear();
       localStorage.removeItem(K_ORDERS);
       localStorage.removeItem(K_RIDERS);
       localStorage.removeItem(K_MSGS);
       localStorage.removeItem(K_ALERTS);
       localStorage.removeItem(K_ACTIVE_RIDER);
       localStorage.removeItem(K_QUEUE_PTR);
+      localStorage.removeItem(K_SEEN_ADMIN_POPUP_ORDERS);
       seedDefaults();
       renderAll();
-      showUnoPopup('Na-reset na ang data.', 10000, null, 'DATA RESET');
+      showUnoPopup('Na-reset na ang data.', POPUP_DURATION_30_MIN_MS, null, 'DATA RESET');
     }
 
     function attachFirebaseListeners() {
@@ -1413,10 +1672,16 @@
         db.ref('uno_pabili_v1/' + key).on('value', (snap) => {
           const val = snap.val();
           if (!Array.isArray(val)) return;
+          const normalizedVal = key === K_ORDERS ? normalizeIncomingOrders(val).normalized : val;
           const currentJson = localStorage.getItem(key) || '[]';
-          const nextJson = JSON.stringify(val);
+          const nextJson = JSON.stringify(normalizedVal);
           if (currentJson === nextJson) return;
-          saveList(key, val, true);
+          saveList(key, normalizedVal, true);
+          if (key === K_ORDERS && adminUnlocked) {
+            renderAll();
+            checkNewCustomerOrdersForAdminPopup(false);
+            return;
+          }
           if (key === K_ALERTS && adminUnlocked) flushRoleAlerts('admin');
           if (adminUnlocked && [K_ORDERS, K_RIDERS, K_MSGS].includes(key)) renderAll();
         });
@@ -1429,6 +1694,7 @@
     openAdminAuth();
     window.addEventListener('storage', (e) => {
       if ([K_ORDERS, K_RIDERS, K_MSGS].includes(e.key) && adminUnlocked) renderAll();
+      if (e.key === K_ORDERS && adminUnlocked) checkNewCustomerOrdersForAdminPopup(false);
       if (e.key === K_ALERTS && adminUnlocked) flushRoleAlerts('admin');
       if (e.key === K_BELL_MUTED) updateBellBtn();
     });
