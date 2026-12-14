@@ -435,7 +435,7 @@
 
       <div class="actions">
         <button type="button" class="btn-red" onclick="startVoice(this)">voice command</button>
-        <button type="button" class="btn-red" onclick="shareLocation()">Share location</button>
+       
         <label class="btn-red" style="margin:0;">
           Upload files
           <input id="fileUpload" type="file" multiple style="display:none;" onchange="handleFiles(event)" />
@@ -462,7 +462,10 @@
         <input id="pickupPlace" class="sub-input" type="text" placeholder="Ex: Calapan Public Market" oninput="saveCustomerProfile()" required />
 
         <h2 class="section-title">Saan Idedeliver</h2>
-        <input id="deliveryPlace" class="sub-input" type="text" placeholder="Ex: Wawa, Calapan City" oninput="saveCustomerProfile()" required />
+       <div style="display:flex; gap:8px; align-items:center;">
+  <input id="deliveryPlace" class="sub-input" type="text" placeholder="Ex: Wawa, Calapan City" oninput="saveCustomerProfile()" style="flex:1;" required />
+  <button type="button" class="btn-red" onclick="shareLocation()" style="white-space:nowrap;">Share location</button>
+</div>
 
         <div class="submit-row">
           <button type="submit" class="btn-red">Send Order</button>
