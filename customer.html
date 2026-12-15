@@ -362,6 +362,7 @@
       font-weight: 700;
       max-width: 100%;
       overflow-wrap: anywhere;
+      text-decoration: none;
     }
     .loc-link {
       display: inline-block;
@@ -672,6 +673,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyC0rgpFe3BCuWyoVSjH2wREoOleu_kqtgI",
@@ -688,6 +690,7 @@
       firebase.initializeApp(firebaseConfig);
     }
     const db = firebase.database();
+    const storage = firebase.storage();
 
     const K_ORDERS = 'uno_auth_orders_v1';
     const K_RIDERS = 'uno_auth_riders_v1';
@@ -701,6 +704,8 @@
     let orderFileAttachment = null;
     let orderFileAttachments = [];
     let custAttachment = null;
+    let isUploadingOrderFiles = false;
+    let isUploadingChatFile = false;
     let popupAction = null;
     let audioCtx = null;
     const SHOWN_ALERT_KEYS = new Set();
@@ -708,6 +713,25 @@
     function setStatus(msg) {
       const el = document.getElementById('statusNote');
       if (el) el.textContent = msg;
+    }
+
+    function sanitizeStorageFilename(name) {
+      return String(name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
+    }
+
+    async function uploadFileToStorage(file, folderName) {
+      const safeName = sanitizeStorageFilename(file.name);
+      const storagePath = `uno_pabili_uploads/${folderName}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${safeName}`;
+      const ref = storage.ref().child(storagePath);
+      const snap = await ref.put(file);
+      const url = await snap.ref.getDownloadURL();
+      return {
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        size: file.size || 0,
+        storagePath,
+        url
+      };
     }
 
     function buildReceiptText(o) {
@@ -881,28 +905,35 @@
       );
     }
 
-    function readFileDataUrl(file, cb) {
-      const reader = new FileReader();
-      reader.onload = () => cb({ name: file.name, type: file.type, dataUrl: reader.result });
-      reader.readAsDataURL(file);
-    }
-
-    function handleFiles(e) {
+    async function handleFiles(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
+      isUploadingOrderFiles = true;
       orderFileAttachments = [];
-      let done = 0;
-      files.forEach((f) => {
-        readFileDataUrl(f, (res) => {
-          orderFileAttachments.push(res);
-          if (!orderFileAttachment) orderFileAttachment = res;
-          done += 1;
-          if (done === files.length) {
-            document.getElementById('orderFileNote').textContent = `Attached: ${files.map((x) => x.name).join(', ')}`;
-            setStatus(`Napiling file(s): ${files.map((x) => x.name).join(', ')}`);
-          }
-        });
-      });
+      orderFileAttachment = null;
+      const noteEl = document.getElementById('orderFileNote');
+      if (noteEl) noteEl.textContent = `Uploading ${files.length} file(s) to Firebase Storage...`;
+      setStatus('Ina-upload sa Firebase Storage...');
+
+      try {
+        const uploaded = [];
+        for (const f of files) {
+          const item = await uploadFileToStorage(f, 'orders');
+          uploaded.push(item);
+        }
+        orderFileAttachments = uploaded;
+        orderFileAttachment = uploaded[0] || null;
+        if (noteEl) noteEl.textContent = `Uploaded: ${uploaded.map((x) => x.name).join(', ')}`;
+        setStatus(`Na-upload sa Firebase Storage: ${uploaded.map((x) => x.name).join(', ')}`);
+      } catch (err) {
+        console.error('Order file upload error:', err);
+        orderFileAttachments = [];
+        orderFileAttachment = null;
+        if (noteEl) noteEl.textContent = 'Upload failed. I-check ang Firebase Storage setup/rules.';
+        setStatus('Hindi na-upload ang file sa Firebase Storage.');
+      } finally {
+        isUploadingOrderFiles = false;
+      }
     }
 
     function saveDraft() {
@@ -1003,9 +1034,9 @@
           const trimmed = Array.isArray(val) ? val.map(x => {
             if (!x || typeof x !== 'object') return x;
             const c = { ...x };
-            if (c.photo && c.photo.dataUrl) c.photo = { name: c.photo.name, type: c.photo.type };
-            if (c.file && c.file.dataUrl) c.file = { name: c.file.name, type: c.file.type };
-            if (c.orderFile && c.orderFile.dataUrl) c.orderFile = { name: c.orderFile.name, type: c.orderFile.type };
+            if (c.photo && c.photo.dataUrl) delete c.photo.dataUrl;
+            if (c.file && c.file.dataUrl) delete c.file.dataUrl;
+            if (c.orderFile && c.orderFile.dataUrl) delete c.orderFile.dataUrl;
             return c;
           }) : val;
           localStorage.setItem(key, JSON.stringify(trimmed));
@@ -1121,14 +1152,34 @@
       }
     }
 
-    function onRoleFilePick(e) {
+    async function onRoleFilePick(e) {
       const f = e.target.files && e.target.files[0];
-      if (!f) { custAttachment = null; document.getElementById('custAttachNote').textContent = ''; return; }
-      readFileDataUrl(f, (res) => { custAttachment = res; document.getElementById('custAttachNote').textContent = `Attached: ${res.name}`; });
+      const noteEl = document.getElementById('custAttachNote');
+      if (!f) {
+        custAttachment = null;
+        if (noteEl) noteEl.textContent = '';
+        return;
+      }
+      isUploadingChatFile = true;
+      if (noteEl) noteEl.textContent = `Uploading ${f.name} to Firebase Storage...`;
+      try {
+        custAttachment = await uploadFileToStorage(f, 'messages');
+        if (noteEl) noteEl.textContent = `Uploaded: ${custAttachment.name}`;
+      } catch (err) {
+        console.error('Chat file upload error:', err);
+        custAttachment = null;
+        if (noteEl) noteEl.textContent = 'Upload failed. I-check ang Firebase Storage setup/rules.';
+      } finally {
+        isUploadingChatFile = false;
+      }
     }
 
     function submitOrder(e) {
       e.preventDefault();
+      if (isUploadingOrderFiles) {
+        setStatus('Hintayin matapos ang pag-upload ng file sa Firebase Storage.');
+        return;
+      }
       const customer = document.getElementById('customerName').value.trim();
       const contact = document.getElementById('contactNumber').value.trim();
       const item = document.getElementById('itemsList').value.trim();
@@ -1147,6 +1198,7 @@
         pickup,
         delivery,
         orderFile: orderFileAttachment,
+        orderFiles: orderFileAttachments,
         status: 'Pending Rider',
         riderId: '',
         riderName: '',
@@ -1188,18 +1240,23 @@
     }
 
     function sendCustomerMsg() {
+      if (isUploadingChatFile) {
+        showUnoPopup('Hintayin matapos ang pag-upload ng file sa Firebase Storage.', POPUP_DURATION_30_MIN_MS, null, 'UPLOADING');
+        return;
+      }
       const customerName = document.getElementById('customerName').value.trim() || 'Customer';
       saveCustomerProfile();
       const to = document.getElementById('custTo').value;
       const text = document.getElementById('custText').value.trim();
       if (!text && !custAttachment) return;
+      const isImage = !!(custAttachment && custAttachment.type && custAttachment.type.startsWith('image/'));
       const msgs = loadList(K_MSGS);
       msgs.push({
         id: 'M-' + Date.now(),
         from: `${customerName} (Customer)`,
         to,
         text,
-        photo: custAttachment && custAttachment.type && custAttachment.type.startsWith('image/') ? custAttachment : null,
+        photo: isImage ? custAttachment : null,
         file: custAttachment,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
@@ -1253,15 +1310,22 @@
       const box = document.getElementById('custChat');
       const msgs = loadList(K_MSGS);
       if (!msgs.length) { box.innerHTML = '<div class="msg-meta">Wala pang mensahe.</div>'; return; }
-      box.innerHTML = msgs.map(m => `
+      box.innerHTML = msgs.map(m => {
+        const imgSrc = (m.photo && (m.photo.url || m.photo.dataUrl)) || '';
+        const fileObj = m.file || m.photo || null;
+        const fileHref = (fileObj && (fileObj.url || fileObj.dataUrl)) || '';
+        return `
         <div class="msg-item">
           <div class="msg-meta">${esc(m.from)} → ${esc(m.to)} • ${esc(m.time)}</div>
           ${m.text ? `<div>${esc(m.text)}</div>` : ''}
-          ${m.photo && m.photo.dataUrl ? `<img class="msg-img" src="${m.photo.dataUrl}" alt="${esc(m.photo.name || 'Photo')}" />` : ''}
-          ${m.file && m.file.name ? `<span class="file-pill">📎 ${esc(m.file.name)}</span>` : ''}
+          ${imgSrc ? `<img class="msg-img" src="${esc(imgSrc)}" alt="${esc((m.photo && m.photo.name) || 'Photo')}" />` : ''}
+          ${fileObj && fileObj.name ? (fileHref
+            ? `<a class="file-pill" href="${esc(fileHref)}" target="_blank" rel="noopener">📎 ${esc(fileObj.name)}</a>`
+            : `<span class="file-pill">📎 ${esc(fileObj.name)}</span>`) : ''}
           ${m.locUrl ? `<a class="loc-link" href="${esc(m.locUrl)}" target="_blank" rel="noopener">📍 Open Google Maps</a>` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1299,6 +1363,3 @@
   </script>
 </body>
 </html>
-```[cite: 14]
-
-I-commit mo na sa GitHub at i-test sa live page—sabihin mo rito kapag gumagana na nang tama ang pag-type at ang **Share location** sa **Saan Idedeliver**[cite: 14].
