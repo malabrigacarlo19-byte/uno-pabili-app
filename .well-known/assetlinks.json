@@ -10,5 +10,25 @@
         "44:23:B5:A0:53:3C:8F:C6:7C:F6:8C:B3:21:92:E1:55:D8:62:C6:86:C7:D7:51:56:97:32:A3:F3:24:75:7E:69"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.malabriga.unopabilirider",
+      "sha256_cert_fingerprints": [
+        "FA:EB:E7:4A:5E:D6:6E:65:E5:5B:83:87:DF:5D:27:B3:24:DE:05:B0:CF:63:AA:F9:55:5A:C6:8F:64:0C:5D:9B"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.malabriga.unopabiliadmin",
+      "sha256_cert_fingerprints": [
+        "A2:71:76:2D:A8:DE:23:31:F0:DF:F4:53:80:54:0C:BC:C6:D3:A6:F5:46:51:AA:8C:63:CD:01:28:6D:01:C7:95"
+      ]
+    }
   }
 ]
