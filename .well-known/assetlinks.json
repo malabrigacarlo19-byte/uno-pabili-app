@@ -17,7 +17,7 @@
       "namespace": "android_app",
       "package_name": "com.malabriga.unopabilirider",
       "sha256_cert_fingerprints": [
-        "FA:EB:E7:4A:5E:D6:6E:65:E5:5B:83:87:DF:5D:27:B3:24:DE:05:B0:CF:63:AA:F9:55:5A:C6:8F:64:0C:5D:9B",
+        "31:C8:1E:1A:FE:FA:61:25:CA:83:7E:5C:88:DE:41:37:C9:B1:64:73:D3:2F:FE:DD:95:32:E5:A7:A7:17:0D:E3",
         "7E:44:4D:F5:46:4E:15:90:B0:C1:4B:30:B6:04:19:77:81:BD:89:59:8B:20:38:EF:A4:63:2F:2D:26:BA:69:36"
       ]
     }
@@ -28,8 +28,8 @@
       "namespace": "android_app",
       "package_name": "com.malabriga.unopabiliadmin",
       "sha256_cert_fingerprints": [
-        "A2:71:76:2D:A8:DE:23:31:F0:DF:F4:53:80:54:0C:BC:C6:D3:A6:F5:46:51:AA:8C:63:CD:01:28:6D:01:C7:95",
-        "31:C8:1E:1A:FE:FA:61:25:CA:83:7E:5C:88:DE:41:37:C9:B1:64:73:D3:2F:FE:DD:95:32:E5:A7:A7:17:0D:E3"
+        "31:C8:1E:1A:FE:FA:61:25:CA:83:7E:5C:88:DE:41:37:C9:B1:64:73:D3:2F:FE:DD:95:32:E5:A7:A7:17:0D:E3",
+        "7E:44:4D:F5:46:4E:15:90:B0:C1:4B:30:B6:04:19:77:81:BD:89:59:8B:20:38:EF:A4:63:2F:2D:26:BA:69:36"
       ]
     }
   }
